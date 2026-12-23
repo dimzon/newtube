@@ -9,7 +9,6 @@ import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.misc.VideoDownloads;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
-import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs.ProfileChangeListener;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 
 import java.util.ArrayList;
@@ -19,7 +18,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-public class SidebarService implements ProfileChangeListener {
+public class SidebarService {
     @SuppressLint("StaticFieldLeak")
     private static SidebarService sInstance;
     private final Context mContext;
@@ -46,7 +45,6 @@ public class SidebarService implements ProfileChangeListener {
     private SidebarService(Context context) {
         mContext = context.getApplicationContext();
         mPrefs = AppPrefs.instance(context);
-        mPrefs.addListener(this);
         initSections();
         restoreState();
     }
@@ -358,10 +356,5 @@ public class SidebarService implements ProfileChangeListener {
 
     public void persistState() {
         mPrefs.setSidebarData(Helpers.mergeData(mPinnedItems, mBootSectionId, mIsSettingsSectionEnabled));
-    }
-
-    @Override
-    public void onProfileChanged() {
-        restoreState();
     }
 }

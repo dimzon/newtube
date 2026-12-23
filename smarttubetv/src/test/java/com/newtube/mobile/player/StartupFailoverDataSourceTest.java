@@ -15,7 +15,6 @@ import androidx.media3.datasource.DataSource;
 import androidx.media3.datasource.DataSpec;
 import androidx.media3.datasource.HttpDataSource;
 import androidx.media3.datasource.TransferListener;
-import com.newtube.mobile.player.cronet.CronetDataSource;
 import androidx.media3.exoplayer.source.LoadEventInfo;
 import androidx.media3.exoplayer.source.MediaLoadData;
 import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy;
@@ -203,29 +202,6 @@ public class StartupFailoverDataSourceTest {
     }
 
     @Test
-    public void onlyAConnectOrTlsStallIsAPathVerdict() {
-        // Movistar LTE: every Cronet stall was 11(tls) - the persisted per-network verdict.
-        assertTrue(Media3SourceFactory.isPathPhase(Media3SourceFactory.cronetStatusCode(
-                cronetStuckIn(org.chromium.net.UrlRequest.Status.SSL_HANDSHAKE))));
-        assertTrue(Media3SourceFactory.isPathPhase(Media3SourceFactory.cronetStatusCode(
-                new IOException("wrapped", cronetStuckIn(org.chromium.net.UrlRequest.Status.CONNECTING)))));
-        // 13(waiting): the request reached the edge, which was slow for it - not the path; nor
-        // DNS, nor Cronet's own socket pool, nor a failure that carries no phase at all.
-        for (int status : new int[] {org.chromium.net.UrlRequest.Status.WAITING_FOR_RESPONSE,
-                org.chromium.net.UrlRequest.Status.RESOLVING_HOST,
-                org.chromium.net.UrlRequest.Status.WAITING_FOR_AVAILABLE_SOCKET}) {
-            assertFalse(Media3SourceFactory.isPathPhase(
-                    Media3SourceFactory.cronetStatusCode(cronetStuckIn(status))));
-        }
-        assertEquals(-1, Media3SourceFactory.cronetStatusCode(new SocketTimeoutException()));
-        assertFalse(Media3SourceFactory.isPathPhase(-1));
-    }
-
-    private static CronetDataSource.OpenException cronetStuckIn(int status) {
-        return new CronetDataSource.OpenException(new SocketTimeoutException(), INIT, 2002, status);
-    }
-
-    @Test
     public void responseCodeIsFoundAnywhereInTheChain() {
         assertEquals(403, StartupFailoverDataSource.responseCode(forbidden()));
         assertEquals(403, StartupFailoverDataSource.responseCode(
@@ -336,25 +312,8 @@ public class StartupFailoverDataSourceTest {
     }
 
     @Test
-    public void theCronetBypassIsProcessWideNotPerPlayer() {
-        // Measured: a bypass set by open 2 was gone for open 3 (new player -> new factory).
-        android.content.Context context = org.robolectric.RuntimeEnvironment.getApplication();
-        Media3SourceFactory.clearCronetBypass();
-        try {
-            assertFalse(Media3SourceFactory.shouldBypassCronet(context));
-            Media3SourceFactory.markCronetBypass(com.liskovsoft.smartyoutubetv2.common.misc.NetPath
-                    .networkId(context), "adaptive", "okhttp-answered");
-            // Static state: any factory created afterwards on this network starts on OkHttp.
-            assertTrue(Media3SourceFactory.shouldBypassCronet(context));
-        } finally {
-            Media3SourceFactory.clearCronetBypass();
-        }
-    }
-
-    @Test
     public void noResponseClassifierRejectsHttpAnswers() {
-        assertTrue(StartupFailoverDataSource.isNoResponseTimeout(
-                new CronetDataSource.OpenException(new SocketTimeoutException(), INIT, 2002, 11)));
+        assertTrue(StartupFailoverDataSource.isNoResponseTimeout(new SocketTimeoutException()));
         assertTrue(StartupFailoverDataSource.isNoResponseTimeout(
                 new IOException("Exception in CronetUrlRequest: net::ERR_CONNECTION_TIMED_OUT")));
         assertFalse(StartupFailoverDataSource.isNoResponseTimeout(
@@ -524,8 +483,7 @@ public class StartupFailoverDataSourceTest {
             switch (mBehavior) {
                 case SILENT:
                     mClock.addAndGet(mBudgetMs);
-                    throw new CronetDataSource.OpenException(
-                            new SocketTimeoutException(), dataSpec, 2002, 10);
+                    throw new SocketTimeoutException("timeout");
                 case HANG_UNTIL_ABORTED:
                     try {
                         assertTrue(mAbortLatch.await(5, TimeUnit.SECONDS));

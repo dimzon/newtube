@@ -1,0 +1,304 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Phone Settings (issue #2): titles and one-line summaries of the settings tree
+     (com.newtube.mobile.ui.settings). -->
+<resources>
+    <!-- Shared -->
+    <string name="mobile_settings_restart_needed">Перезапустіть NewTube, щоб застосувати цю зміну</string>
+    <string name="mobile_settings_restart">Перезапустити</string>
+    <string name="mobile_settings_off">Вимкнено</string>
+    <string name="mobile_settings_more">Більше</string>
+    <string name="mobile_settings_default_value">%1$s (за замовчуванням)</string>
+    <string name="mobile_settings_clear">Очистити</string>
+    <string name="mobile_settings_cleared">Очищено</string>
+    <string name="mobile_settings_unavailable">Недоступно на цьому телефоні</string>
+    <plurals name="mobile_settings_minutes">
+        <item quantity="one">%d хвилина</item>
+        <item quantity="few">%d хвилини</item>
+        <item quantity="many">%d хвилин</item>
+        <item quantity="other">%d хвилини</item>
+    </plurals>
+    <plurals name="mobile_settings_hours">
+        <item quantity="one">%d година</item>
+        <item quantity="few">%d години</item>
+        <item quantity="many">%d годин</item>
+        <item quantity="other">%d години</item>
+    </plurals>
+    <string name="mobile_settings_hours_minutes">%1$d год %2$d хв</string>
+
+    <!-- Top level -->
+    <string name="mobile_settings_account">Обліковий запис</string>
+    <string name="mobile_settings_account_signed_out">Ви не ввійшли · Увійдіть, щоб побачити свої підписки</string>
+    <string name="mobile_settings_account_switch">Змінити обліковий запис або керувати ними</string>
+    <string name="mobile_settings_group_app">Застосунок</string>
+    <string name="mobile_settings_group_video">Відео та аудіо</string>
+    <string name="mobile_settings_group_other">Інше</string>
+    <string name="mobile_settings_general">Загальні</string>
+    <string name="mobile_settings_general_summary">Тема, мова, початковий екран</string>
+    <string name="mobile_settings_general_summary_value">Тема: %1$s, мова, початковий екран</string>
+    <string name="mobile_settings_theme_system_short">Системна</string>
+    <string name="mobile_settings_theme_light_short">Світла</string>
+    <string name="mobile_settings_theme_dark_short">Темна</string>
+    <string name="mobile_settings_feeds">Вкладки та стрічки</string>
+    <string name="mobile_settings_feeds_summary">Вкладки, приховані відео, меню відео</string>
+    <string name="mobile_settings_privacy">Історія та конфіденційність</string>
+    <string name="mobile_settings_privacy_summary">Історія переглядів і пошуку</string>
+    <string name="mobile_settings_playback">Відтворення</string>
+    <string name="mobile_settings_playback_summary">Автовідтворення, фонове відтворення, швидкість</string>
+    <string name="mobile_settings_quality">Якість відео</string>
+    <string name="mobile_settings_captions">Субтитри</string>
+    <string name="mobile_settings_captions_summary">Стиль, розмір і положення</string>
+    <string name="mobile_settings_sponsorblock_on">Увімкнено · пропускає спонсорів і вступи</string>
+    <string name="mobile_settings_dearrow_both">Кращі назви та мініатюри</string>
+    <string name="mobile_settings_dearrow_titles_only">Кращі назви</string>
+    <string name="mobile_settings_dearrow_thumbnails_only">Кращі мініатюри</string>
+    <string name="mobile_settings_backup">Резервна копія та відновлення</string>
+    <string name="mobile_settings_backup_summary">Зберегти налаштування у файл</string>
+    <string name="mobile_settings_advanced">Розширені</string>
+    <string name="mobile_settings_advanced_summary">Потокова передача, мережа та виправлення</string>
+    <string name="mobile_settings_about">Про застосунок</string>
+
+    <!-- General -->
+    <string name="mobile_settings_language">Мова</string>
+    <string name="mobile_settings_country">Країна</string>
+    <string name="mobile_settings_start_screen">Початковий екран</string>
+    <string name="mobile_settings_interface_size">Розмір інтерфейсу</string>
+    <string name="mobile_settings_font">Шрифт</string>
+    <string name="mobile_settings_font_system">Системний</string>
+    <string name="mobile_settings_font_system_desc">Як у системі</string>
+    <string name="mobile_settings_font_play">Play</string>
+    <string name="mobile_settings_font_play_desc">Заокруглені дружні літери</string>
+    <string name="mobile_settings_font_pt_sans_narrow">PT Sans Narrow</string>
+    <string name="mobile_settings_font_pt_sans_narrow_desc">Вузький — більше тексту у списках</string>
+    <string name="mobile_settings_voice_search">Одразу запускати голосовий пошук</string>
+    <string name="mobile_settings_voice_search_summary">Після відкриття пошуку одразу вмикається прослуховування</string>
+    <string name="mobile_settings_24_hour">24-годинний формат часу</string>
+    <string name="mobile_settings_24_hour_summary">Для часу початку прем\'єр і прямих трансляцій</string>
+
+    <!-- Tabs and feeds -->
+    <string name="mobile_settings_tabs">Вкладки</string>
+    <string name="mobile_settings_tabs_summary">Виберіть, що показувати в нижній панелі та в розділі «Ви»</string>
+    <string name="mobile_settings_tabs_bottom_bar">Нижня панель</string>
+    <string name="mobile_settings_tabs_you">Ви</string>
+    <string name="mobile_settings_tabs_note">Також можна утримувати вкладку або рядок у розділі «Ви», щоб перемістити, перейменувати чи приховати його.</string>
+    <string name="mobile_settings_hidden">Приховані відео</string>
+    <string name="mobile_settings_hidden_none">Нічого не приховано</string>
+    <plurals name="mobile_settings_hidden_count">
+        <item quantity="one">Приховано %d вид відео</item>
+        <item quantity="few">Приховано %d види відео</item>
+        <item quantity="many">Приховано %d видів відео</item>
+        <item quantity="other">Приховано %d виду відео</item>
+    </plurals>
+    <string name="mobile_settings_hidden_watched">Переглянуті відео</string>
+    <string name="mobile_settings_hidden_watched_home">Приховувати переглянуті відео на головній</string>
+    <string name="mobile_settings_hidden_watched_subscriptions">Приховувати переглянуті відео в Підписках</string>
+    <string name="mobile_settings_hidden_watched_later">Видаляти переглянуті відео з «Переглянути пізніше»</string>
+    <string name="mobile_settings_hidden_watched_later_summary">Прибирає відео зі списку «Переглянути пізніше», щойно ви його додивитеся</string>
+    <string name="mobile_settings_hidden_watched_note">Використовує історію переглядів YouTube, тому потрібно ввійти в обліковий запис.</string>
+    <string name="mobile_settings_hidden_upcoming">Майбутні прем\'єри та трансляції</string>
+    <string name="mobile_settings_hidden_upcoming_home">Приховувати на головній</string>
+    <string name="mobile_settings_hidden_upcoming_subscriptions">Приховувати в Підписках</string>
+    <string name="mobile_settings_hidden_upcoming_channels">Приховувати на сторінках каналів</string>
+    <string name="mobile_settings_hidden_live">Прямі трансляції</string>
+    <string name="mobile_settings_hidden_live_subscriptions">Приховувати прямі трансляції в Підписках</string>
+    <string name="mobile_settings_video_menu">Меню відео</string>
+    <string name="mobile_settings_video_menu_summary">Виберіть, що показувати в меню ⋮</string>
+    <string name="mobile_settings_video_menu_note">Що показує меню ⋮ на відео, а також меню, яке відкривається утриманням вкладки. Пункт показується лише там, де він застосовний.</string>
+    <string name="mobile_settings_menu_play">Відтворення</string>
+    <string name="mobile_settings_menu_queue_add">Додати до черги</string>
+    <string name="mobile_settings_menu_save">Збереження</string>
+    <string name="mobile_settings_menu_recent_playlist">Зберігати в останній використаний плейлист</string>
+    <string name="mobile_settings_menu_save_playlist">Зберігати або видаляти плейлист</string>
+    <string name="mobile_settings_menu_channel">Канал і рекомендації</string>
+    <string name="mobile_settings_menu_hide_subscriptions">Приховати з Підписок</string>
+    <string name="mobile_settings_menu_share">Поділитися та відомості</string>
+    <string name="mobile_settings_menu_playlists">Плейлисти</string>
+    <string name="mobile_settings_menu_tabs">Меню вкладки</string>
+    <string name="mobile_settings_menu_move_section">Переміщати вгору й вниз</string>
+    <string name="mobile_settings_menu_usual_order">Звичний порядок</string>
+    <string name="mobile_settings_menu_usual_order_summary">Повернути пункти меню на звичні місця</string>
+    <string name="mobile_settings_menu_usual_order_done">Порядок меню відновлено</string>
+    <string name="mobile_settings_thumbnails">Мініатюри</string>
+    <string name="mobile_settings_thumbnails_default">Мініатюра автора</string>
+    <string name="mobile_settings_thumbnails_start">Кадр із початку відео</string>
+    <string name="mobile_settings_thumbnails_middle">Кадр із середини відео</string>
+    <string name="mobile_settings_thumbnails_end">Кадр із кінця відео</string>
+    <string name="mobile_settings_original_titles">Оригінальні назви</string>
+    <string name="mobile_settings_original_titles_summary">Показувати назви мовою оригіналу, а не переклад YouTube</string>
+    <string name="mobile_settings_channels_order">Порядок каналів у розділі «Ви»</string>
+    <string name="mobile_settings_channels_order_recent">Спочатку нещодавно переглянуті</string>
+    <string name="mobile_settings_channels_order_name">Від А до Я</string>
+    <string name="mobile_settings_channels_order_new">Спочатку нові відео</string>
+    <string name="mobile_settings_pinned_channels">Закріплені канали показують</string>
+    <string name="mobile_settings_pinned_channels_all">Головну сторінку каналу</string>
+    <string name="mobile_settings_pinned_channels_uploads">Лише його відео</string>
+    <string name="mobile_settings_playlists_style">Плейлисти в розділі «Ви»</string>
+    <string name="mobile_settings_playlists_style_grid">Кожен плейлист окремо</string>
+    <string name="mobile_settings_playlists_style_rows">Усі їхні відео одне за одним</string>
+
+    <!-- History and privacy -->
+    <string name="mobile_settings_watch_history">Історія переглядів</string>
+    <string name="mobile_settings_watch_history_auto">Як у налаштуваннях YouTube</string>
+    <string name="mobile_settings_watch_history_auto_desc">Зберігається, якщо історія ввімкнена в обліковому записі YouTube</string>
+    <string name="mobile_settings_watch_history_on">Завжди зберігати</string>
+    <string name="mobile_settings_watch_history_on_desc">Щоразу під час запуску NewTube знову вмикає історію переглядів YouTube</string>
+    <string name="mobile_settings_watch_history_off">Не зберігати</string>
+    <string name="mobile_settings_watch_history_off_desc">NewTube перестає повідомляти YouTube, що ви переглядаєте</string>
+    <string name="mobile_settings_clear_watch_history">Очистити історію переглядів</string>
+    <string name="mobile_settings_clear_watch_history_summary">Видаляє переглянуті відео з історії YouTube</string>
+    <string name="mobile_settings_clear_watch_history_confirm">Очистити історію переглядів?</string>
+    <string name="mobile_settings_clear_watch_history_body">Усі відео з історії переглядів YouTube буде видалено. Цю дію не можна скасувати.</string>
+    <string name="mobile_settings_search_history_off">Не зберігати історію пошуку</string>
+    <string name="mobile_settings_search_history_off_summary">Минулі пошуки не зберігаються й не пропонуються</string>
+    <string name="mobile_settings_clear_search_history">Очистити історію пошуку</string>
+    <string name="mobile_settings_clear_search_history_summary">Видаляє пошукові запити, збережені на цьому телефоні</string>
+    <string name="mobile_settings_clear_search_history_confirm">Очистити історію пошуку?</string>
+    <string name="mobile_settings_clear_search_history_body">Пошукові запити, які NewTube зберіг на цьому телефоні, буде видалено. Цю дію не можна скасувати.</string>
+
+    <!-- Backup -->
+    <string name="mobile_settings_backup_now">Створити резервну копію</string>
+    <string name="mobile_settings_backup_now_summary">Зберігає ваші налаштування в %1$s</string>
+    <string name="mobile_settings_backup_done">Резервну копію збережено</string>
+    <string name="mobile_settings_restore">Відновити</string>
+    <string name="mobile_settings_restore_summary">З резервної копії в %1$s</string>
+    <string name="mobile_settings_auto_backup">Автоматичне резервне копіювання</string>
+    <string name="mobile_settings_auto_backup_off">Ніколи</string>
+    <string name="mobile_settings_backup_note">Резервна копія містить усе, що ви налаштували в NewTube. Те, що належить вашому обліковому запису YouTube, як-от підписки та історія, залишається там.</string>
+
+    <!-- Playback -->
+    <string name="mobile_settings_video_ends">Коли відео завершується</string>
+    <string name="mobile_settings_video_ends_next">Відтворювати наступне відео</string>
+    <string name="mobile_settings_video_ends_repeat">Повторювати відео</string>
+    <string name="mobile_settings_video_ends_shuffle">Перемішати плейлист</string>
+    <string name="mobile_settings_video_ends_list">Дограти плейлист і зупинитися</string>
+    <string name="mobile_settings_video_ends_reverse">Відтворювати плейлист у зворотному порядку</string>
+    <string name="mobile_settings_video_ends_pause">Пауза</string>
+    <string name="mobile_settings_video_ends_close">Закрити плеєр</string>
+    <string name="mobile_settings_background">Коли ви виходите із застосунку</string>
+    <string name="mobile_settings_background_pip_desc">Відео продовжує відтворюватися в невеликому вікні</string>
+    <string name="mobile_settings_background_audio_desc">Продовжує відтворюватися лише звук</string>
+    <string name="mobile_settings_remember_speed">Запам\'ятовувати швидкість відтворення</string>
+    <string name="mobile_settings_remember_speed_channel">Для кожного каналу</string>
+    <string name="mobile_settings_remember_speed_video">Для кожного відео</string>
+    <string name="mobile_settings_remember_speed_all">Однакова для всіх відео</string>
+    <string name="mobile_settings_remember_speed_none">Не запам\'ятовувати</string>
+    <string name="mobile_settings_remember_speed_none_desc">Повертається до 1x під час кожного запуску NewTube</string>
+    <string name="mobile_settings_speed_list">Швидкості в розділі «Більше швидкостей»</string>
+    <string name="mobile_settings_speed_list_basic">Короткий список</string>
+    <string name="mobile_settings_speed_list_fine">Дрібні кроки</string>
+    <string name="mobile_settings_speed_list_finest">Кожні 0,05x</string>
+    <string name="mobile_settings_natural_voice">Природний голос на інших швидкостях</string>
+    <string name="mobile_settings_natural_voice_summary">Зберігає звичайну висоту голосу, коли ви прискорюєте чи сповільнюєте відео</string>
+    <string name="mobile_settings_sleep_timer">Таймер сну</string>
+    <string name="mobile_settings_sleep_timer_summary">Призупиняє відтворення через %1$s після відкриття відео</string>
+    <string name="mobile_settings_audio_focus">Пауза для інших звуків</string>
+    <string name="mobile_settings_audio_focus_summary">Призупиняє відтворення під час дзвінків і звуків з інших застосунків. Діє для наступного відкритого відео</string>
+    <string name="mobile_settings_resume">Відновлення відтворення</string>
+    <string name="mobile_settings_resume_short">Відновлювати короткі відео</string>
+    <string name="mobile_settings_resume_short_summary">Відео коротші за 6 хвилин починаються з початку, якщо цю опцію не ввімкнено</string>
+    <string name="mobile_settings_resume_live">Відновлювати прямі трансляції</string>
+    <string name="mobile_settings_resume_live_summary">Продовжувати пряму трансляцію з місця, де ви зупинилися, а не з точки прямого ефіру</string>
+    <string name="mobile_settings_watch_page">Під відео</string>
+    <string name="mobile_settings_hide_related">Приховувати розділ «Далі»</string>
+    <string name="mobile_settings_hide_related_summary">Не показує пов\'язані відео під плеєром</string>
+    <string name="mobile_settings_dislikes">Показувати кількість дизлайків</string>
+    <string name="mobile_settings_dislikes_summary">Від Return YouTube Dislike, який отримує ідентифікатор відео</string>
+    <string name="mobile_settings_paid_promotion">Повідомляти про платне просування</string>
+    <string name="mobile_settings_paid_promotion_summary">Коротке повідомлення, якщо відео містить платне просування</string>
+
+    <!-- Video quality -->
+    <string name="mobile_settings_quality_intro">Якість, з якою починають відтворюватися відео. Її можна змінити для окремого відео в налаштуваннях плеєра.</string>
+    <string name="mobile_settings_default_quality">Якість за замовчуванням</string>
+    <string name="mobile_settings_quality_auto">Авто (до %1$dp)</string>
+    <string name="mobile_settings_quality_auto_desc">Рекомендовано. Найкраща якість, яку дозволяє ваше з\'єднання</string>
+    <string name="mobile_settings_quality_up_to">До %1$s</string>
+    <string name="mobile_settings_quality_more_data">Використовує більше даних</string>
+    <string name="mobile_settings_quality_less_data">Використовує менше даних</string>
+    <string name="mobile_settings_quality_data_saver">Економить дані</string>
+    <string name="mobile_settings_audio">Аудіо</string>
+    <string name="mobile_settings_loudness">Вирівнювати гучність</string>
+    <string name="mobile_settings_loudness_summary">Зменшує гучність гучних відео до звичайного рівня YouTube</string>
+    <string name="mobile_settings_player_volume">Гучність плеєра</string>
+    <string name="mobile_settings_quality_data_saver_note">Якщо в Android увімкнено режим економії трафіку, NewTube буферизує менше під час використання мобільних даних.</string>
+
+    <!-- Captions -->
+    <string name="mobile_settings_caption_style">Стиль</string>
+    <string name="mobile_settings_caption_size">Розмір</string>
+    <string name="mobile_settings_caption_position">Відступ від нижнього краю</string>
+    <string name="mobile_settings_caption_per_channel">Запам\'ятовувати субтитри для кожного каналу</string>
+    <string name="mobile_settings_caption_per_channel_summary">Увімкнені субтитри повертаються лише для цього каналу. Вимкнено: остання мова субтитрів застосовується до всіх відео</string>
+    <string name="mobile_settings_caption_system">Налаштування субтитрів Android</string>
+    <string name="mobile_settings_caption_system_summary">Використовується системним стилем</string>
+    <string name="mobile_settings_captions_note">Увімкнути субтитри або вибрати їхню мову можна кнопкою CC у плеєрі.</string>
+
+    <!-- SponsorBlock -->
+    <string name="mobile_settings_sponsorblock_summary">Пропускає частини відео, позначені спільнотою</string>
+    <string name="mobile_settings_sponsorblock_segments">Коли починається частина</string>
+    <string name="mobile_settings_segment_skip">Пропускати</string>
+    <string name="mobile_settings_segment_skip_notify">Пропускати з повідомленням</string>
+    <string name="mobile_settings_segment_ask">Запитувати</string>
+    <string name="mobile_settings_segment_nothing">Не пропускати</string>
+    <string name="mobile_settings_segment_marks">Позначки на шкалі перемотування</string>
+    <string name="mobile_settings_segment_marks_summary">Позначено %1$d з %2$d типів</string>
+    <string name="mobile_settings_segment_marks_note">Кольорові позначки на шкалі перемотування показують, де розташовані частини кожного типу, навіть якщо їх не пропущено.</string>
+    <string name="mobile_settings_segment_min">Не пропускати частини коротші за</string>
+    <string name="mobile_settings_segment_once">Пропускати кожну частину лише один раз</string>
+    <string name="mobile_settings_segment_once_summary">Якщо ви повернетеся до пропущеної частини, вона відтворюватиметься</string>
+    <string name="mobile_settings_segment_alt_server_summary">Спробуйте, якщо сегменти перестали завантажуватися</string>
+    <string name="mobile_settings_segment_alt_server">Використовувати альтернативний сервер</string>
+
+    <!-- DeArrow -->
+    <string name="mobile_settings_dearrow_titles">Кращі назви</string>
+    <string name="mobile_settings_dearrow_titles_summary">Замінює клікбейтні назви на запропоновані спільнотою</string>
+    <string name="mobile_settings_dearrow_thumbnails">Кращі мініатюри</string>
+    <string name="mobile_settings_dearrow_thumbnails_summary">Замінює мініатюри на кадри, обрані спільнотою</string>
+    <string name="mobile_settings_dearrow_note">DeArrow отримує ідентифікатори відео, які ви бачите в списках.</string>
+
+    <!-- Advanced -->
+    <string name="mobile_settings_advanced_note">Більшості користувачів це ніколи не знадобиться. Ці опції змінюють спосіб потокової передачі та підключення NewTube.</string>
+    <string name="mobile_settings_streaming">Потокова передача</string>
+    <string name="mobile_settings_video_format">Формат відео</string>
+    <string name="mobile_settings_buffer">Буфер</string>
+    <string name="mobile_settings_buffer_low_desc">Приблизно на 25 секунд наперед. Використовує найменше пам\'яті</string>
+    <string name="mobile_settings_buffer_med_desc">Приблизно на 50 секунд наперед</string>
+    <string name="mobile_settings_buffer_high_desc">До 75 секунд наперед</string>
+    <string name="mobile_settings_buffer_highest_desc">До 2 хвилин наперед. Використовує найбільше пам\'яті</string>
+    <string name="mobile_settings_stall_quality">Знижувати якість під час тривалого буферизування</string>
+    <string name="mobile_settings_stall_quality_summary">Знижує якість на один щабель після приблизно 20 секунд буферизування. Вимкнення може допомогти з VPN</string>
+    <string name="mobile_settings_high_bitrate">Формати з високим бітрейтом</string>
+    <string name="mobile_settings_high_bitrate_summary">Додає 1080p-потоки YouTube із вищим бітрейтом, якщо вони є. Потрібен додатковий запит</string>
+    <string name="mobile_settings_sabr">Потокова передача через SABR (експериментально)</string>
+    <string name="mobile_settings_sabr_summary">Новіший протокол потокової передачі YouTube, починаючи з наступного відео. Використовує трохи менше даних</string>
+    <string name="mobile_settings_legacy_codecs">Однофайлові потоки</string>
+    <string name="mobile_settings_legacy_codecs_summary">Відтворює старий однофайловий потік, зазвичай 360p, без зміни якості. Лише для дуже повільних телефонів</string>
+    <string name="mobile_settings_live">Прямі трансляції</string>
+    <string name="mobile_settings_live_edge">Починати з точки прямого ефіру</string>
+    <string name="mobile_settings_live_edge_summary">Відтворює трансляції максимально наживо, без 15-секундного буфера</string>
+    <string name="mobile_settings_live_hls">Відтворювати прямі трансляції через HLS</string>
+    <string name="mobile_settings_live_hls_summary">Може працювати плавніше на повільних телефонах. Перемотування назад недоступне, а якість обмежена 1080p</string>
+    <string name="mobile_settings_player">Плеєр</string>
+    <string name="mobile_settings_controls_on_next">Показувати елементи керування на наступному відео</string>
+    <string name="mobile_settings_controls_on_next_summary">Елементи керування з\'являються, коли починається наступне відео</string>
+    <string name="mobile_settings_list_queue">Відтворювати список, з якого ви почали</string>
+    <string name="mobile_settings_list_queue_summary">Відео, відкрите з плейлиста, відтворює й решту плейлиста в тому порядку, який ви бачили</string>
+    <string name="mobile_settings_queue_mode">Черга враховує «Коли відео завершується»</string>
+    <string name="mobile_settings_queue_mode_summary">Якщо вибрано «Пауза» або «Закрити плеєр», черга теж зупиняється</string>
+    <string name="mobile_settings_chapter_popup">Спливні повідомлення про розділи</string>
+    <string name="mobile_settings_chapter_popup_summary">Показує назву кожного розділу, коли він починається. Натисніть, щоб перейти до наступного</string>
+    <string name="mobile_settings_network">Мережа</string>
+    <string name="mobile_settings_proxy">Веб-проксі</string>
+    <string name="mobile_settings_proxy_summary">Надсилає трафік NewTube через HTTP- або SOCKS-проксі</string>
+    <string name="mobile_settings_dns">Пошук серверів YouTube</string>
+    <string name="mobile_settings_dns_ipv4">Спочатку IPv4</string>
+    <string name="mobile_settings_dns_ipv4_desc">За замовчуванням. Виправляє мережі з несправним IPv6</string>
+    <string name="mobile_settings_dns_system">DNS телефона</string>
+    <string name="mobile_settings_dns_google">Google DNS</string>
+    <string name="mobile_settings_fake_sni">Обхід блокування за SNI (Fake SNI)</string>
+    <string name="mobile_settings_fake_sni_summary">Приховує імена Google, YouTube і GitHub у TLS і розв\'язує їх через наш DNS-over-HTTPS, щоб блокування за SNI не заважало застосунку. Вимкніть, щоб використовувати мережу телефона як є (наприклад, із VPN). Потрібен перезапуск</string>
+    <string name="mobile_settings_accounts">Облікові записи</string>
+    <string name="mobile_settings_legacy_feeds">Старіші стрічки</string>
+    <string name="mobile_settings_legacy_feeds_summary">Завантажує Підписки, канали та плейлисти так, як це робить застосунок YouTube для ТБ. Спробуйте, якщо вони порожні</string>
+
+    <!-- About -->
+    <string name="mobile_settings_version">Версія</string>
+    <string name="mobile_settings_update_notify_summary">Повідомляє, коли виходить нова версія</string>
+</resources>

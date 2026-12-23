@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Search in the phone Settings (SettingsSearch, SettingsSearchController). -->
+<resources>
+    <string name="mobile_settings_search_hint">Поиск по настройкам</string>
+    <string name="mobile_settings_search_none">Нет настроек по запросу «%1$s»</string>
+
+    <!-- Words people search with that a setting's title doesn't contain. Space-separated; each
+         word matches as a word start. -->
+    <string name="mobile_settings_search_kw_account">вход войти выйти логин гугл google профиль аккаунт сменить</string>
+    <string name="mobile_settings_search_kw_theme">тёмная тема тёмный режим светлая тема ночной режим оформление цвета</string>
+    <string name="mobile_settings_search_kw_pure_black">amoled oled чёрный тёмный режим ночь батарея</string>
+    <string name="mobile_settings_search_kw_country">страна регион местоположение</string>
+    <string name="mobile_settings_search_kw_start_screen">запуск запуске старт стартовый открытие по умолчанию вкладка главная</string>
+    <string name="mobile_settings_search_kw_interface_size">интерфейс масштаб увеличение шрифт текст размер плотность больше меньше ui</string>
+    <string name="mobile_settings_search_kw_font">шрифт гарнитура буквы текст начертание стиль</string>
+    <string name="mobile_settings_search_kw_tabs">нижняя панель разделы навигация обзор вкладки</string>
+    <string name="mobile_settings_search_kw_hidden">скрыть скрывать скрытые просмотренные фильтр премьеры трансляции прямой эфир</string>
+    <string name="mobile_settings_search_kw_video_menu">контекстное меню три точки долгое нажатие удержание опции параметры</string>
+    <string name="mobile_settings_search_kw_channels_order">подписки сортировка сортировать каналы порядок</string>
+    <string name="mobile_settings_search_kw_watch_history">пауза история инкогнито анонимно</string>
+    <string name="mobile_settings_search_kw_video_ends">автовоспроизведение автоплей повтор повторять цикл перемешать следующее видео конец</string>
+    <string name="mobile_settings_search_kw_background">фоновое воспроизведение фон картинка в картинке pip только звук аудио свернуть</string>
+    <string name="mobile_settings_search_kw_natural_voice">высота тон тона растяжение времени бурундук голос</string>
+    <string name="mobile_settings_search_kw_audio_focus">звонки уведомления другие приложения прерывания звук</string>
+    <string name="mobile_settings_search_kw_hide_related">предложения связанные похожие рекомендации далее</string>
+    <string name="mobile_settings_search_kw_dislikes">return youtube dislike ryd дизлайки дизлайк</string>
+    <string name="mobile_settings_search_kw_quality">разрешение 4k 1080p 720p hd качество экономия трафика мобильные данные</string>
+    <string name="mobile_settings_search_kw_loudness">нормализация выравнивание громкость громкости авто тихо громко</string>
+    <string name="mobile_settings_search_kw_player_volume">тихо громко звук громкость плеер</string>
+    <string name="mobile_settings_search_kw_captions">субтитры cc закрытые скрытые титры</string>
+    <string name="mobile_settings_search_kw_sponsorblock">пропуск пропускать спонсоры реклама сегменты вступления sponsorblock</string>
+    <string name="mobile_settings_search_kw_dearrow">кликбейт заголовки названия миниатюры dearrow</string>
+    <string name="mobile_settings_search_kw_backup">экспорт импорт сохранить настройки резервная копия бэкап восстановление</string>
+    <string name="mobile_settings_search_kw_video_format">кодек кодеки vp9 av1 h264 avc hdr 60fps формат</string>
+    <string name="mobile_settings_search_kw_buffer">буферизация буфер кэш память</string>
+    <string name="mobile_settings_search_kw_dns">dns ipv4 ipv6 серверы сервера</string>
+    <string name="mobile_settings_search_kw_fake_sni">fake sni обход блокировка dpi подмена sni tls скрыть</string>
+    <string name="mobile_settings_search_kw_updates">обновление обновить версия новая новый выпуск</string>
+    <string name="mobile_settings_search_kw_diagnostic_log">баг репорт ошибка логи лог отладка журнал диагностика</string>
+    <string name="mobile_settings_search_kw_gesture_levels">жесты яркость громкость свайп</string>
+    <string name="mobile_settings_search_kw_gesture_seek">жесты перемотка перемотать вперёд назад пропуск свайп</string>
+</resources>

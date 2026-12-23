@@ -24,6 +24,7 @@ import androidx.core.graphics.ColorUtils;
 import androidx.core.view.ViewCompat;
 
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.newtube.mobile.ui.common.FontMode;
 
 /**
  * NEWTUBE(comments-panel): a comment's text, folded at {@link #FOLD_LINES} lines with "Read more"
@@ -86,7 +87,7 @@ public class CommentTextView extends AppCompatTextView {
         mReadMore = context.getString(R.string.mobile_comments_read_more);
         mGroundColor = com.newtube.mobile.ui.common.ThemeMode.color(context, R.attr.newtubeColorBackground);
         mReadMoreColor = ContextCompat.getColor(context, R.color.mobile_color_on_surface_secondary);
-        mReadMorePaint.setTypeface(android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL));
+        mReadMorePaint.setTypeface(FontMode.medium(context));
         mGestures = new GestureDetector(context, new GestureDetector.SimpleOnGestureListener() {
             @Override
             public boolean onDown(@NonNull MotionEvent e) {

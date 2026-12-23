@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
 
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
@@ -28,7 +29,7 @@ public class VideoStateService implements ProfileChangeListener {
     private final List<State> mStates;
     private final int mMaxStates;
     private final AppPrefs mPrefs;
-    private static final String DELIM = "&si;";
+    private final VideoStateDatabase mDatabase;
     private boolean mIsHistoryBroken;
     private final Runnable mPersistStateInt = () -> {
         try {
@@ -42,6 +43,7 @@ public class VideoStateService implements ProfileChangeListener {
     private VideoStateService(Context context) {
         mPrefs = AppPrefs.instance(context);
         mPrefs.addListener(this);
+        mDatabase = new VideoStateDatabase(context.getApplicationContext());
         mMaxStates = Utils.isEnoughRam() ? HIGH_RAM_STATE_MAX_SIZE : LOW_RAM_STATE_MAX_SIZE;
         mStates = Helpers.createSafeLRUList(mMaxStates);
         restoreState();
@@ -53,6 +55,16 @@ public class VideoStateService implements ProfileChangeListener {
         }
 
         return sInstance;
+    }
+
+    @VisibleForTesting
+    static synchronized void resetForTest() {
+        if (sInstance != null) {
+            Utils.removeCallbacks(sInstance.mPersistStateInt);
+            sInstance.mPrefs.removeListener(sInstance);
+            sInstance.mDatabase.close();
+            sInstance = null;
+        }
     }
 
     public List<State> getStates() {
@@ -78,7 +90,7 @@ public class VideoStateService implements ProfileChangeListener {
     }
 
     public void removeByVideoId(String videoId) {
-        Helpers.removeIf(mStates, state -> Helpers.equals(state.video.videoId, videoId));
+        Helpers.removeIf(mStates, state -> state.video != null && Helpers.equals(state.video.videoId, videoId));
         persistState();
     }
 
@@ -97,7 +109,11 @@ public class VideoStateService implements ProfileChangeListener {
     }
 
     public void setHistoryBroken(boolean isBroken) {
+        if (mIsHistoryBroken == isBroken) {
+            return;
+        }
         mIsHistoryBroken = isBroken;
+        persistState();
     }
 
     public boolean isHistoryBroken() {
@@ -110,22 +126,19 @@ public class VideoStateService implements ProfileChangeListener {
 
     private void restoreState() {
         mStates.clear();
-        String data = mPrefs.getStateUpdaterData();
-
-        String[] split = Helpers.splitData(data);
-
-        setStateData(Helpers.parseStr(split, 0));
-        mIsHistoryBroken = Helpers.parseBoolean(split, 1);
+        String profile = getProfileName();
+        mStates.addAll(collapseLru(mDatabase.loadStates(profile), mMaxStates));
+        mIsHistoryBroken = mDatabase.loadHistoryBroken(profile);
         mSessionStartTimeMs = System.currentTimeMillis();
     }
 
     private void persistStateInt() {
-        if (mIsHistoryBroken) {
-            mPrefs.setStateUpdaterData(Helpers.mergeData(getStateData(), mIsHistoryBroken));
-        } else {
-            // Eliminate additional string creation with the merge
-            mPrefs.setStateUpdaterData(getStateData());
-        }
+        mDatabase.save(getProfileName(), mStates, mIsHistoryBroken);
+    }
+
+    private String getProfileName() {
+        String profileName = mPrefs.getProfileName();
+        return profileName != null && !profileName.isEmpty() ? profileName : AppPrefs.ANONYMOUS_PROFILE_NAME;
     }
 
     public void persistNow() {
@@ -143,7 +156,7 @@ public class VideoStateService implements ProfileChangeListener {
         public final long positionMs;
         public final long durationMs;
         public final float speed;
-        public final long timestamp = System.currentTimeMillis();
+        public final long timestamp;
 
         public State(Video video, long positionMs) {
             this(video, positionMs, -1);
@@ -154,10 +167,15 @@ public class VideoStateService implements ProfileChangeListener {
         }
 
         public State(Video video, long positionMs, long durationMs, float speed) {
+            this(video, positionMs, durationMs, speed, System.currentTimeMillis());
+        }
+
+        State(Video video, long positionMs, long durationMs, float speed, long timestamp) {
             this.video = video;
             this.positionMs = positionMs;
             this.durationMs = durationMs;
             this.speed = speed;
+            this.timestamp = timestamp;
         }
 
         public static State from(String spec) {
@@ -206,38 +224,6 @@ public class VideoStateService implements ProfileChangeListener {
         restoreState();
     }
 
-    private void setStateDataSafe(String data) {
-        try {
-            setStateData(data);
-        } catch (ArrayIndexOutOfBoundsException e) { // weird issue (NVidia Shield)
-            e.printStackTrace();
-        }
-    }
-
-    private void setStateData(String data) {
-        if (data != null) {
-            String[] split = Helpers.split(data, DELIM);
-
-            List<State> parsed = new ArrayList<>(split.length);
-
-            for (String spec : split) {
-                State state = State.from(spec);
-
-                if (state != null) {
-                    parsed.add(state);
-                }
-            }
-
-            // NEWTUBE(perf): this restore runs on the main thread inside SplashActivity.onCreate on
-            // every cold start. Adding the ~300 persisted states one by one through the LRU list is
-            // quadratic twice over: each add() scans the list with State.equals (two Video.hashCode
-            // computations per comparison) and then copies the whole CopyOnWriteArrayList. Collapse
-            // the history in one pass instead and append it with a single copy - same contents,
-            // same order, same size cap (restoreState always starts from an empty list).
-            mStates.addAll(collapseLru(parsed, mMaxStates));
-        }
-    }
-
     /**
      * The list that add()-ing {@code states} one by one into an empty
      * {@link Helpers#createSafeLRUList}{@code (maxEntries)} would produce, computed in O(n):
@@ -274,19 +260,5 @@ public class VideoStateService implements ProfileChangeListener {
         }
 
         return ((long) video.hashCode() << 1) | (video.isMix() ? 1 : 0);
-    }
-
-    private String getStateData() {
-        StringBuilder sb = new StringBuilder();
-
-        for (State state : mStates) {
-            if (sb.length() != 0) {
-                sb.append(DELIM);
-            }
-
-            sb.append(state);
-        }
-
-        return sb.toString();
     }
 }

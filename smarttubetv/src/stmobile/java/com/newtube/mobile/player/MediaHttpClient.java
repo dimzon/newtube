@@ -5,6 +5,7 @@ import android.os.SystemClock;
 import androidx.annotation.Nullable;
 
 import com.liskovsoft.smartyoutubetv2.common.misc.NetPath;
+import com.liskovsoft.sharedutils.okhttp.OkHttpFactory;
 import com.liskovsoft.smartyoutubetv2.tv.BuildConfig;
 
 import java.io.IOException;
@@ -51,7 +52,7 @@ public final class MediaHttpClient {
      * Each caller still gets its own Dispatcher (per-host request limits), as before.
      */
     public static OkHttpClient create(OkHttpClient sharedClient) {
-        return base(sharedClient).newBuilder().dispatcher(new Dispatcher()).build();
+        return OkHttpFactory.derive(base(sharedClient)).dispatcher(new Dispatcher()).build();
     }
 
     private static synchronized OkHttpClient base(OkHttpClient sharedClient) {
@@ -66,7 +67,7 @@ public final class MediaHttpClient {
         // Start with stock TLS and headers. Share the pool so the existing default-network
         // handover eviction also retires media sockets, and retain the configured proxy route.
         // API interceptors, cookies and origin authentication do not belong on media requests.
-        OkHttpClient.Builder builder = new OkHttpClient.Builder()
+        OkHttpClient.Builder builder = OkHttpFactory.newBuilder(OkHttpFactory.Profile.MEDIA)
                 .connectionPool(sharedClient.connectionPool())
                 .proxy(sharedClient.proxy())
                 .proxySelector(sharedClient.proxySelector())
@@ -77,9 +78,20 @@ public final class MediaHttpClient {
                 .writeTimeout(4, TimeUnit.SECONDS)
                 .callTimeout(0, TimeUnit.MILLISECONDS)
                 .pingInterval(PING_INTERVAL_MS, TimeUnit.MILLISECONDS);
+        // NEWTUBE(media-sni): the Fake-SNI bypass has to be installed on this fresh
+        // builder too (Profile.MEDIA does not derive from the shared client), and
+        // its DNS must resolve googlevideo hosts via DoH before MediaAddressPreference
+        // applies the IPv4/IPv6 preference.
+        boolean fakeSni = com.liskovsoft.sharedutils.okhttp.fakesni.FakeSniIntegration.isEnabled();
+        if (fakeSni) {
+            com.liskovsoft.sharedutils.okhttp.fakesni.FakeSniIntegration.installTls(builder);
+        }
+        Dns mediaDns = fakeSni
+                ? com.liskovsoft.sharedutils.okhttp.fakesni.FakeSniIntegration.wrapDns(Dns.SYSTEM)
+                : Dns.SYSTEM;
         // NEWTUBE(media-dns): an IPv6 handshake stall on a googlevideo edge followed by a fast
         // IPv4 connect marks "prefer IPv4 for googlevideo on this network" (MediaAddressPreference).
-        return withAddressPreference(builder, MediaAddressPreference.shared(), Dns.SYSTEM).build();
+        return withAddressPreference(builder, MediaAddressPreference.shared(), mediaDns).build();
     }
 
     /** Package-private seam: the preference and upstream Dns are injectable in tests. */

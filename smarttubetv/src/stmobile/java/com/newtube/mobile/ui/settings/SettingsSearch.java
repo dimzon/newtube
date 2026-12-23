@@ -16,12 +16,10 @@ import androidx.annotation.Nullable;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarService;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.LanguageSettingsPresenter;
-import com.liskovsoft.smartyoutubetv2.common.misc.AppDataSourceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.DeArrowData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
-import com.liskovsoft.smartyoutubetv2.common.prefs.NetworkData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SearchData;
@@ -73,6 +71,7 @@ final class SettingsSearch {
             {R.string.mobile_settings_country, R.string.mobile_settings_search_kw_country},
             {R.string.mobile_settings_start_screen, R.string.mobile_settings_search_kw_start_screen},
             {R.string.mobile_settings_interface_size, R.string.mobile_settings_search_kw_interface_size},
+            {R.string.mobile_settings_font, R.string.mobile_settings_search_kw_font},
             {R.string.mobile_settings_tabs, R.string.mobile_settings_search_kw_tabs},
             {R.string.mobile_settings_hidden, R.string.mobile_settings_search_kw_hidden},
             {R.string.mobile_settings_video_menu, R.string.mobile_settings_search_kw_video_menu},
@@ -96,9 +95,7 @@ final class SettingsSearch {
             {R.string.mobile_settings_backup, R.string.mobile_settings_search_kw_backup},
             {R.string.mobile_settings_video_format, R.string.mobile_settings_search_kw_video_format},
             {R.string.mobile_settings_buffer, R.string.mobile_settings_search_kw_buffer},
-            {R.string.mobile_settings_dns, R.string.mobile_settings_search_kw_dns},
-            {R.string.mobile_settings_conscrypt, R.string.mobile_settings_search_kw_conscrypt},
-            {R.string.mobile_settings_multi_profiles, R.string.mobile_settings_search_kw_multi_profiles},
+            {R.string.mobile_settings_fake_sni, R.string.mobile_settings_search_kw_fake_sni},
             {R.string.check_for_updates, R.string.mobile_settings_search_kw_updates},
             {R.string.diagnostic_log_send, R.string.mobile_settings_search_kw_diagnostic_log},
     };
@@ -211,10 +208,8 @@ final class SettingsSearch {
         SearchData.instance(context);
         SponsorBlockData.instance(context);
         DeArrowData.instance(context);
-        NetworkData.instance(context);
         SidebarService.instance(context);
         LanguageSettingsPresenter.instance(context);
-        AppDataSourceManager.instance();
         MediaServiceManager.instance();
         MediaServiceData.instance();
     }

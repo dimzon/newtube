@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_close">Fermer</string>
+    <string name="empty_directory_hint">Dossier vide</string>
+    <string name="type_archive">Archive</string>
+    <string name="type_certificate">Certificat</string>
+    <string name="type_directory">Dossier</string>
+    <string name="type_document">Fichier</string>
+    <string name="type_drawing">Image</string>
+    <string name="type_excel">Feuille de calcul</string>
+    <string name="type_image">Image</string>
+    <string name="type_music">Musique</string>
+    <string name="type_video">Vidéo</string>
+    <string name="type_pdf">Document PDF</string>
+    <string name="type_power_point">Présentation</string>
+    <string name="type_word">Document Word</string>
+</resources>

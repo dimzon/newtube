@@ -17,4 +17,12 @@
     <attr name="newtubeColorSurface" format="color" />
     <attr name="newtubeColorCard" format="color" />
     <attr name="newtubeColorCommentParent" format="color" />
+    <!-- NEWTUBE(font): the UI typeface-family tokens (Settings > General > Font).
+         Theme.NewTube sets the system families; the selected font's theme overlay
+         (ThemeOverlay.NewTube.FontPlay/FontPtSansNarrow) swaps them for the bundled
+         font-family resources in values-v26 (API 26+; older versions are covered by
+         FontMode's view pass). Layouts and Material text appearances use these
+         attributes instead of hard-coded sans-serif family names. -->
+    <attr name="newtubeFontFamily" format="reference|string" />
+    <attr name="newtubeFontFamilyMedium" format="reference|string" />
 </resources>

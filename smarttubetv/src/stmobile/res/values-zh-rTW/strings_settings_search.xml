@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Search in the phone Settings (SettingsSearch, SettingsSearchController). -->
+<resources>
+    <string name="mobile_settings_search_hint">搜尋設定</string>
+    <string name="mobile_settings_search_none">沒有符合「%1$s」的設定</string>
+
+    <!-- Words people search with that a setting's title doesn't contain. Space-separated; each
+         word matches as a word start. Translate them as the words people would type. -->
+    <string name="mobile_settings_search_kw_account">登入 登出 帳戶 帳號 google 個人資料 切換</string>
+    <string name="mobile_settings_search_kw_theme">深色模式 淺色模式 夜間 外觀 顏色 主題</string>
+    <string name="mobile_settings_search_kw_pure_black">純黑 amoled oled 黑色 深色模式 夜間 電池 省電</string>
+    <string name="mobile_settings_search_kw_country">國家 地區</string>
+    <string name="mobile_settings_search_kw_start_screen">啟動 啟動畫面 預設 分頁 首頁</string>
+    <string name="mobile_settings_search_kw_interface_size">介面 縮放 字型 文字大小 密度 放大 縮小</string>
+    <string name="mobile_settings_search_kw_font">字型 字形 文字 字母 樣式</string>
+    <string name="mobile_settings_search_kw_tabs">底部列 分頁 區塊 導覽 探索</string>
+    <string name="mobile_settings_search_kw_hidden">隱藏 已觀看 篩選 即將播出 首播 直播</string>
+    <string name="mobile_settings_search_kw_video_menu">選單 三點 長按 選項 動作</string>
+    <string name="mobile_settings_search_kw_channels_order">訂閱 排序 頻道</string>
+    <string name="mobile_settings_search_kw_watch_history">暫停 紀錄 無痕</string>
+    <string name="mobile_settings_search_kw_video_ends">自動播放 重複 循環 隨機 下一部 影片</string>
+    <string name="mobile_settings_search_kw_background">背景播放 子母畫面 pip 僅音訊 最小化</string>
+    <string name="mobile_settings_search_kw_natural_voice">音調 時間伸縮 音高</string>
+    <string name="mobile_settings_search_kw_audio_focus">來電 通知 其他應用程式 中斷</string>
+    <string name="mobile_settings_search_kw_hide_related">推薦 相關 接下來播放 建議</string>
+    <string name="mobile_settings_search_kw_dislikes">不喜歡 return youtube dislike ryd</string>
+    <string name="mobile_settings_search_kw_quality">解析度 4k 1080p 720p 高畫質 數據節省 行動數據</string>
+    <string name="mobile_settings_search_kw_loudness">音量 均衡 自動音量 小聲 大聲</string>
+    <string name="mobile_settings_search_kw_player_volume">音量 小聲 大聲 聲音</string>
+    <string name="mobile_settings_search_kw_captions">字幕 隱藏式字幕 cc</string>
+    <string name="mobile_settings_search_kw_sponsorblock">跳過 贊助商 廣告 片段 片頭</string>
+    <string name="mobile_settings_search_kw_dearrow">點擊誘餌 標題 縮圖</string>
+    <string name="mobile_settings_search_kw_backup">匯出 匯入 儲存 設定 備份</string>
+    <string name="mobile_settings_search_kw_video_format">解碼器 編解碼器 vp9 av1 h264 avc hdr 60fps</string>
+    <string name="mobile_settings_search_kw_buffer">緩衝 快取 記憶體</string>
+    <string name="mobile_settings_search_kw_dns">dns ipv4 ipv6 伺服器</string>
+    <string name="mobile_settings_search_kw_fake_sni">fake sni 繞過 封鎖 dpi ssl tls 隱藏</string>
+    <string name="mobile_settings_search_kw_updates">更新 版本 新版本 發布</string>
+    <string name="mobile_settings_search_kw_diagnostic_log">錯誤報告 日誌 偵錯</string>
+    <string name="mobile_settings_search_kw_gesture_levels">手勢 亮度 音量</string>
+    <string name="mobile_settings_search_kw_gesture_seek">手勢 滑動 快轉 倒轉</string>
+</resources>

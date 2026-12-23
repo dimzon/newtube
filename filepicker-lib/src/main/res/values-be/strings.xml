@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_close">Закрыць</string>
+    <string name="empty_directory_hint">Пусты каталог</string>
+    <string name="type_archive">Архіў</string>
+    <string name="type_certificate">Сертыфікат</string>
+    <string name="type_directory">Каталог</string>
+    <string name="type_document">Файл</string>
+    <string name="type_drawing">Малюнак</string>
+    <string name="type_excel">Электронная табліца</string>
+    <string name="type_image">Малюнак</string>
+    <string name="type_music">Музыка</string>
+    <string name="type_video">Відэа</string>
+    <string name="type_pdf">PDF-дакумент</string>
+    <string name="type_power_point">Прэзентацыя</string>
+    <string name="type_word">Дакумент</string>
+</resources>

@@ -15,8 +15,10 @@ import io.reactivex.rxjava3.disposables.Disposable;
 
 public class YTSignInPresenter extends SignInPresenter {
     private static final String TAG = YTSignInPresenter.class.getSimpleName();
-    private static final String SIGN_IN_URL = "https://yt.be/activate"; // 18+, no search history
-    private static final String QR_SIGN_IN_URL = "https://youtube.com/qr/activate/";
+    private static final String SIGN_IN_URL = "https://accounts.google.com/device"; // 18+, no search history
+    // YouTube's TV activation flow resolves to Google's device page; using it directly
+    // avoids the youtube.com SNI block in the browser (the app's own transport bypasses it).
+    private static final String QR_SIGN_IN_URL = "https://accounts.google.com/device?user_code=";
     //private static final String SIGN_IN_URL = "https://youtube.com/tv/activate"; // 18+, no search history
     //private static final String SIGN_IN_URL = "https://youtube.com/activate"; // age restricted, supports search history
     @SuppressLint("StaticFieldLeak")

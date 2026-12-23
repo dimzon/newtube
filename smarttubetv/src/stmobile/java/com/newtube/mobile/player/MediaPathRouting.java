@@ -8,17 +8,11 @@ import android.provider.Settings;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
-import com.liskovsoft.sharedutils.cronet.CronetManager;
+import com.liskovsoft.sharedutils.okhttp.OkHttpFactory;
 import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.NetPath;
 import com.liskovsoft.smartyoutubetv2.tv.BuildConfig;
 import com.liskovsoft.youtubeapi.common.helpers.MediaHostPreconnect;
-
-import org.chromium.net.CronetEngine;
-import org.chromium.net.CronetException;
-import org.chromium.net.NetworkException;
-import org.chromium.net.UrlRequest;
-import org.chromium.net.UrlResponseInfo;
 
 import java.io.IOException;
 import java.net.Inet6Address;
@@ -30,14 +24,9 @@ import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
+
 import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.concurrent.atomic.AtomicLong;
 
 import okhttp3.Call;
 import okhttp3.Callback;
@@ -93,7 +82,6 @@ final class MediaPathRouting {
         executor.setRemoveOnCancelPolicy(true);
         Map<MediaPathVerdicts.Kind, MediaPathProber.Probe> probes =
                 new EnumMap<>(MediaPathVerdicts.Kind.class);
-        probes.put(MediaPathVerdicts.Kind.CRONET_STALL, new CronetProbe(app));
         probes.put(MediaPathVerdicts.Kind.V6_STALL, new Ipv6Probe());
         VERDICTS.setUseListener(new MediaPathProber(VERDICTS, () -> NetPath.networkId(app),
                 executor, probes, MediaPathProber.PROBE_DELAY_MS));
@@ -411,9 +399,8 @@ final class MediaPathRouting {
     // ------------------------------------------------------------------------------------------
 
     /**
-     * The media-host warm on a {@code cronet-stall} network: a {@code generate_204} over the OkHttp
-     * media client (IPv4-only when the v6 verdict also holds). Anywhere else the Cronet warm runs
-     * unchanged.
+     * The media-host warm: a {@code generate_204} over the shared OkHttp media client
+     * (IPv4-only when the v6 verdict also holds).
      */
     static final class OkHttpWarmer implements MediaHostPreconnect.RouteAdvisor {
         private final Context mContext;
@@ -427,19 +414,15 @@ final class MediaPathRouting {
         }
 
         @Override
-        public boolean warmThroughCronet(String host) {
-            if (!MediaAddressPreference.isGoogleVideoHost(host) || VERDICTS.isEmpty()) {
-                return true; // the common case costs no network lookup
+        public void warm(String host) {
+            if (!MediaAddressPreference.isGoogleVideoHost(host)) {
+                return;
             }
             String network = NetPath.networkId(mContext);
-            if (!warmsOverOkHttp(VERDICTS, host, network)) {
-                return true;
-            }
             OkHttpClient client = claim(host, network);
             if (client != null) {
                 warm(client, host);
             }
-            return false; // the Cronet warm would time out after 8 s here, warming nothing
         }
 
         @Nullable
@@ -478,8 +461,7 @@ final class MediaPathRouting {
                     int code = response.code();
                     response.close();
                     NetPath.log("media-path warm via=okhttp host=" + host + " +"
-                            + (SystemClock.elapsedRealtime() - startMs) + "ms status=" + code
-                            + " reason=cronet-stall");
+                            + (SystemClock.elapsedRealtime() - startMs) + "ms status=" + code);
                 }
 
                 @Override
@@ -494,115 +476,6 @@ final class MediaPathRouting {
 
     // ------------------------------------------------------------------------------------------
 
-    /** cronet-stall re-probe: {@code generate_204} to the host that stalled, through Cronet. */
-    static final class CronetProbe implements MediaPathProber.Probe {
-        private final Context mContext;
-        private final ExecutorService mCallbacks = Executors.newSingleThreadExecutor(r -> {
-            Thread thread = new Thread(r, "MediaPathProbeCronet");
-            thread.setDaemon(true);
-            return thread;
-        });
-
-        CronetProbe(Context context) {
-            mContext = context;
-        }
-
-        @Override
-        public MediaPathProber.Result run(String host) {
-            CronetEngine engine = CronetManager.getEngine(mContext);
-            if (engine == null) {
-                return MediaPathProber.Result.inconclusive(-1, "no-cronet");
-            }
-            String authority = BuildConfig.DEBUG || BuildConfig.BENCHMARK
-                    ? DebugHostBlackhole.probeAuthority(host, /* cronetLeg= */ true) : null;
-            String url = "https://" + (authority != null ? authority : host) + "/generate_204";
-            CountDownLatch done = new CountDownLatch(1);
-            AtomicInteger status = new AtomicInteger(-1);
-            AtomicLong answeredAtMs = new AtomicLong();
-            AtomicInteger errorCode = new AtomicInteger(Integer.MIN_VALUE);
-            UrlRequest.Callback callback = new UrlRequest.Callback() {
-                @Override
-                public void onRedirectReceived(UrlRequest request, UrlResponseInfo info,
-                        String newLocationUrl) {
-                    answer(request, info);
-                }
-
-                @Override
-                public void onResponseStarted(UrlRequest request, UrlResponseInfo info) {
-                    answer(request, info);
-                }
-
-                private void answer(UrlRequest request, UrlResponseInfo info) {
-                    answeredAtMs.compareAndSet(0, SystemClock.elapsedRealtime());
-                    status.compareAndSet(-1, info.getHttpStatusCode());
-                    done.countDown();
-                    request.cancel(); // headers are the whole answer; never read the body
-                }
-
-                @Override
-                public void onReadCompleted(UrlRequest request, UrlResponseInfo info,
-                        java.nio.ByteBuffer byteBuffer) {
-                    request.cancel();
-                }
-
-                @Override
-                public void onSucceeded(UrlRequest request, UrlResponseInfo info) {
-                    done.countDown();
-                }
-
-                @Override
-                public void onFailed(UrlRequest request, @Nullable UrlResponseInfo info,
-                        CronetException error) {
-                    if (error instanceof NetworkException) {
-                        errorCode.set(((NetworkException) error).getErrorCode());
-                    } else {
-                        errorCode.set(0);
-                    }
-                    done.countDown();
-                }
-
-                @Override
-                public void onCanceled(UrlRequest request, @Nullable UrlResponseInfo info) {
-                    done.countDown();
-                }
-            };
-            long startMs = SystemClock.elapsedRealtime();
-            UrlRequest request;
-            try {
-                request = engine.newUrlRequestBuilder(url, callback, mCallbacks)
-                        .setPriority(UrlRequest.Builder.REQUEST_PRIORITY_IDLE)
-                        .disableCache()
-                        .build();
-                request.start();
-            } catch (RuntimeException | LinkageError e) {
-                return MediaPathProber.Result.inconclusive(-1, "start-" + e.getClass().getSimpleName());
-            }
-            boolean finished;
-            try {
-                finished = done.await(MediaPathProber.PROBE_TIMEOUT_MS, TimeUnit.MILLISECONDS);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                request.cancel();
-                return MediaPathProber.Result.inconclusive(-1, "interrupted");
-            }
-            long elapsed = SystemClock.elapsedRealtime() - startMs;
-            if (!finished) {
-                request.cancel();
-                return MediaPathProber.Result.stalled(elapsed, "timeout");
-            }
-            if (answeredAtMs.get() > 0) {
-                return MediaPathProber.Result.answered(answeredAtMs.get() - startMs,
-                        "http=" + status.get());
-            }
-            int code = errorCode.get();
-            if (code == NetworkException.ERROR_TIMED_OUT
-                    || code == NetworkException.ERROR_CONNECTION_TIMED_OUT) {
-                return MediaPathProber.Result.stalled(elapsed, "cronet-error=" + code);
-            }
-            return MediaPathProber.Result.inconclusive(elapsed, "cronet-error=" + code);
-        }
-    }
-
     /**
      * v6-stall re-probe: a TLS {@code generate_204} to the host that stalled, over its IPv6
      * addresses only, on a private client (own pool, no proxy, none of the media client's
@@ -615,10 +488,14 @@ final class MediaPathRouting {
         private synchronized OkHttpClient client() {
             if (mClient == null) {
                 long timeout = MediaPathProber.PROBE_TIMEOUT_MS;
-                mClient = new OkHttpClient.Builder()
+                boolean fakeSni = com.liskovsoft.sharedutils.okhttp.fakesni.FakeSniIntegration.isEnabled();
+                final Dns baseDns = fakeSni
+                        ? com.liskovsoft.sharedutils.okhttp.fakesni.FakeSniIntegration.wrapDns(Dns.SYSTEM)
+                        : Dns.SYSTEM;
+                OkHttpClient.Builder builder = OkHttpFactory.newBuilder(OkHttpFactory.Profile.PROBE)
                         .proxy(Proxy.NO_PROXY)
                         .dns(hostname -> {
-                            List<InetAddress> v6 = ipv6Only(Dns.SYSTEM.lookup(hostname));
+                            List<InetAddress> v6 = ipv6Only(baseDns.lookup(hostname));
                             if (v6.isEmpty()) {
                                 throw new UnknownHostException(NO_V6);
                             }
@@ -631,8 +508,11 @@ final class MediaPathRouting {
                         .followSslRedirects(false)
                         .connectTimeout(timeout, TimeUnit.MILLISECONDS)
                         .readTimeout(timeout, TimeUnit.MILLISECONDS)
-                        .callTimeout(timeout + 1_000, TimeUnit.MILLISECONDS)
-                        .build();
+                        .callTimeout(timeout + 1_000, TimeUnit.MILLISECONDS);
+                if (fakeSni) {
+                    com.liskovsoft.sharedutils.okhttp.fakesni.FakeSniIntegration.installTls(builder);
+                }
+                mClient = builder.build();
             }
             return mClient;
         }

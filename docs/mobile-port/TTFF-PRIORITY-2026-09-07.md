@@ -209,7 +209,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tools \
   -p 'test_playback_benchmark.py' -v
 adb -s <PIXEL_SERIAL> shell am instrument -w -r \
   -e class com.newtube.mobile.player.TtffFixturePlaybackTest \
-  io.github.aleixrodriala.arc.test/androidx.test.runner.AndroidJUnitRunner
+  io.github.dimzon.arc.test/androidx.test.runner.AndroidJUnitRunner
 ```
 
 The instrumentation test also checks continued frame production after switching,

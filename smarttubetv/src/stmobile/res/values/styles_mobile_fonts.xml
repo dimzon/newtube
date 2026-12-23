@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      NEWTUBE(font): UI font selection (Settings > General > Font): System / Play /
+      PT Sans Narrow. The bundled families live in res/font and are applied as
+      overlays on the screen's theme by FontMode before any view is inflated, so
+      screens, sheets, dialogs and menus all follow the choice.
+
+      Before API 26 res/font XML families cannot be referenced from a theme, so
+      these overlays are empty there and values-v26/ holds the real ones; FontMode
+      applies the loaded TTFs to the screen's TextViews itself on those versions.
+    -->
+    <style name="ThemeOverlay.NewTube.FontPlay" parent="" />
+    <style name="ThemeOverlay.NewTube.FontPtSansNarrow" parent="" />
+
+    <!--
+      MaterialComponents text appearances re-based on the theme font tokens, so
+      Material buttons, alert dialogs, snackbars, chips and popup menus follow the
+      selected family along with plain TextViews (which read android:fontFamily
+      from Theme.NewTube).
+    -->
+    <style name="TextAppearance.NewTube.Headline1" parent="TextAppearance.MaterialComponents.Headline1">
+        <item name="fontFamily">?attr/newtubeFontFamily</item>
+        <item name="android:fontFamily">?attr/newtubeFontFamily</item>
+    </style>
+    <style name="TextAppearance.NewTube.Headline2" parent="TextAppearance.MaterialComponents.Headline2">
+        <item name="fontFamily">?attr/newtubeFontFamily</item>
+        <item name="android:fontFamily">?attr/newtubeFontFamily</item>
+    </style>
+    <style name="TextAppearance.NewTube.Headline3" parent="TextAppearance.MaterialComponents.Headline3">
+        <item name="fontFamily">?attr/newtubeFontFamily</item>
+        <item name="android:fontFamily">?attr/newtubeFontFamily</item>
+    </style>
+    <style name="TextAppearance.NewTube.Headline4" parent="TextAppearance.MaterialComponents.Headline4">
+        <item name="fontFamily">?attr/newtubeFontFamily</item>
+        <item name="android:fontFamily">?attr/newtubeFontFamily</item>
+    </style>
+    <style name="TextAppearance.NewTube.Headline5" parent="TextAppearance.MaterialComponents.Headline5">
+        <item name="fontFamily">?attr/newtubeFontFamily</item>
+        <item name="android:fontFamily">?attr/newtubeFontFamily</item>
+    </style>
+    <style name="TextAppearance.NewTube.Headline6" parent="TextAppearance.MaterialComponents.Headline6">
+        <item name="fontFamily">?attr/newtubeFontFamilyMedium</item>
+        <item name="android:fontFamily">?attr/newtubeFontFamilyMedium</item>
+    </style>
+    <style name="TextAppearance.NewTube.Subtitle1" parent="TextAppearance.MaterialComponents.Subtitle1">
+        <item name="fontFamily">?attr/newtubeFontFamily</item>
+        <item name="android:fontFamily">?attr/newtubeFontFamily</item>
+    </style>
+    <style name="TextAppearance.NewTube.Subtitle2" parent="TextAppearance.MaterialComponents.Subtitle2">
+        <item name="fontFamily">?attr/newtubeFontFamilyMedium</item>
+        <item name="android:fontFamily">?attr/newtubeFontFamilyMedium</item>
+    </style>
+    <style name="TextAppearance.NewTube.Body1" parent="TextAppearance.MaterialComponents.Body1">
+        <item name="fontFamily">?attr/newtubeFontFamily</item>
+        <item name="android:fontFamily">?attr/newtubeFontFamily</item>
+    </style>
+    <style name="TextAppearance.NewTube.Body2" parent="TextAppearance.MaterialComponents.Body2">
+        <item name="fontFamily">?attr/newtubeFontFamily</item>
+        <item name="android:fontFamily">?attr/newtubeFontFamily</item>
+    </style>
+    <style name="TextAppearance.NewTube.Caption" parent="TextAppearance.MaterialComponents.Caption">
+        <item name="fontFamily">?attr/newtubeFontFamily</item>
+        <item name="android:fontFamily">?attr/newtubeFontFamily</item>
+    </style>
+    <style name="TextAppearance.NewTube.Overline" parent="TextAppearance.MaterialComponents.Overline">
+        <item name="fontFamily">?attr/newtubeFontFamily</item>
+        <item name="android:fontFamily">?attr/newtubeFontFamily</item>
+    </style>
+</resources>

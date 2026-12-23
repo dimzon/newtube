@@ -4,7 +4,6 @@ import android.content.Context;
 
 import androidx.annotation.NonNull;
 
-import com.liskovsoft.appupdatechecker2.AppUpdateChecker;
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.sharedutils.helpers.AppInfoHelpers;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem;
@@ -169,10 +168,6 @@ public final class SettingsPages {
         } else {
             rows.add(SettingsRow.action(context.getString(R.string.check_for_updates), versionLine(context),
                     page -> AppUpdatePresenter.instance(page.requireContext()).start(true)));
-            AppUpdateChecker checker = new AppUpdateChecker(context, null);
-            rows.add(SettingsRow.toggle(context.getString(R.string.check_updates_auto),
-                    context.getString(R.string.mobile_settings_update_notify_summary),
-                    checker::isUpdateCheckEnabled, checker::setUpdateCheckEnabled));
         }
 
         rows.add(SettingsRow.divider());

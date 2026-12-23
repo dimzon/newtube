@@ -58,6 +58,13 @@
     <string name="mobile_settings_country">Location</string>
     <string name="mobile_settings_start_screen">Start screen</string>
     <string name="mobile_settings_interface_size">Interface size</string>
+    <string name="mobile_settings_font">Font</string>
+    <string name="mobile_settings_font_system">System</string>
+    <string name="mobile_settings_font_system_desc">Matches your device</string>
+    <string name="mobile_settings_font_play">Play</string>
+    <string name="mobile_settings_font_play_desc">Rounded, friendly letters</string>
+    <string name="mobile_settings_font_pt_sans_narrow">PT Sans Narrow</string>
+    <string name="mobile_settings_font_pt_sans_narrow_desc">Narrow — fits more text in lists</string>
     <string name="mobile_settings_voice_search">Search by voice right away</string>
     <string name="mobile_settings_voice_search_summary">Opening Search starts listening</string>
     <string name="mobile_settings_24_hour">Use 24-hour time</string>
@@ -279,11 +286,9 @@
     <string name="mobile_settings_dns_ipv4_desc">The default. Fixes networks with broken IPv6</string>
     <string name="mobile_settings_dns_system">The phone\'s DNS</string>
     <string name="mobile_settings_dns_google">Google DNS</string>
-    <string name="mobile_settings_conscrypt">Conscrypt</string>
-    <string name="mobile_settings_conscrypt_summary">A built-in security library for connections. Can help where YouTube is blocked, with apps like ByeByeDPI</string>
+    <string name="mobile_settings_fake_sni">SNI bypass (Fake SNI)</string>
+    <string name="mobile_settings_fake_sni_summary">Hides Google, YouTube and GitHub names in TLS and resolves them through our DNS-over-HTTPS, so SNI blocking does not stop the app. Turn off to use the system network as is (for example with a VPN). Restart required</string>
     <string name="mobile_settings_accounts">Accounts</string>
-    <string name="mobile_settings_multi_profiles">Separate settings for each account</string>
-    <string name="mobile_settings_multi_profiles_summary">Each account keeps its own, starting from the defaults</string>
     <string name="mobile_settings_legacy_feeds">Older feeds</string>
     <string name="mobile_settings_legacy_feeds_summary">Loads Subscriptions, channels and playlists the way YouTube\'s TV app does. Try it if they come back empty</string>
 

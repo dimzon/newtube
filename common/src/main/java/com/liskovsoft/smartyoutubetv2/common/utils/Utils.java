@@ -2,8 +2,6 @@ package com.liskovsoft.smartyoutubetv2.common.utils;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
-import android.app.ActivityManager;
-import android.app.ActivityManager.RunningServiceInfo;
 import android.app.AlarmManager;
 import android.app.Instrumentation;
 import android.app.KeyguardManager;
@@ -11,12 +9,9 @@ import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
-import android.app.Service;
 import android.content.ActivityNotFoundException;
-import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.content.ServiceConnection;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
 import android.content.res.Resources;
@@ -29,9 +24,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Build.VERSION;
 import android.os.Handler;
-import android.os.IBinder;
 import android.os.Looper;
-import android.os.PowerManager;
 import android.provider.Settings.Secure;
 import android.telephony.TelephonyManager;
 import android.text.Spannable;
@@ -55,10 +48,6 @@ import androidx.browser.customtabs.CustomTabsClient;
 import androidx.browser.customtabs.CustomTabsIntent;
 import androidx.core.app.NotificationCompat;
 import androidx.core.content.ContextCompat;
-import androidx.core.graphics.ColorUtils;
-import androidx.work.ExistingPeriodicWorkPolicy;
-import androidx.work.PeriodicWorkRequest;
-import androidx.work.WorkManager;
 
 import com.jakewharton.processphoenix.ProcessPhoenix;
 import com.liskovsoft.sharedutils.helpers.AppInfoHelpers;
@@ -83,17 +72,12 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.TrackSelectorUti
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack;
 import com.liskovsoft.smartyoutubetv2.common.misc.PhoneUi;
 import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
-import com.liskovsoft.smartyoutubetv2.common.misc.RemoteControlService;
-import com.liskovsoft.smartyoutubetv2.common.misc.RemoteControlWorker;
-import com.liskovsoft.smartyoutubetv2.common.misc.ScreensaverManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.BlockedChannelData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.HiddenPrefs;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
-import com.liskovsoft.smartyoutubetv2.common.prefs.NetworkData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
-import com.liskovsoft.smartyoutubetv2.common.prefs.RemoteControlData;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 
 import java.io.UnsupportedEncodingException;
@@ -101,7 +85,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.TimeUnit;
 
 public class Utils {
     public static final String[] KNOWN_PACKAGES = {
@@ -124,10 +107,7 @@ public class Utils {
     };
     private static final String SUPER_PASSWD = "smarttube";
     private static final int RANDOM_FAIL_REPEAT_TIMES = 10;
-    private static final String REMOTE_CONTROL_RECEIVER_CLASS_NAME = "com.liskovsoft.smartyoutubetv2.common.misc.RemoteControlReceiver";
-    private static final String UPDATE_CHANNELS_RECEIVER_CLASS_NAME = "com.liskovsoft.leanbackassistant.channels.UpdateChannelsReceiver";
     private static final String BOOTSTRAP_ACTIVITY_CLASS_NAME = "com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity";
-    private static final String TASK_ID = RemoteControlWorker.class.getSimpleName();
     private static final String TAG = Utils.class.getSimpleName();
     private static final String QR_CODE_URL_TEMPLATE = "https://api.qrserver.com/v1/create-qr-code/?data=%s";
     private static final int GLOBAL_VOLUME_TYPE = AudioManager.STREAM_MUSIC;
@@ -266,50 +246,6 @@ public class Utils {
      */
     public static boolean checkActivity(Activity activity) {
         return activity != null && !activity.isDestroyed() && !activity.isFinishing();
-    }
-
-    public static void updateRemoteControlService(Context context) {
-        if (context == null || VERSION.SDK_INT <= 19) { // Eltex NPE fix
-            return;
-        }
-
-        if (RemoteControlData.instance(context).isDeviceLinkEnabled()) {
-            // Service that prevents the app from destroying
-            startService(context, RemoteControlService.class);
-        } else {
-            stopService(context, RemoteControlService.class);
-        }
-    }
-
-    private static void bindService(Context context, Intent serviceIntent) {
-        // https://medium.com/@debuggingisfun/android-auto-stop-background-service-336e8b3ff03c
-        // https://medium.com/@debuggingisfun/android-o-work-around-background-service-limitation-e697b2192bc3
-        context.getApplicationContext().bindService(serviceIntent, new ServiceConnection() {
-            @Override
-            public void onServiceConnected(ComponentName name, IBinder service) {
-                 // NOP
-            }
-
-            @Override
-            public void onServiceDisconnected(ComponentName name) {
-                 // NOP
-            }
-        }, Context.BIND_AUTO_CREATE);
-    }
-
-    public static void startRemoteControlWorkRequest(Context context) {
-        PeriodicWorkRequest workRequest =
-                new PeriodicWorkRequest.Builder(
-                        RemoteControlWorker.class, 30, TimeUnit.MINUTES
-                ).build();
-
-        WorkManager
-                .getInstance(context)
-                .enqueueUniquePeriodicWork(
-                        TASK_ID,
-                        ExistingPeriodicWorkPolicy.KEEP,
-                        workRequest
-                );
     }
 
     /**
@@ -681,35 +617,6 @@ public class Utils {
         return spannable;
     }
 
-    @SuppressWarnings("deprecation")
-    public static boolean isServiceRunning(Context context, Class<? extends Service> serviceClass) {
-        List<RunningServiceInfo> services = getRunningServices(context);
-
-        if (services == null) {
-            return false;
-        }
-
-        for (RunningServiceInfo service : services) {
-            if (serviceClass.getName().equals(service.service.getClassName())) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static List<RunningServiceInfo> getRunningServices(Context context) {
-        ActivityManager manager = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
-
-        try {
-            return manager.getRunningServices(Integer.MAX_VALUE);
-        } catch (NullPointerException e) {
-            // NullPointerException: Attempt to invoke interface method 'java.lang.Object android.os.Parcelable$Creator.createFromParcel(android.os.Parcel)' on a null object reference
-            e.printStackTrace();
-        }
-
-        return null;
-    }
-
     public static void cancelNotification(Context context, int notificationId) {
         NotificationManager notificationManager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
         notificationManager.cancel(notificationId);
@@ -759,31 +666,6 @@ public class Utils {
     public static void showNotification(Context context, int notificationId, Notification notification) {
         NotificationManager notificationManager = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
         notificationManager.notify(notificationId, notification);
-    }
-
-    public static void startService(Context context, Class<? extends Service> serviceCls) {
-        if (isServiceRunning(context, serviceCls)) {
-            return;
-        }
-
-        Intent serviceIntent = new Intent(context, serviceCls);
-
-        // https://stackoverflow.com/questions/46445265/android-8-0-java-lang-illegalstateexception-not-allowed-to-start-service-inten
-        if (VERSION.SDK_INT >= 26) {
-            context.startForegroundService(serviceIntent);
-        } else {
-            context.startService(serviceIntent);
-        }
-    }
-
-    public static void stopService(Context context, Class<? extends Service> serviceCls) {
-        if (!isServiceRunning(context, serviceCls)) {
-            return;
-        }
-
-        Intent serviceIntent = new Intent(context, serviceCls);
-
-        context.stopService(serviceIntent);
     }
 
     public static void showRepeatInfo(Context context, int modeIndex) {
@@ -907,51 +789,6 @@ public class Utils {
         return true;
     }
 
-    public static void enableScreensaver(Context activity, boolean enable) {
-        if (activity instanceof MotherActivity) {
-            ScreensaverManager screensaver = ((MotherActivity) activity).getScreensaverManager();
-            if (screensaver == null) { // mobile: no screensaver machinery at all
-                return;
-            }
-            if (enable) {
-                screensaver.enable();
-            } else {
-                screensaver.disable();
-            }
-        }
-    }
-
-    public static boolean isScreenOff(Context activity) {
-        if (activity instanceof MotherActivity) {
-            ScreensaverManager manager = ((MotherActivity) activity).getScreensaverManager();
-
-            return manager != null && manager.isScreenOff();
-        }
-
-        return false;
-    }
-
-    public static boolean isHardScreenOff(Context context) {
-        if (context == null) {
-            return false;
-        }
-
-        PowerManager pm = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
-        
-        if (Build.VERSION.SDK_INT < 20) {
-            return !pm.isScreenOn();
-        } else {
-            return !pm.isInteractive();
-        }
-    }
-
-    public static int getColor(Context context, int colorResId, int dimPercents) {
-        int color = ContextCompat.getColor(context, colorResId);
-        color = ColorUtils.setAlphaComponent(color, (int)(255f / 100 * dimPercents));
-
-        return color;
-    }
-
     /**
      * https://stackoverflow.com/questions/11288147/get-resources-from-another-apk
      */
@@ -985,10 +822,6 @@ public class Utils {
 
     public static void updateChannels(Context context) {
         // NOP: phone app - the Android-TV home-screen channels (leanbackassistant receiver) went away with the TV UI.
-    }
-
-    public static void startRemoteControl(Context context) {
-        startReceiver(context, REMOTE_CONTROL_RECEIVER_CLASS_NAME);
     }
 
     /**
@@ -1048,31 +881,6 @@ public class Utils {
             ProcessPhoenix.triggerRebirth(context, intent);
         } catch (ClassNotFoundException e) {
             e.printStackTrace();
-        }
-    }
-
-    private static void startReceiver(Context context, String receiverClassName) {
-        // Can't use class directly! ATV module is disabled for some flavors.
-        Class<?> clazz = null;
-
-        try {
-            clazz = Class.forName(receiverClassName);
-        } catch (ClassNotFoundException e) {
-            // NOP
-        }
-
-        if (clazz != null) {
-            if (context != null) {
-                Log.d(TAG, "Starting channels receiver...");
-                Intent intent = new Intent(context, clazz);
-                try {
-                    context.sendBroadcast(intent);
-                } catch (Exception e) {
-                    // NullPointerException on MX9Pro (rk3328  7.1.2)
-                }
-            }
-        } else {
-            Log.e(TAG, "Channels receiver class not found: " + receiverClassName);
         }
     }
 
@@ -1202,11 +1010,8 @@ public class Utils {
     }
 
     public static boolean skipCronet() {
-        // Android 6 and below may crash running Cronet???
-        //return VERSION.SDK_INT <= 23 || Helpers.equals(BuildConfig.FLAVOR, "strtarmenia");
-        // NEWTUBE(phone-only): common lost its product flavors, so BuildConfig.FLAVOR is no longer
-        // generated. The "strtarmenia" flavor never existed in this fork, so this was always false.
-        return false;
+        // Cronet was removed: every network path is OkHttp now.
+        return true;
     }
 
     public static boolean isEnoughRam() {

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_close">إغلاق</string>
+    <string name="empty_directory_hint">مجلد فارغ</string>
+    <string name="type_archive">أرشيف</string>
+    <string name="type_certificate">شهادة</string>
+    <string name="type_directory">مجلد</string>
+    <string name="type_document">ملف</string>
+    <string name="type_drawing">صورة</string>
+    <string name="type_excel">جدول بيانات</string>
+    <string name="type_image">صورة</string>
+    <string name="type_music">موسيقى</string>
+    <string name="type_video">فيديو</string>
+    <string name="type_pdf">مستند PDF</string>
+    <string name="type_power_point">عرض تقديمي</string>
+    <string name="type_word">مستند</string>
+</resources>

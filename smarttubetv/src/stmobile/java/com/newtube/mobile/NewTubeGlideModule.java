@@ -4,15 +4,20 @@ import android.content.Context;
 
 import androidx.annotation.NonNull;
 
+import com.bumptech.glide.Glide;
 import com.bumptech.glide.GlideBuilder;
+import com.bumptech.glide.Registry;
 import com.bumptech.glide.annotation.GlideModule;
 import com.bumptech.glide.load.engine.cache.MemorySizeCalculator;
 import com.bumptech.glide.load.engine.executor.GlideExecutor;
+import com.bumptech.glide.load.model.GlideUrl;
 import com.bumptech.glide.load.model.stream.HttpGlideUrlLoader;
 import com.bumptech.glide.module.AppGlideModule;
 import com.bumptech.glide.request.RequestOptions;
 
-/** Enables annotation-discovered Glide library modules, including the animated-WebP decoder. */
+import java.io.InputStream;
+
+/** Configures Glide for static thumbnails and bounded fetch threads/timeouts. */
 @GlideModule
 public final class NewTubeGlideModule extends AppGlideModule {
     /**
@@ -34,6 +39,15 @@ public final class NewTubeGlideModule extends AppGlideModule {
     @Override
     public boolean isManifestParsingEnabled() {
         return false;
+    }
+
+    @Override
+    public void registerComponents(@NonNull Context context, @NonNull Glide glide,
+                                   @NonNull Registry registry) {
+        // All GlideUrl image loads (thumbnails, avatars, DeArrow thumbs) go through
+        // the shared OkHttp stack so they inherit the Fake-SNI transport; the stock
+        // HttpUrlFetcher uses HttpURLConnection and would bypass it.
+        registry.prepend(GlideUrl.class, InputStream.class, new OkHttpGlideUrlLoader.Factory());
     }
 
     @Override

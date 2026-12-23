@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Paramètres du téléphone (issue #2) : titres et résumés d'une ligne de l'arborescence
+     des paramètres (com.newtube.mobile.ui.settings). -->
+<resources>
+    <!-- Commun -->
+    <string name="mobile_settings_restart_needed">Redémarrez NewTube pour appliquer cette modification</string>
+    <string name="mobile_settings_restart">Redémarrer</string>
+    <string name="mobile_settings_off">Désactivé</string>
+    <string name="mobile_settings_more">Plus</string>
+    <string name="mobile_settings_default_value">%1$s (par défaut)</string>
+    <string name="mobile_settings_clear">Effacer</string>
+    <string name="mobile_settings_cleared">Effacé</string>
+    <string name="mobile_settings_unavailable">Non disponible sur ce téléphone</string>
+    <plurals name="mobile_settings_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <plurals name="mobile_settings_hours">
+        <item quantity="one">%d heure</item>
+        <item quantity="other">%d heures</item>
+    </plurals>
+    <string name="mobile_settings_hours_minutes">%1$d h %2$d min</string>
+
+    <!-- Niveau supérieur -->
+    <string name="mobile_settings_account">Compte</string>
+    <string name="mobile_settings_account_signed_out">Non connecté · Connectez-vous pour voir vos abonnements</string>
+    <string name="mobile_settings_account_switch">Changer de compte ou gérer les comptes</string>
+    <string name="mobile_settings_group_app">Application</string>
+    <string name="mobile_settings_group_video">Vidéo et audio</string>
+    <string name="mobile_settings_group_other">Autres</string>
+    <string name="mobile_settings_general">Général</string>
+    <string name="mobile_settings_general_summary">Thème, langue, écran de démarrage</string>
+    <string name="mobile_settings_general_summary_value">Thème %1$s, langue, écran de démarrage</string>
+    <string name="mobile_settings_theme_system_short">Système</string>
+    <string name="mobile_settings_theme_light_short">Clair</string>
+    <string name="mobile_settings_theme_dark_short">Sombre</string>
+    <string name="mobile_settings_feeds">Onglets et flux</string>
+    <string name="mobile_settings_feeds_summary">Onglets, vidéos masquées, menu vidéo</string>
+    <string name="mobile_settings_privacy">Historique et confidentialité</string>
+    <string name="mobile_settings_privacy_summary">Historique de lecture et de recherche</string>
+    <string name="mobile_settings_playback">Lecture</string>
+    <string name="mobile_settings_playback_summary">Lecture automatique, arrière-plan, vitesse</string>
+    <string name="mobile_settings_quality">Qualité vidéo</string>
+    <string name="mobile_settings_captions">Sous-titres</string>
+    <string name="mobile_settings_captions_summary">Style, taille et position</string>
+    <string name="mobile_settings_sponsorblock_on">Activé · saute les sponsors et les intros</string>
+    <string name="mobile_settings_dearrow_both">Meilleurs titres et miniatures</string>
+    <string name="mobile_settings_dearrow_titles_only">Meilleurs titres</string>
+    <string name="mobile_settings_dearrow_thumbnails_only">Meilleures miniatures</string>
+    <string name="mobile_settings_backup">Sauvegarde et restauration</string>
+    <string name="mobile_settings_backup_summary">Enregistrer vos paramètres dans un fichier</string>
+    <string name="mobile_settings_advanced">Avancé</string>
+    <string name="mobile_settings_advanced_summary">Streaming, réseau et correctifs</string>
+    <string name="mobile_settings_about">À propos</string>
+
+    <!-- Général -->
+    <string name="mobile_settings_language">Langue</string>
+    <string name="mobile_settings_country">Pays</string>
+    <string name="mobile_settings_start_screen">Écran de démarrage</string>
+    <string name="mobile_settings_interface_size">Taille de l\'interface</string>
+    <string name="mobile_settings_font">Police</string>
+    <string name="mobile_settings_font_system">Système</string>
+    <string name="mobile_settings_font_system_desc">Comme sur votre appareil</string>
+    <string name="mobile_settings_font_play">Play</string>
+    <string name="mobile_settings_font_play_desc">Des lettres arrondies et conviviales</string>
+    <string name="mobile_settings_font_pt_sans_narrow">PT Sans Narrow</string>
+    <string name="mobile_settings_font_pt_sans_narrow_desc">Étroite — plus de texte dans les listes</string>
+    <string name="mobile_settings_voice_search">Recherche vocale immédiate</string>
+    <string name="mobile_settings_voice_search_summary">Ouvrir la recherche lance immédiatement l\'écoute</string>
+    <string name="mobile_settings_24_hour">Utiliser le format 24 h</string>
+    <string name="mobile_settings_24_hour_summary">Pour l\'heure de début des premières et des diffusions en direct</string>
+
+    <!-- Onglets et flux -->
+    <string name="mobile_settings_tabs">Onglets</string>
+    <string name="mobile_settings_tabs_summary">Choisissez ce qui apparaît dans la barre inférieure et dans Vous</string>
+    <string name="mobile_settings_tabs_bottom_bar">Barre inférieure</string>
+    <string name="mobile_settings_tabs_you">Vous</string>
+    <string name="mobile_settings_tabs_note">Vous pouvez aussi maintenir un onglet ou une ligne dans Vous pour le déplacer, le renommer ou le masquer.</string>
+    <string name="mobile_settings_hidden">Vidéos masquées</string>
+    <string name="mobile_settings_hidden_none">Rien de masqué</string>
+    <plurals name="mobile_settings_hidden_count">
+        <item quantity="one">%d type de vidéo masqué</item>
+        <item quantity="other">%d types de vidéos masqués</item>
+    </plurals>
+    <string name="mobile_settings_hidden_watched">Vidéos regardées</string>
+    <string name="mobile_settings_hidden_watched_home">Masquer les vidéos regardées sur l\'accueil</string>
+    <string name="mobile_settings_hidden_watched_subscriptions">Masquer les vidéos regardées dans les abonnements</string>
+    <string name="mobile_settings_hidden_watched_later">Retirer les vidéos regardées de la playlist À regarder plus tard</string>
+    <string name="mobile_settings_hidden_watched_later_summary">Retire une vidéo de votre playlist À regarder plus tard dès que vous la terminez</string>
+    <string name="mobile_settings_hidden_watched_note">Utilise votre historique de lecture YouTube ; vous devez donc être connecté.</string>
+    <string name="mobile_settings_hidden_upcoming">Premières et diffusions à venir</string>
+    <string name="mobile_settings_hidden_upcoming_home">Masquer sur l\'accueil</string>
+    <string name="mobile_settings_hidden_upcoming_subscriptions">Masquer dans les abonnements</string>
+    <string name="mobile_settings_hidden_upcoming_channels">Masquer sur les pages des chaînes</string>
+    <string name="mobile_settings_hidden_live">Diffusions en direct</string>
+    <string name="mobile_settings_hidden_live_subscriptions">Masquer les diffusions en direct dans les abonnements</string>
+    <string name="mobile_settings_video_menu">Menu vidéo</string>
+    <string name="mobile_settings_video_menu_summary">Choisissez ce que propose le menu ⋮</string>
+    <string name="mobile_settings_video_menu_note">Ce que propose le menu ⋮ d\'une vidéo, ainsi que le menu qui s\'ouvre en maintenant un onglet. Un élément ne s\'affiche que là où il s\'applique.</string>
+    <string name="mobile_settings_menu_play">Lecture</string>
+    <string name="mobile_settings_menu_queue_add">Ajouter à la file d\'attente</string>
+    <string name="mobile_settings_menu_save">Enregistrement</string>
+    <string name="mobile_settings_menu_recent_playlist">Enregistrer dans la dernière playlist utilisée</string>
+    <string name="mobile_settings_menu_save_playlist">Enregistrer ou retirer la playlist</string>
+    <string name="mobile_settings_menu_channel">Chaîne et recommandations</string>
+    <string name="mobile_settings_menu_hide_subscriptions">Masquer dans les abonnements</string>
+    <string name="mobile_settings_menu_share">Partage et détails</string>
+    <string name="mobile_settings_menu_playlists">Playlists</string>
+    <string name="mobile_settings_menu_tabs">Menu des onglets</string>
+    <string name="mobile_settings_menu_move_section">Déplacer vers le haut et le bas</string>
+    <string name="mobile_settings_menu_usual_order">Ordre habituel</string>
+    <string name="mobile_settings_menu_usual_order_summary">Remet les éléments du menu à leur place habituelle</string>
+    <string name="mobile_settings_menu_usual_order_done">Ordre du menu restauré</string>
+    <string name="mobile_settings_thumbnails">Miniatures</string>
+    <string name="mobile_settings_thumbnails_default">La miniature de l\'auteur</string>
+    <string name="mobile_settings_thumbnails_start">Une image du début de la vidéo</string>
+    <string name="mobile_settings_thumbnails_middle">Une image du milieu de la vidéo</string>
+    <string name="mobile_settings_thumbnails_end">Une image de la fin de la vidéo</string>
+    <string name="mobile_settings_original_titles">Titres originaux</string>
+    <string name="mobile_settings_original_titles_summary">Affiche les titres dans leur langue d\'origine, et non la traduction de YouTube</string>
+    <string name="mobile_settings_channels_order">Ordre des chaînes dans Vous</string>
+    <string name="mobile_settings_channels_order_recent">Consultées récemment en premier</string>
+    <string name="mobile_settings_channels_order_name">De A à Z</string>
+    <string name="mobile_settings_channels_order_new">Nouvelles vidéos en premier</string>
+    <string name="mobile_settings_pinned_channels">Les chaînes épinglées affichent</string>
+    <string name="mobile_settings_pinned_channels_all">La page d\'accueil de la chaîne</string>
+    <string name="mobile_settings_pinned_channels_uploads">Uniquement leurs vidéos</string>
+    <string name="mobile_settings_playlists_style">Playlists dans Vous</string>
+    <string name="mobile_settings_playlists_style_grid">Chaque playlist</string>
+    <string name="mobile_settings_playlists_style_rows">Toutes leurs vidéos, les unes après les autres</string>
+
+    <!-- Historique et confidentialité -->
+    <string name="mobile_settings_watch_history">Historique de lecture</string>
+    <string name="mobile_settings_watch_history_auto">Suivre mon réglage YouTube</string>
+    <string name="mobile_settings_watch_history_auto_desc">Enregistré si votre compte YouTube conserve l\'historique</string>
+    <string name="mobile_settings_watch_history_on">Toujours enregistrer</string>
+    <string name="mobile_settings_watch_history_on_desc">Réactive votre historique de lecture YouTube à chaque ouverture de NewTube</string>
+    <string name="mobile_settings_watch_history_off">Ne pas enregistrer</string>
+    <string name="mobile_settings_watch_history_off_desc">NewTube cesse d\'indiquer à YouTube ce que vous regardez</string>
+    <string name="mobile_settings_clear_watch_history">Effacer l\'historique de lecture</string>
+    <string name="mobile_settings_clear_watch_history_summary">Supprime les vidéos que vous avez regardées de votre historique YouTube</string>
+    <string name="mobile_settings_clear_watch_history_confirm">Effacer l\'historique de lecture ?</string>
+    <string name="mobile_settings_clear_watch_history_body">Toutes les vidéos de votre historique de lecture YouTube sont supprimées. Cette action est irréversible.</string>
+    <string name="mobile_settings_search_history_off">Ne pas conserver l\'historique de recherche</string>
+    <string name="mobile_settings_search_history_off_summary">Les recherches précédentes ne sont ni conservées ni suggérées</string>
+    <string name="mobile_settings_clear_search_history">Effacer l\'historique de recherche</string>
+    <string name="mobile_settings_clear_search_history_summary">Supprime les recherches enregistrées sur ce téléphone</string>
+    <string name="mobile_settings_clear_search_history_confirm">Effacer l\'historique de recherche ?</string>
+    <string name="mobile_settings_clear_search_history_body">Les recherches enregistrées par NewTube sur ce téléphone sont supprimées. Cette action est irréversible.</string>
+
+    <!-- Sauvegarde -->
+    <string name="mobile_settings_backup_now">Sauvegarder maintenant</string>
+    <string name="mobile_settings_backup_now_summary">Enregistre vos paramètres dans %1$s</string>
+    <string name="mobile_settings_backup_done">Sauvegarde enregistrée</string>
+    <string name="mobile_settings_restore">Restaurer</string>
+    <string name="mobile_settings_restore_summary">À partir d\'une sauvegarde dans %1$s</string>
+    <string name="mobile_settings_auto_backup">Sauvegarde automatique</string>
+    <string name="mobile_settings_auto_backup_off">Jamais</string>
+    <string name="mobile_settings_backup_note">Une sauvegarde contient tous vos réglages dans NewTube. Ce qui appartient à votre compte YouTube, comme les abonnements et l\'historique, reste sur YouTube.</string>
+
+    <!-- Lecture -->
+    <string name="mobile_settings_video_ends">À la fin d\'une vidéo</string>
+    <string name="mobile_settings_video_ends_next">Lire la vidéo suivante</string>
+    <string name="mobile_settings_video_ends_repeat">Répéter la vidéo</string>
+    <string name="mobile_settings_video_ends_shuffle">Lire la playlist en mode aléatoire</string>
+    <string name="mobile_settings_video_ends_list">Terminer la playlist, puis s\'arrêter</string>
+    <string name="mobile_settings_video_ends_reverse">Lire la playlist dans l\'ordre inverse</string>
+    <string name="mobile_settings_video_ends_pause">Mettre en pause</string>
+    <string name="mobile_settings_video_ends_close">Fermer le lecteur</string>
+    <string name="mobile_settings_background">Quand vous quittez l\'application</string>
+    <string name="mobile_settings_background_pip_desc">La vidéo continue dans une petite fenêtre</string>
+    <string name="mobile_settings_background_audio_desc">Seul le son continue</string>
+    <string name="mobile_settings_remember_speed">Mémoriser la vitesse de lecture</string>
+    <string name="mobile_settings_remember_speed_channel">Pour chaque chaîne</string>
+    <string name="mobile_settings_remember_speed_video">Pour chaque vidéo</string>
+    <string name="mobile_settings_remember_speed_all">La même pour toutes les vidéos</string>
+    <string name="mobile_settings_remember_speed_none">Ne pas mémoriser</string>
+    <string name="mobile_settings_remember_speed_none_desc">Retour à 1x à chaque démarrage de NewTube</string>
+    <string name="mobile_settings_speed_list">Vitesses sous « Plus de vitesses »</string>
+    <string name="mobile_settings_speed_list_basic">Une liste courte</string>
+    <string name="mobile_settings_speed_list_fine">Paliers fins</string>
+    <string name="mobile_settings_speed_list_finest">Tous les 0,05x</string>
+    <string name="mobile_settings_natural_voice">Voix naturelle aux autres vitesses</string>
+    <string name="mobile_settings_natural_voice_summary">Conserve la hauteur normale des voix lorsque vous accélérez ou ralentissez</string>
+    <string name="mobile_settings_sleep_timer">Minuteur de veille</string>
+    <string name="mobile_settings_sleep_timer_summary">Met en pause au bout de %1$s après l\'ouverture d\'une vidéo</string>
+    <string name="mobile_settings_audio_focus">Mettre en pause pour d\'autres sons</string>
+    <string name="mobile_settings_audio_focus_summary">Met la lecture en pause pour les appels et le son des autres applications. S\'applique à la prochaine vidéo que vous ouvrez</string>
+    <string name="mobile_settings_resume">Reprise</string>
+    <string name="mobile_settings_resume_short">Reprendre les vidéos courtes</string>
+    <string name="mobile_settings_resume_short_summary">Les vidéos de moins de 6 minutes repartent du début, sauf si cette option est activée</string>
+    <string name="mobile_settings_resume_live">Reprendre les diffusions en direct</string>
+    <string name="mobile_settings_resume_live_summary">Reprend une diffusion en direct là où vous l\'avez quittée, et non au point du direct</string>
+    <string name="mobile_settings_watch_page">Sous la vidéo</string>
+    <string name="mobile_settings_hide_related">Masquer À suivre</string>
+    <string name="mobile_settings_hide_related_summary">N\'affiche pas les vidéos liées sous le lecteur</string>
+    <string name="mobile_settings_dislikes">Afficher le nombre de \"Je n\'aime pas\"</string>
+    <string name="mobile_settings_dislikes_summary">Fourni par Return YouTube Dislike, qui reçoit l\'identifiant de la vidéo</string>
+    <string name="mobile_settings_paid_promotion">M\'avertir des promotions payantes</string>
+    <string name="mobile_settings_paid_promotion_summary">Un court message lorsqu\'une vidéo indique contenir une promotion payante</string>
+
+    <!-- Qualité vidéo -->
+    <string name="mobile_settings_quality_intro">La qualité avec laquelle les vidéos démarrent. Vous pouvez la modifier pour une vidéo depuis les paramètres du lecteur.</string>
+    <string name="mobile_settings_default_quality">Qualité par défaut</string>
+    <string name="mobile_settings_quality_auto">Auto (jusqu\'à %1$dp)</string>
+    <string name="mobile_settings_quality_auto_desc">Recommandé. La meilleure qualité permise par votre connexion</string>
+    <string name="mobile_settings_quality_up_to">Jusqu\'à %1$s</string>
+    <string name="mobile_settings_quality_more_data">Consomme plus de données</string>
+    <string name="mobile_settings_quality_less_data">Consomme moins de données</string>
+    <string name="mobile_settings_quality_data_saver">Économise des données</string>
+    <string name="mobile_settings_audio">Audio</string>
+    <string name="mobile_settings_loudness">Uniformiser le volume</string>
+    <string name="mobile_settings_loudness_summary">Réduit le volume des vidéos trop sonores au niveau normal de YouTube</string>
+    <string name="mobile_settings_player_volume">Volume du lecteur</string>
+    <string name="mobile_settings_quality_data_saver_note">Avec l\'Économiseur de données d\'Android activé, NewTube précharge moins de contenu en données mobiles.</string>
+
+    <!-- Sous-titres -->
+    <string name="mobile_settings_caption_style">Style</string>
+    <string name="mobile_settings_caption_size">Taille</string>
+    <string name="mobile_settings_caption_position">Distance depuis le bas</string>
+    <string name="mobile_settings_caption_per_channel">Mémoriser les sous-titres par chaîne</string>
+    <string name="mobile_settings_caption_per_channel_summary">Les sous-titres que vous activez reviennent uniquement pour cette chaîne. Désactivé : votre dernière langue de sous-titres vous suit sur toutes les vidéos</string>
+    <string name="mobile_settings_caption_system">Paramètres de sous-titres Android</string>
+    <string name="mobile_settings_caption_system_summary">Utilisés par le style Système</string>
+    <string name="mobile_settings_captions_note">Activez les sous-titres ou choisissez leur langue avec le bouton CC du lecteur.</string>
+
+    <!-- SponsorBlock -->
+    <string name="mobile_settings_sponsorblock_summary">Saute les parties des vidéos signalées par la communauté</string>
+    <string name="mobile_settings_sponsorblock_segments">Quand une partie commence</string>
+    <string name="mobile_settings_segment_skip">Sauter</string>
+    <string name="mobile_settings_segment_skip_notify">Sauter et le signaler</string>
+    <string name="mobile_settings_segment_ask">Me demander</string>
+    <string name="mobile_settings_segment_nothing">Ne pas sauter</string>
+    <string name="mobile_settings_segment_marks">Repères sur la barre de progression</string>
+    <string name="mobile_settings_segment_marks_summary">%1$d types marqués sur %2$d</string>
+    <string name="mobile_settings_segment_marks_note">Des repères colorés sur la barre de progression indiquent où se trouve chaque type de partie, même celles qui ne sont pas sautées.</string>
+    <string name="mobile_settings_segment_min">Ne pas sauter les parties plus courtes que</string>
+    <string name="mobile_settings_segment_once">Ne sauter chaque partie qu\'une seule fois</string>
+    <string name="mobile_settings_segment_once_summary">Si vous revenez sur une partie sautée, elle est lue</string>
+    <string name="mobile_settings_segment_alt_server_summary">Essayez cette option si les segments ne se chargent plus</string>
+    <string name="mobile_settings_segment_alt_server">Utiliser le serveur alternatif</string>
+
+    <!-- DeArrow -->
+    <string name="mobile_settings_dearrow_titles">Meilleurs titres</string>
+    <string name="mobile_settings_dearrow_titles_summary">Remplace les titres racoleurs par ceux rédigés par la communauté</string>
+    <string name="mobile_settings_dearrow_thumbnails">Meilleures miniatures</string>
+    <string name="mobile_settings_dearrow_thumbnails_summary">Remplace les miniatures par des images choisies par la communauté</string>
+    <string name="mobile_settings_dearrow_note">DeArrow reçoit les identifiants des vidéos qui s\'affichent dans les listes.</string>
+
+    <!-- Avancé -->
+    <string name="mobile_settings_advanced_note">La plupart des gens n\'en ont jamais besoin. Ces options modifient la façon dont NewTube diffuse et se connecte.</string>
+    <string name="mobile_settings_streaming">Diffusion en streaming</string>
+    <string name="mobile_settings_video_format">Format vidéo</string>
+    <string name="mobile_settings_buffer">Mémoire tampon</string>
+    <string name="mobile_settings_buffer_low_desc">Environ 25 secondes d\'avance. Utilise le moins de mémoire</string>
+    <string name="mobile_settings_buffer_med_desc">Environ 50 secondes d\'avance</string>
+    <string name="mobile_settings_buffer_high_desc">Jusqu\'à 75 secondes d\'avance</string>
+    <string name="mobile_settings_buffer_highest_desc">Jusqu\'à 2 minutes d\'avance. Utilise le plus de mémoire</string>
+    <string name="mobile_settings_stall_quality">Baisser la qualité en cas de chargement prolongé</string>
+    <string name="mobile_settings_stall_quality_summary">Descend d\'un niveau de qualité après environ 20 secondes de mise en mémoire tampon. Désactiver cette option peut aider avec un VPN</string>
+    <string name="mobile_settings_high_bitrate">Formats à haut débit</string>
+    <string name="mobile_settings_high_bitrate_summary">Ajoute les flux 1080p à plus haut débit de YouTube lorsqu\'une vidéo en dispose. Coûte une requête supplémentaire</string>
+    <string name="mobile_settings_sabr">Diffuser avec SABR (expérimental)</string>
+    <string name="mobile_settings_sabr_summary">Le protocole de diffusion plus récent de YouTube, à partir de la prochaine vidéo. Utilise un peu moins de données</string>
+    <string name="mobile_settings_legacy_codecs">Flux en un seul fichier</string>
+    <string name="mobile_settings_legacy_codecs_summary">Lit l\'ancien flux en un seul fichier, généralement en 360p, sans changement de qualité. Uniquement pour les téléphones très lents</string>
+    <string name="mobile_settings_live">Diffusions en direct</string>
+    <string name="mobile_settings_live_edge">Démarrer au point du direct</string>
+    <string name="mobile_settings_live_edge_summary">Lit les diffusions le plus près possible du direct, sans marge de 15 secondes</string>
+    <string name="mobile_settings_live_hls">Lire les diffusions en direct via HLS</string>
+    <string name="mobile_settings_live_hls_summary">Peut être plus fluide sur les téléphones lents. Impossible de revenir en arrière et la qualité plafonne à 1080p</string>
+    <string name="mobile_settings_player">Lecteur</string>
+    <string name="mobile_settings_controls_on_next">Afficher les contrôles sur la vidéo suivante</string>
+    <string name="mobile_settings_controls_on_next_summary">Les contrôles apparaissent au démarrage de la vidéo suivante</string>
+    <string name="mobile_settings_list_queue">Lire la liste depuis laquelle vous avez commencé</string>
+    <string name="mobile_settings_list_queue_summary">Une vidéo ouverte depuis une playlist lance la lecture du reste de celle-ci, tel que vous l\'avez vu</string>
+    <string name="mobile_settings_queue_mode">La file d\'attente suit \"À la fin d\'une vidéo\"</string>
+    <string name="mobile_settings_queue_mode_summary">Avec « Mettre en pause » ou « Fermer le lecteur », la file d\'attente s\'arrête aussi</string>
+    <string name="mobile_settings_chapter_popup">Pop-ups de chapitre</string>
+    <string name="mobile_settings_chapter_popup_summary">Affiche le nom de chaque chapitre à son début. Touchez-le pour passer au suivant</string>
+    <string name="mobile_settings_network">Réseau</string>
+    <string name="mobile_settings_proxy">Proxy web</string>
+    <string name="mobile_settings_proxy_summary">Fait passer le trafic de NewTube par un proxy HTTP ou SOCKS</string>
+    <string name="mobile_settings_dns">Trouver les serveurs de YouTube</string>
+    <string name="mobile_settings_dns_ipv4">IPv4 en priorité</string>
+    <string name="mobile_settings_dns_ipv4_desc">L\'option par défaut. Corrige les réseaux à l\'IPv6 défaillant</string>
+    <string name="mobile_settings_dns_system">Le DNS du téléphone</string>
+    <string name="mobile_settings_dns_google">DNS Google</string>
+    <string name="mobile_settings_fake_sni">Contournement SNI (Fake SNI)</string>
+    <string name="mobile_settings_fake_sni_summary">Masque les noms Google, YouTube et GitHub dans TLS et les résout via notre DNS over HTTPS pour que le blocage par SNI n\'arrête pas l\'app. Désactivez-le pour utiliser le réseau du téléphone tel quel (par exemple avec un VPN). Redémarrage requis</string>
+    <string name="mobile_settings_accounts">Comptes</string>
+    <string name="mobile_settings_legacy_feeds">Anciens flux</string>
+    <string name="mobile_settings_legacy_feeds_summary">Charge les abonnements, les chaînes et les playlists comme le fait l\'application YouTube pour TV. Essayez si ces pages restent vides</string>
+
+    <!-- À propos -->
+    <string name="mobile_settings_version">Version</string>
+    <string name="mobile_settings_update_notify_summary">Vous avertit lorsqu\'une nouvelle version est disponible</string>
+</resources>

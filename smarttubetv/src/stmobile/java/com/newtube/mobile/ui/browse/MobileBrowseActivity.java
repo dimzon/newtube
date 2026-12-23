@@ -41,14 +41,12 @@ import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.tv.BuildConfig;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.BrowseSection;
-import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.ErrorFragmentData;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.SearchPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.YTSignInPresenter;
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.AccountSettingsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.BrowseView;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
@@ -1136,10 +1134,6 @@ public class MobileBrowseActivity extends MobileActivity
 
     private static final long UPDATED_NOTICE_DELAY_MS = 1_000;
     private final AppUpdates.Listener mUpdatesListener = this::onUpdatesChanged;
-    /** Home back in front for a few seconds: the quiet update check, if the last one is old. */
-    private final Runnable mUpdateCheckIfDue = () -> AppUpdates.instance(this).checkIfDue("resume");
-    /** After the first paint of a return, and not for a screen the user only passes through. */
-    private static final long UPDATE_CHECK_DELAY_MS = 3_000;
     private final Runnable mAnnounceUpdateInstalled = this::announceUpdateInstalled;
     /** The You list's update row while it is built, so progress updates it in place. */
     @Nullable private View mYouUpdateRow;
@@ -1269,8 +1263,8 @@ public class MobileBrowseActivity extends MobileActivity
      */
     private void onSectionChosen(int sectionId) {
         // The Settings section has no video-grid renderer on the mobile shell (its content
-        // arrives as a SettingsGroup, which updateSection(SettingsGroup) intentionally
-        // ignores). Route it to the working AppDialog settings screen instead of a blank grid.
+        // is not a VideoGroup). Route it to the working touch settings screen instead of a
+        // blank grid.
         if (sectionId == MediaGroup.TYPE_SETTINGS) {
             syncNavHighlight(mCurrentSectionId); // keep highlight on the real current section
             openSettings();
@@ -1860,7 +1854,6 @@ public class MobileBrowseActivity extends MobileActivity
         }
 
         updateAccountRow();
-        getWindow().getDecorView().postDelayed(mUpdateCheckIfDue, UPDATE_CHECK_DELAY_MS);
         // Cheap re-sync; listener callbacks already cover changes while resumed.
         updateCastIconTint();
         // Last-resumed host wins: while this screen is (or is about to be) the one under the
@@ -1944,8 +1937,6 @@ public class MobileBrowseActivity extends MobileActivity
         if (mPresenter != null) {
             mPresenter.onViewPaused();
         }
-
-        getWindow().getDecorView().removeCallbacks(mUpdateCheckIfDue);
 
         // Free the mini bar's video surface whenever this screen leaves the foreground - the
         // playback activity may be about to re-claim it (expand / new video), and a paused
@@ -2141,9 +2132,8 @@ public class MobileBrowseActivity extends MobileActivity
             BrowseSection section = mSections.get(index);
 
             // Same guard as onSectionChosen(): Settings has no video-grid renderer on the mobile
-            // shell (its content arrives as a SettingsGroup, which updateSection(SettingsGroup)
-            // ignores). If the presenter's boot/fallback selection lands on Settings, route it to
-            // the working AppDialog settings screen instead of driving an empty grid.
+            // shell. If the presenter's boot/fallback selection lands on Settings, route it to
+            // the working touch settings screen instead of driving an empty grid.
             if (section.getId() == MediaGroup.TYPE_SETTINGS) {
                 syncNavHighlight(mCurrentSectionId); // keep highlight on the real current section
                 openSettings();
@@ -2538,13 +2528,6 @@ public class MobileBrowseActivity extends MobileActivity
                 }
             }
         }
-    }
-
-    @Override
-    public void updateSection(SettingsGroup group) {
-        // Settings rendering goes through the AppDialog renderer (ROADMAP Wave 1 -
-        // universal OptionCategory/OptionItem sheet), not the video grid. Out of scope
-        // for this slice; presenter already calls showProgressBar(false) right after.
     }
 
     @Override

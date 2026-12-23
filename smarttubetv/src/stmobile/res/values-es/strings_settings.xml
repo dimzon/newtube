@@ -48,7 +48,7 @@
     <string name="mobile_settings_backup">Copia de seguridad</string>
     <string name="mobile_settings_backup_summary">Guarda tus ajustes en un archivo</string>
     <string name="mobile_settings_advanced">Avanzado</string>
-    <string name="mobile_settings_advanced_summary">Streaming, red y correcciones</string>
+    <string name="mobile_settings_advanced_summary">Transmisión, red y correcciones</string>
     <string name="mobile_settings_about">Acerca de</string>
 
     <!-- General -->
@@ -56,6 +56,13 @@
     <string name="mobile_settings_country">Ubicación</string>
     <string name="mobile_settings_start_screen">Pantalla de inicio</string>
     <string name="mobile_settings_interface_size">Tamaño de la interfaz</string>
+    <string name="mobile_settings_font">Fuente</string>
+    <string name="mobile_settings_font_system">Sistema</string>
+    <string name="mobile_settings_font_system_desc">Como en tu dispositivo</string>
+    <string name="mobile_settings_font_play">Play</string>
+    <string name="mobile_settings_font_play_desc">Letras redondeadas y amables</string>
+    <string name="mobile_settings_font_pt_sans_narrow">PT Sans Narrow</string>
+    <string name="mobile_settings_font_pt_sans_narrow_desc">Estrecha — cabe más texto en las listas</string>
     <string name="mobile_settings_voice_search">Buscar por voz al instante</string>
     <string name="mobile_settings_voice_search_summary">Al abrir Buscar empieza a escuchar</string>
     <string name="mobile_settings_24_hour">Usar formato de 24 horas</string>
@@ -240,7 +247,7 @@
 
     <!-- Advanced -->
     <string name="mobile_settings_advanced_note">La mayoría nunca los necesita. Cambian cómo NewTube reproduce y se conecta.</string>
-    <string name="mobile_settings_streaming">Streaming</string>
+    <string name="mobile_settings_streaming">Transmisión</string>
     <string name="mobile_settings_video_format">Formato de vídeo</string>
     <string name="mobile_settings_buffer">Búfer</string>
     <string name="mobile_settings_buffer_low_desc">Unos 25 segundos por adelantado. Usa la menor memoria</string>
@@ -253,8 +260,8 @@
     <string name="mobile_settings_high_bitrate_summary">Añade las versiones 1080p de mayor tasa de bits cuando un vídeo las tiene. Cuesta una petición más</string>
     <string name="mobile_settings_sabr">Reproducir con SABR (experimental)</string>
     <string name="mobile_settings_sabr_summary">El protocolo de streaming más nuevo de YouTube, desde el siguiente vídeo. Usa algo menos de datos</string>
-    <string name="mobile_settings_legacy_codecs">Streams de un solo archivo</string>
-    <string name="mobile_settings_legacy_codecs_summary">Reproduce el stream antiguo de un archivo, normalmente 360p, sin cambios de calidad. Solo para teléfonos muy lentos</string>
+    <string name="mobile_settings_legacy_codecs">Transmisiones de un solo archivo</string>
+    <string name="mobile_settings_legacy_codecs_summary">Reproduce la transmisión antigua de un solo archivo, normalmente 360p, sin cambios de calidad. Solo para teléfonos muy lentos</string>
     <string name="mobile_settings_live">Directos</string>
     <string name="mobile_settings_live_edge">Empezar en el punto en directo</string>
     <string name="mobile_settings_live_edge_summary">Reproduce los directos lo más en vivo posible, sin el margen de 15 segundos</string>
@@ -274,14 +281,12 @@
     <string name="mobile_settings_proxy_summary">Envía el tráfico de NewTube a través de un proxy HTTP o SOCKS</string>
     <string name="mobile_settings_dns">Cómo encontrar los servidores de YouTube</string>
     <string name="mobile_settings_dns_ipv4">IPv4 primero</string>
-    <string name="mobile_settings_dns_ipv4_desc">La opción predeterminada. Arregla redes con IPv6 roto</string>
+    <string name="mobile_settings_dns_ipv4_desc">La opción predeterminada. Corrige redes con IPv6 roto</string>
     <string name="mobile_settings_dns_system">El DNS del teléfono</string>
     <string name="mobile_settings_dns_google">DNS de Google</string>
-    <string name="mobile_settings_conscrypt">Conscrypt</string>
-    <string name="mobile_settings_conscrypt_summary">Una biblioteca de seguridad propia para las conexiones. Puede ayudar donde YouTube está bloqueado, con apps como ByeByeDPI</string>
+    <string name="mobile_settings_fake_sni">Eludir por SNI (Fake SNI)</string>
+    <string name="mobile_settings_fake_sni_summary">Oculta los nombres de Google, YouTube y GitHub en TLS y los resuelve con nuestro DNS sobre HTTPS para que el bloqueo por SNI no detenga la app. Desactívalo para usar la red del teléfono tal cual (por ejemplo, con una VPN). Requiere reinicio</string>
     <string name="mobile_settings_accounts">Cuentas</string>
-    <string name="mobile_settings_multi_profiles">Ajustes distintos para cada cuenta</string>
-    <string name="mobile_settings_multi_profiles_summary">Cada cuenta guarda los suyos, empezando por los predeterminados</string>
     <string name="mobile_settings_legacy_feeds">Feeds antiguos</string>
     <string name="mobile_settings_legacy_feeds_summary">Carga Suscripciones, canales y listas como la app de YouTube para TV. Pruébalo si salen vacíos</string>
 

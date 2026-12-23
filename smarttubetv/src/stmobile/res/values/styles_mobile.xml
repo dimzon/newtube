@@ -45,6 +45,12 @@
         <item name="newtubeColorSurface">@color/mobile_color_surface</item>
         <item name="newtubeColorCard">@color/mobile_color_card</item>
         <item name="newtubeColorCommentParent">@color/mobile_color_comment_parent</item>
+        <!-- NEWTUBE(font): system families by default; FontMode's FontPlay / FontPtSansNarrow
+             overlay swaps these for the bundled families before views are inflated. -->
+        <item name="newtubeFontFamily">sans-serif</item>
+        <item name="newtubeFontFamilyMedium">sans-serif-medium</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="fontFamily">sans-serif</item>
         <item name="android:colorBackground">?attr/newtubeColorBackground</item>
         <item name="colorSurface">?attr/newtubeColorSurface</item>
         <item name="colorOnSurface">@color/mobile_color_on_surface</item>
@@ -85,7 +91,21 @@
              TabLayout reads the same attribute (channel tabs "NEW HERE? TRY THESE!"), next to
              the app's own sentence-case pills ("Play all", "Subscribe"). Changing the text
              appearance - not materialButtonStyle - keeps every button's own shape/colour. -->
+        <!-- NEWTUBE(font): MaterialComponents text appearances follow the selected font too
+             (the styles live in styles_mobile_fonts.xml). -->
+        <item name="textAppearanceHeadline1">@style/TextAppearance.NewTube.Headline1</item>
+        <item name="textAppearanceHeadline2">@style/TextAppearance.NewTube.Headline2</item>
+        <item name="textAppearanceHeadline3">@style/TextAppearance.NewTube.Headline3</item>
+        <item name="textAppearanceHeadline4">@style/TextAppearance.NewTube.Headline4</item>
+        <item name="textAppearanceHeadline5">@style/TextAppearance.NewTube.Headline5</item>
+        <item name="textAppearanceHeadline6">@style/TextAppearance.NewTube.Headline6</item>
+        <item name="textAppearanceSubtitle1">@style/TextAppearance.NewTube.Subtitle1</item>
+        <item name="textAppearanceSubtitle2">@style/TextAppearance.NewTube.Subtitle2</item>
+        <item name="textAppearanceBody1">@style/TextAppearance.NewTube.Body1</item>
+        <item name="textAppearanceBody2">@style/TextAppearance.NewTube.Body2</item>
+        <item name="textAppearanceCaption">@style/TextAppearance.NewTube.Caption</item>
         <item name="textAppearanceButton">@style/TextAppearance.NewTube.Button</item>
+        <item name="textAppearanceOverline">@style/TextAppearance.NewTube.Overline</item>
         <!-- NEWTUBE(snackbar): the action on the Snackbar (light on the dark theme, dark on the
              light one) in the app's ink, not red - "Sign in" / "Undo" / "View" are choices,
              not alarms. -->
@@ -94,10 +114,12 @@
 
     <style name="Widget.NewTube.Snackbar.Action" parent="Widget.MaterialComponents.Button.TextButton.Snackbar">
         <item name="android:textColor">@color/mobile_color_background</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:fontFamily">?attr/newtubeFontFamilyMedium</item>
     </style>
 
     <style name="TextAppearance.NewTube.Button" parent="TextAppearance.MaterialComponents.Button">
+        <item name="fontFamily">?attr/newtubeFontFamilyMedium</item>
+        <item name="android:fontFamily">?attr/newtubeFontFamilyMedium</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:letterSpacing">0</item>
     </style>
@@ -114,7 +136,7 @@
         <item name="android:textColor">@color/mobile_color_on_inverse_surface</item>
         <item name="backgroundTint">@color/mobile_color_inverse_surface</item>
         <item name="rippleColor">@color/mobile_color_inverse_ripple</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:fontFamily">?attr/newtubeFontFamilyMedium</item>
         <item name="android:textSize">14sp</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:letterSpacing">0</item>
@@ -341,14 +363,14 @@
     </style>
 
     <style name="MobileCastCodeDialogTitle" parent="MaterialAlertDialog.MaterialComponents.Title.Text">
-        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:fontFamily">?attr/newtubeFontFamilyMedium</item>
         <item name="android:textColor">@color/mobile_color_on_surface</item>
         <item name="android:textSize">20sp</item>
         <item name="android:letterSpacing">0</item>
     </style>
 
     <style name="MobileCastCodeDialogSecondaryButton" parent="MobileAlertDialogButton">
-        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:fontFamily">?attr/newtubeFontFamilyMedium</item>
         <item name="android:textSize">14sp</item>
         <item name="android:textStyle">normal</item>
         <item name="android:letterSpacing">0</item>
@@ -356,7 +378,7 @@
     </style>
 
     <style name="MobileCastCodeDialogPrimaryButton" parent="Widget.MaterialComponents.Button">
-        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:fontFamily">?attr/newtubeFontFamilyMedium</item>
         <item name="android:textSize">14sp</item>
         <item name="android:textStyle">normal</item>
         <item name="android:textAllCaps">false</item>
@@ -377,7 +399,7 @@
          "Listas de reproducción" label from the bar). -->
     <style name="MobileBottomNavText" parent="TextAppearance.MaterialComponents.Caption">
         <item name="android:textSize">11sp</item>
-        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:fontFamily">?attr/newtubeFontFamily</item>
     </style>
 
     <!-- Watch-page loading skeleton (alpha-pulsed from code while related videos load). -->

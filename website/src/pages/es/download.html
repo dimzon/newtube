@@ -27,7 +27,7 @@
           <li><a href="{{apk_url_universal}}"><code>universal</code><span>¿No sabes cuál? Este funciona en cualquier móvil ARM, pero ocupa más.</span><span class="sz">{{apk_size_universal}}</span></a></li>
           <li><a href="{{apk_url_x86}}"><code>x86</code><span>Dispositivos x86 antiguos y emuladores</span><span class="sz">{{apk_size_x86}}</span></a></li>
         </ul>
-        <p class="get-meta"><span class="rl">{{release_line}}</span><a href="https://github.com/aleixrodriala/newtube/releases">Todas las versiones, sumas de comprobación y notas</a></p>
+        <p class="get-meta"><span class="rl">{{release_line}}</span><a href="https://github.com/dimzon/newtube/releases">Todas las versiones, sumas de comprobación y notas</a></p>
       </div>
     </section>
 
@@ -40,7 +40,7 @@
             <li>Si Android te lo pide, deja que tu navegador o tu gestor de archivos instale aplicaciones desconocidas y toca <strong>Instalar</strong>.</li>
             <li>Abre NewTube. Iniciar sesión es opcional; <a href="{{faq_href}}#sign-in">así funciona</a>.</li>
           </ol>
-          <p>NewTube tiene su propio nombre de paquete, <code>io.github.aleixrodriala.arc</code>, así que se instala junto a la app de YouTube y a SmartTube, y ninguna puede actualizar a las otras.</p>
+          <p>NewTube tiene su propio nombre de paquete, <code>io.github.dimzon.arc</code>, así que se instala junto a la app de YouTube y a SmartTube, y ninguna puede actualizar a las otras.</p>
           <p>Google Play Protect puede ofrecerte analizar la app, como hace con cualquier app de fuera de Google Play. En los móviles Samsung, mientras el Bloqueador automático (<em>Ajustes › Seguridad y privacidad › Bloqueador automático</em>) está activado, solo se pueden instalar apps de Galaxy Store y Google Play.</p>
         </div>
       </div>
@@ -53,7 +53,7 @@
           <p><strong>Desde la app.</strong> NewTube comprueba si hay una versión nueva en GitHub y te la ofrece. Android la instala encima de la anterior y conserva tu cuenta y tus ajustes.</p>
           <p><strong>Con Obtainium.</strong> En <a href="https://obtainium.imranr.dev">Obtainium</a>, añade una app y pega:</p>
           <div class="copy">
-            <code id="repo-url">https://github.com/aleixrodriala/newtube</code>
+            <code id="repo-url">https://github.com/dimzon/newtube</code>
             <button class="copy-btn" type="button" data-copy="repo-url" hidden><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>Copiar</span></button>
           </div>
           <p><strong>A mano.</strong> Instala un APK más nuevo encima del anterior. Todas las versiones están firmadas con la misma clave.</p>
@@ -68,7 +68,7 @@
         <div class="prose">
           <p>Desde la 1.10.3, GitHub Actions compila cada APK a partir del código etiquetado, y todos se firman con la misma clave. El SHA-256 del certificado es:</p>
           <div class="copy">
-            <code id="cert-sha" class="hash">2e:f9:9d:76:ed:fa:d9:88:ad:17:cd:ee:8b:a1:8c:63:4e:23:0f:e1:e3:cb:1f:dc:6c:db:02:49:37:0a:36:c9</code>
+            <code id="cert-sha" class="hash">65:60:c4:77:73:72:38:08:3f:df:12:9b:66:f4:9f:6f:1d:3d:f3:b7:c3:a1:a9:71:50:ef:30:00:bd:06:c3:fb</code>
             <button class="copy-btn" type="button" data-copy="cert-sha" hidden><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>Copiar</span></button>
           </div>
           <p><a href="{{trust_href}}#build">Cómo comprobar la firma, la compilación y la suma de comprobación</a></p>

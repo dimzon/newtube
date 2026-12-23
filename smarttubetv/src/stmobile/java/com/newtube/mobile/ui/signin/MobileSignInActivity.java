@@ -36,13 +36,13 @@ import com.newtube.mobile.ui.common.MobileActivity;
  * pages worded for TVs) that here runs on the same phone. The screen therefore walks the user
  * through it: a 3-step list (tap Continue -> approve on Google's page -> come back), the pairing
  * code kept small but visible (Google's approval UI shows the same code; users compare), and a
- * {@code https://yt.be/activate} manual fallback link.
+ * {@code https://accounts.google.com/device} manual fallback link.
  *
  * <h3>States</h3>
  * <ul>
  *   <li>{@code LOADING}: spinner until the first code arrives ({@link #showCode}).</li>
  *   <li>{@code READY}: steps + code row + "Continue with Google" (opens the code-prefilled
- *       {@code https://youtube.com/qr/activate/<code>} page via {@link Utils#openLinkExt} -
+ *       {@code https://accounts.google.com/device?user_code=<code>} page via {@link Utils#openLinkExt} -
  *       a Custom Tab in OUR OWN task, unless the installed YouTube app intercepts the link
  *       into its own task with a native approval sheet).</li>
  *   <li>{@code WAITING}: entered when the user opens the approval page - spinner, the code to

@@ -19,7 +19,6 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.other.SubtitleStyle;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.ExoFormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack;
-import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs.ProfileChangeListener;
 import com.liskovsoft.smartyoutubetv2.common.prefs.common.DataChangeBase;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
@@ -28,7 +27,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class PlayerData extends DataChangeBase implements PlayerConstants, ProfileChangeListener {
+public class PlayerData extends DataChangeBase implements PlayerConstants {
     private static final String VIDEO_PLAYER_DATA = "video_player_data";
     /** NEWTUBE(buffer-knob): the mobile player's own small prefs file (Media3PlayerInitializer). */
     public static final String NEWTUBE_PLAYER_PREFS = "newtube_player";
@@ -83,10 +82,6 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     private int mSeekPreviewMode;
     private float mSpeed;
     private float mLastSpeed;
-    private boolean mIsAfrEnabled;
-    private boolean mIsAfrFpsCorrectionEnabled;
-    private boolean mIsAfrResSwitchEnabled;
-    private int mAfrPauseMs;
     private int mAudioDelayMs;
     private String mAudioLanguage;
     private String mSubtitleLanguage;
@@ -98,7 +93,6 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     private boolean mIsTimeCorrectionEnabled;
     private boolean mIsGlobalEndingTimeEnabled;
     private boolean mIsEndingTimeEnabled;
-    private boolean mIsDoubleRefreshRateEnabled;
     private boolean mIsSeekConfirmPlayEnabled;
     private int mSeekIncrementMs;
     private float mSubtitleScale;
@@ -106,7 +100,6 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     private boolean mIsTooltipsEnabled;
     private float mSubtitlePosition;
     private boolean mIsNumberKeySeekEnabled;
-    private boolean mIsSkip24RateEnabled;
     private boolean mIsSkipShortsEnabled;
     private boolean mIsLiveChatEnabled;
     private List<FormatItem> mLastSubtitleFormats;
@@ -115,7 +108,6 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
     private boolean mIsSpeedPerChannelEnabled;
     private final Map<String, SpeedItem> mSpeeds = new HashMap<>();
     private float mPitch;
-    private long mAfrSwitchTimeMs;
     private List<String> mLastAudioLanguages;
     private final Runnable mPersistStateInt = this::persistStateInt;
     private boolean mIsLegacyCodecsForced;
@@ -149,7 +141,6 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
 
     private PlayerData(Context context) {
         mPrefs = AppPrefs.instance(context);
-        mPrefs.addListener(this);
         initSubtitleStyles();
         initDefaultFormats();
         restoreState();
@@ -314,51 +305,6 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
 
     public void setLegacyCodecsForced(boolean forced) {
         mIsLegacyCodecsForced = forced;
-        persistState();
-    }
-
-    public boolean isAfrEnabled() {
-        return mIsAfrEnabled;
-    }
-
-    public void setAfrEnabled(boolean enabled) {
-        mIsAfrEnabled = enabled;
-        persistState();
-    }
-
-    public boolean isAfrFpsCorrectionEnabled() {
-        return mIsAfrFpsCorrectionEnabled;
-    }
-
-    public void setAfrFpsCorrectionEnabled(boolean enabled) {
-        mIsAfrFpsCorrectionEnabled = enabled;
-        persistState();
-    }
-
-    public boolean isAfrResSwitchEnabled() {
-        return mIsAfrResSwitchEnabled;
-    }
-
-    public void setAfrResSwitchEnabled(boolean enabled) {
-        mIsAfrResSwitchEnabled = enabled;
-        persistState();
-    }
-
-    public int getAfrPauseMs() {
-        return mAfrPauseMs;
-    }
-
-    public void setAfrPauseMs(int pauseSec) {
-        mAfrPauseMs = pauseSec;
-        persistState();
-    }
-
-    public boolean isDoubleRefreshRateEnabled() {
-        return mIsDoubleRefreshRateEnabled;
-    }
-
-    public void setDoubleRefreshRateEnabled(boolean enabled) {
-        mIsDoubleRefreshRateEnabled = enabled;
         persistState();
     }
 
@@ -767,15 +713,6 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         persistState();
     }
 
-    public boolean isSkip24RateEnabled() {
-        return mIsSkip24RateEnabled;
-    }
-
-    public void setSkip24RateEnabled(boolean enable) {
-        mIsSkip24RateEnabled = enable;
-        persistState();
-    }
-
     public boolean isSkipShortsEnabled() {
         return mIsSkipShortsEnabled;
     }
@@ -849,14 +786,6 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         persistState();
     }
 
-    public void setAfrSwitchTimeMs(long timeMillis) {
-        mAfrSwitchTimeMs = timeMillis;
-    }
-
-    public long getAfrSwitchTimeMs() {
-        return mAfrSwitchTimeMs;
-    }
-
     // CaptionStyleCompat.EDGE_TYPE_* values (identical ints in exoplayer2 and media3;
     // Media3SubtitleManager feeds them straight into androidx.media3.ui.CaptionStyleCompat).
     private static final int EDGE_TYPE_OUTLINE = 1;
@@ -909,9 +838,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mSubtitleStyleIndex = Helpers.parseInt(split, 13, whiteOnSemiBgSubIdx);
         mResizeMode = Helpers.parseInt(split, 14, PlayerEngine.RESIZE_MODE_DEFAULT);
         mSpeed = Helpers.parseFloat(split, 15, 1.0f);
-        mIsAfrEnabled = Helpers.parseBoolean(split, 16, false);
-        mIsAfrFpsCorrectionEnabled = Helpers.parseBoolean(split, 17, true);
-        mIsAfrResSwitchEnabled = Helpers.parseBoolean(split, 18, false);
+        // old afr settings were there
         // old afr delay sec was there
         mAudioDelayMs = Helpers.parseInt(split, 20, 0);
         mIsAllSpeedEnabled = Helpers.parseBoolean(split, 21, false);
@@ -927,7 +854,6 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mIsTimeCorrectionEnabled = Helpers.parseBoolean(split, 32, true);
         mIsGlobalEndingTimeEnabled = Helpers.parseBoolean(split, 33, false);
         mIsEndingTimeEnabled = Helpers.parseBoolean(split, 34, false);
-        mIsDoubleRefreshRateEnabled = Helpers.parseBoolean(split, 35, true);
         mIsSeekConfirmPlayEnabled = Helpers.parseBoolean(split, 36, false);
         mSeekIncrementMs = Helpers.parseInt(split, 37, 10_000);
         // old subs size px
@@ -936,8 +862,6 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mIsTooltipsEnabled = Helpers.parseBoolean(split, 41, true);
         mSubtitlePosition = Helpers.parseFloat(split, 42, 0.1f);
         mIsNumberKeySeekEnabled = Helpers.parseBoolean(split, 43, true);
-        mIsSkip24RateEnabled = Helpers.parseBoolean(split, 44, false);
-        mAfrPauseMs = Helpers.parseInt(split, 45, 0);
         mIsLiveChatEnabled = Helpers.parseBoolean(split, 46, false);
         mLastSubtitleFormats = Helpers.parseList(split, 47, ExoFormatItem::from);
         mLastSpeed = Helpers.parseFloat(split, 48, 1.0f);
@@ -985,24 +909,14 @@ public class PlayerData extends DataChangeBase implements PlayerConstants, Profi
         mPrefs.setProfileData(VIDEO_PLAYER_DATA, Helpers.mergeData(mOKButtonBehavior, mUiHideTimeoutSec, null,
                 mSeekPreviewMode, mIsSeekConfirmPauseEnabled, mIsClockEnabled, mIsRemainingTimeEnabled, mBackgroundMode, null,
                 mVideoFormat, mAudioFormat, mSubtitleFormat, mVideoBufferType, mSubtitleStyleIndex, mResizeMode, mSpeed,
-                mIsAfrEnabled, mIsAfrFpsCorrectionEnabled, mIsAfrResSwitchEnabled, null, mAudioDelayMs, mIsAllSpeedEnabled, null, null,
+                null, null, null, null, mAudioDelayMs, mIsAllSpeedEnabled, null, null,
                 mIsLegacyCodecsForced, mSleepTimerHours, null, null, mIsQualityInfoEnabled, mIsSpeedPerVideoEnabled, mAspectRatio,
-                mIsGlobalClockEnabled, mIsTimeCorrectionEnabled, mIsGlobalEndingTimeEnabled, mIsEndingTimeEnabled, mIsDoubleRefreshRateEnabled,
+                mIsGlobalClockEnabled, mIsTimeCorrectionEnabled, mIsGlobalEndingTimeEnabled, mIsEndingTimeEnabled, null,
                 mIsSeekConfirmPlayEnabled, mSeekIncrementMs, null, mSubtitleScale, mPlayerVolume, mIsTooltipsEnabled, mSubtitlePosition,
-                mIsNumberKeySeekEnabled, mIsSkip24RateEnabled, mAfrPauseMs, mIsLiveChatEnabled, mLastSubtitleFormats, mLastSpeed, mRotationAngle,
+                mIsNumberKeySeekEnabled, null, null, mIsLiveChatEnabled, mLastSubtitleFormats, mLastSpeed, mRotationAngle,
                 mZoomPercents, mPlaybackMode, mAudioLanguage, mSubtitleLanguage, mEnabledSubtitlesPerChannel, mIsSubtitlesPerChannelEnabled,
                 mIsSpeedPerChannelEnabled, Helpers.mergeArray(mSpeeds.values().toArray()), mPitch, mIsSkipShortsEnabled, mLastAudioLanguages,
                 mIsVideoFlipEnabled, mIsAudioDelayEnabled
         ));
-    }
-
-    @Override
-    public void onProfileChanged() {
-        Utils.removeCallbacks(mPersistStateInt);
-
-        // reset on profile change
-        mSpeeds.clear();
-
-        restoreState();
     }
 }

@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src=".github/assets/icon.png" width="112" height="112" alt="NewTube icon">
+<img src=".github/assets/icon.webp" width="112" height="112" alt="NewTube icon">
 
 # NewTube
 
@@ -11,13 +11,12 @@
 Sign in with a code, keep it playing in the background, save videos for offline,
 and cast to SmartTube on your TV.
 
-[![Latest release](https://img.shields.io/github/v/release/aleixrodriala/newtube?style=flat-square&label=release&color=1E2A78)](https://github.com/aleixrodriala/newtube/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/dimzon/newtube?style=flat-square&label=release&color=1E2A78)](https://github.com/dimzon/newtube/releases/latest)
 [![Android 7.0+](https://img.shields.io/badge/Android-7.0%2B-1E2A78?style=flat-square)](#download)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1E2A78?style=flat-square)](LICENSE)
 [![Built on SmartTube](https://img.shields.io/badge/built_on-SmartTube-1E2A78?style=flat-square)](https://github.com/yuliskov/SmartTube)
-[![Discord](https://img.shields.io/badge/Discord-join-1E2A78?style=flat-square&logo=discord&logoColor=white)](https://discord.gg/xu3v6euSHq)
 
-**[Website](https://newtube.org/) · [Download](#download) · [Features](#features) · [How sign-in works](#how-sign-in-works) · [FAQ](#faq) · [Translate](#translate) · [Credits](#built-on-smarttube)**
+**[Website](https://dimzon.github.io/newtube/) · [Download](#download) · [Features](#features) · [How sign-in works](#how-sign-in-works) · [FAQ](#faq) · [Translate](#translate) · [Credits](#built-on-smarttube)**
 
 <br>
 
@@ -101,7 +100,7 @@ YouTube app.
 - Settings in short pages, with a search
 - Read and write comments, live chat; chapters and dubbed audio tracks
 - Playback that waits out tunnels and dead zones and resumes where it stopped
-- English and Spanish
+- English, Russian, Ukrainian, Belarusian, Arabic, Spanish, French and Chinese
 
 </details>
 
@@ -114,7 +113,7 @@ YouTube app.
 
 ## Download
 
-<a href="https://github.com/aleixrodriala/newtube/releases/latest"><img src="images/badge_github.png" height="64" alt="Get it on GitHub"></a>
+<a href="https://github.com/dimzon/newtube/releases/latest"><img src="images/badge_github.png" height="64" alt="Get it on GitHub"></a>
 
 | Your device | File |
 |:--|:--|
@@ -124,15 +123,15 @@ YouTube app.
 | Older x86 devices and emulators | `NewTube_<version>_x86.apk` |
 
 - **Requires Android 7.0 or newer.** NewTube has its own package name
-  (`io.github.aleixrodriala.arc`), so it installs next to SmartTube or the YouTube app.
+  (`io.github.dimzon.arc`), so it installs next to SmartTube or the YouTube app.
 - **Updates:** with [Obtainium](https://obtainium.imranr.dev), choose *Add app* and paste
-  `https://github.com/aleixrodriala/newtube`, or install a newer APK over the old one. NewTube
+  `https://github.com/dimzon/newtube`, or install a newer APK over the old one. NewTube
   also checks for new versions itself and offers them in the app.
 - **Verify what you install.** Every APK is signed with the same key. Its certificate SHA-256 is
-  `2e:f9:9d:76:ed:fa:d9:88:ad:17:cd:ee:8b:a1:8c:63:4e:23:0f:e1:e3:cb:1f:dc:6c:db:02:49:37:0a:36:c9`.
+  `65:60:c4:77:73:72:38:08:3f:df:12:9b:66:f4:9f:6f:1d:3d:f3:b7:c3:a1:a9:71:50:ef:30:00:bd:06:c3:fb`.
   Check it with `apksigner verify --print-certs <file>.apk`. Each release also lists a SHA-256 for every file.
   From 1.10.3 the APKs are built by GitHub Actions from the tagged source; check that with
-  `gh attestation verify <file>.apk -R aleixrodriala/newtube`.
+  `gh attestation verify <file>.apk -R dimzon/newtube`.
   NewTube's key is not SmartTube's, so neither app can update the other.
 - **Distributed on GitHub**, not on Google Play.
 
@@ -223,14 +222,14 @@ fork of SmartTube, worth comparing. The two are separate projects. One differenc
 
 Up to 1.10.2 the APKs were built on the maintainer's computer. From 1.10.3 they're built by
 GitHub Actions from the tagged source, and each file has a build attestation you can check with
-`gh attestation verify <file>.apk -R aleixrodriala/newtube`. The builds aren't reproducible yet. Check the signing
+`gh attestation verify <file>.apk -R dimzon/newtube`. The builds aren't reproducible yet. Check the signing
 certificate against the fingerprint under [Download](#download), and each file against the
 SHA-256 in its release notes. Every release is tagged, so you can read the exact source.
 The app has no analytics, no crash reporting and no ad SDKs, and the developer receives nothing.
 It talks to YouTube (which sees what you watch, as it would anywhere), to the community services
 you can switch off (SponsorBlock, DeArrow, Return YouTube Dislike), and to GitHub. Details are
 in [PRIVACY.md](PRIVACY.md). Every check, with links, is also on the website under
-[Trust and verification](https://newtube.org/#trust).
+[Trust and verification](https://dimzon.github.io/newtube/#trust).
 
 </details>
 
@@ -258,7 +257,7 @@ something back, [support SmartTube](https://github.com/yuliskov/SmartTube#donati
 <summary><b>A video won't play. What now?</b></summary>
 
 YouTube sometimes refuses a video or an account. NewTube retries through other routes, but not
-every video comes back. If one keeps failing, [open an issue](https://github.com/aleixrodriala/newtube/issues/new/choose)
+every video comes back. If one keeps failing, [open an issue](https://github.com/dimzon/newtube/issues/new/choose)
 with the video link and your NewTube version.
 
 </details>
@@ -277,18 +276,16 @@ SmartTube's original README is kept at [docs/UPSTREAM_README_SmartTube.md](docs/
 
 ## Translate
 
-NewTube's phone screens are in English and Spanish so far. You can translate them in your browser
-on **[Weblate](https://hosted.weblate.org/projects/newtube/)**, with no coding and no GitHub
-account needed. The
-settings and messages inherited from SmartTube already exist in about 45 languages and just need
-their gaps filled. Weblate sends the translations here as pull requests, and each one ships in the
-next release. How it works and what to translate first: [TRANSLATING.md](TRANSLATING.md).
+Translations live in this repository under each module's `src/*/res/values-*/` string files.
+This fork keeps English, Russian, Ukrainian, Belarusian, Arabic, Spanish, French and Chinese
+(Simplified and Traditional). Contributions and reviews are welcome: see
+[TRANSLATING.md](TRANSLATING.md) and run `python3 tools/check_translations.py` before opening a PR.
 
 ## Building and contributing
 
-New releases, help and ideas are on the [NewTube Discord](https://discord.gg/xu3v6euSHq).
-Issues and pull requests are welcome. Build instructions are in [docs/BUILDING.md](docs/BUILDING.md).
-The [changelog](CHANGELOG.md) covers every release, with a
+Issues and pull requests are welcome on [GitHub](https://github.com/dimzon/newtube/issues).
+Build instructions are in [docs/BUILDING.md](docs/BUILDING.md). The
+[changelog](CHANGELOG.md) covers every release, with a
 [Spanish edition](CHANGELOG.es.md) for the testers.
 
 ## License
@@ -297,11 +294,11 @@ The [changelog](CHANGELOG.md) covers every release, with a
 
 ## Star history
 
-<a href="https://www.star-history.com/#aleixrodriala/newtube&Date">
+<a href="https://www.star-history.com/#dimzon/newtube&Date">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=aleixrodriala/newtube&type=Date&theme=dark">
-    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=aleixrodriala/newtube&type=Date">
-    <img alt="NewTube's GitHub stars over time" src="https://api.star-history.com/svg?repos=aleixrodriala/newtube&type=Date" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=dimzon/newtube&type=Date&theme=dark">
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=dimzon/newtube&type=Date">
+    <img alt="NewTube's GitHub stars over time" src="https://api.star-history.com/svg?repos=dimzon/newtube&type=Date" width="100%">
   </picture>
 </a>
 

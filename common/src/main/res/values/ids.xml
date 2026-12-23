@@ -20,10 +20,6 @@
     <item name="action_content_block" type="id"/>
     <item name="action_rotate" type="id"/>
     <item name="action_flip" type="id"/>
-    <item name="action_screen_dimming" type="id"/>
-    <item name="action_afr" type="id"/>
-    <item name="channel_new_content" type="id"/>
-    <item name="linkify_click_handler" type="id"/>
     <!--
       NEWTUBE(phone-only): these two player-control tokens used to come from androidx.leanback
       (R.id.lb_control_*), which common resolved transitively via :leanbackassistant -> :leanback-1.0.0.

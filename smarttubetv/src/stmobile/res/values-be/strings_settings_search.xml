@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_settings_search_hint">Пошук налад</string>
+    <string name="mobile_settings_search_none">Няма налад, якія адпавядаюць «%1$s»</string>
+
+    <string name="mobile_settings_search_kw_account">увайсці увайдзіце уваход выйсці выхад google профіль акаўнт уліковы запіс пераключыць</string>
+    <string name="mobile_settings_search_kw_theme">цёмная цёмны ноч начная светлая светлы выгляд колер колеры афарбоўка</string>
+    <string name="mobile_settings_search_kw_pure_black">amoled oled чорная чорны ноч начная батарэя акумулятар</string>
+    <string name="mobile_settings_search_kw_country">краіна краіны рэгіён рэгіянальны месцазнаходжанне</string>
+    <string name="mobile_settings_search_kw_start_screen">запуск старт стартавы адкрываецца адкрываць галоўная галоўны экран укладка пачатковы</string>
+    <string name="mobile_settings_search_kw_interface_size">інтэрфейс маштаб памер памеры шрыфт тэкст шчыльнасць большы меншы павялічыць зменшыць ui</string>
+    <string name="mobile_settings_search_kw_font">шрыфт гарнітура літары тэкст стыль</string>
+    <string name="mobile_settings_search_kw_tabs">ніжняя панэль раздзел раздзелы навігацыя агляд стужкі</string>
+    <string name="mobile_settings_search_kw_hidden">схаваныя хаваць схаваць прагледжаныя фільтр будучыя прэм\'еры трансляцыі эфір</string>
+    <string name="mobile_settings_search_kw_video_menu">кантэкстнае меню тры кропкі доўгі націск утрымаць параметры варыянты</string>
+    <string name="mobile_settings_search_kw_channels_order">падпіскі сартаваць сартаванне парадак каналы</string>
+    <string name="mobile_settings_search_kw_watch_history">гісторыя праглядаў паўза прыпыніць інкогніта ачысціць сцерці</string>
+    <string name="mobile_settings_search_kw_video_ends">аўтапрайграванне аўтаматычна паўтор паўтараць паўтарыць ператасаванне ператасаваць наступнае наступны відэа заканчэнне канец</string>
+    <string name="mobile_settings_search_kw_background">фонавае фон прайграванне прайграваць малюнак карцінка выява мінімізаваць згарнуць толькі гук аўдыё pip</string>
+    <string name="mobile_settings_search_kw_natural_voice">тон вышыня голасу расцяжэнне часу тэмп бурундук</string>
+    <string name="mobile_settings_search_kw_audio_focus">званкі выклікі апавяшчэнні іншыя праграмы перапынкі гукі</string>
+    <string name="mobile_settings_search_kw_hide_related">прапановы звязаныя рэкамендацыі падобныя</string>
+    <string name="mobile_settings_search_kw_dislikes">вярнуць youtube dislike ryd дызлайк дызлайкі</string>
+    <string name="mobile_settings_search_kw_quality">якасць відэа разрозненне 4k 1080p 720p hd трафік эканомія даныя мабільны</string>
+    <string name="mobile_settings_search_kw_loudness">гучнасць выраўноўванне выраўноўваць нармалізацыя аўтаматычная ціха гучна</string>
+    <string name="mobile_settings_search_kw_player_volume">ціха гучна гук гучнасць прайгравальніка</string>
+    <string name="mobile_settings_search_kw_captions">субцітры субтытры тытры цітры cc подпісы</string>
+    <string name="mobile_settings_search_kw_sponsorblock">прапусціць прапускаць спонсар спонсары рэклама ўчасткі уступы сегменты</string>
+    <string name="mobile_settings_search_kw_dearrow">клікбэйт клікбейт назвы загалоўкі мініяцюры</string>
+    <string name="mobile_settings_search_kw_backup">экспарт імпарт захаваць захаванне рэзервовая копія налады файл</string>
+    <string name="mobile_settings_search_kw_video_format">кодэк кодэкі codec vp9 av1 h264 avc hdr 60fps фармат</string>
+    <string name="mobile_settings_search_kw_buffer">буфер буферызацыя буферызуе кэш памяць запампоўка</string>
+    <string name="mobile_settings_search_kw_dns">dns ipv4 ipv6 сервер серверы пошук</string>
+    <string name="mobile_settings_search_kw_fake_sni">fake sni абыход блакаванне dpi падмена tls</string>
+    <string name="mobile_settings_search_kw_updates">абнаўленне абнавіць версія новая новае выпуск</string>
+    <string name="mobile_settings_search_kw_diagnostic_log">памылка справаздача часопіс часопісы лаг логі адладка дыягностыка bug debug logs</string>
+    <string name="mobile_settings_search_kw_gesture_levels">жэсты жэст яркасць гучнасць свайп</string>
+    <string name="mobile_settings_search_kw_gesture_seek">жэсты жэст перамотка пераматаць наперад назад свайп</string>
+</resources>

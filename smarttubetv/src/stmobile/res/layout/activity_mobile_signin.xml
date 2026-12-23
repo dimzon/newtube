@@ -8,7 +8,7 @@
   "check it matches" row (Google's approval UI displays the same code and users want to compare),
   and the primary button sits right under the steps. Four states, one container each:
     - progress: spinner until the first code arrives from the backend
-    - content:  the READY state described above (+ manual yt.be/activate fallback link)
+    - content:  the READY state described above (+ manual accounts.google.com/device fallback link)
     - waiting:  after the user opens the approval page - spinner + "finish on the Google page",
                 the code to match, and a re-open button
     - success:  checkmark confirmation; MobileSignInActivity relaunches itself CLEAR_TOP to
@@ -368,7 +368,7 @@
                     android:textColor="@color/mobile_color_link"
                     android:textSize="15sp"
                     android:textStyle="bold"
-                    tools:text="https://yt.be/activate" />
+                    tools:text="https://accounts.google.com/device" />
 
             </LinearLayout>
 

@@ -80,3 +80,7 @@ keystore.properties
 
 # Python bytecode from tools/*.py
 __pycache__/
+
+# Local AI agent files (not part of the project)
+.agents/
+AGENTS.md

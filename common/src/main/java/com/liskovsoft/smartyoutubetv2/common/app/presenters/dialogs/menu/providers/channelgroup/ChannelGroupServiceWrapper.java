@@ -8,7 +8,6 @@ import com.liskovsoft.mediaserviceinterfaces.ChannelGroupService;
 import com.liskovsoft.mediaserviceinterfaces.data.ItemGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.ItemGroup.Item;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
-import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs.ProfileChangeListener;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 
 import java.io.File;
@@ -16,7 +15,7 @@ import java.util.List;
 
 import io.reactivex.rxjava3.core.Observable;
 
-public class ChannelGroupServiceWrapper implements ProfileChangeListener {
+public class ChannelGroupServiceWrapper {
     @SuppressLint("StaticFieldLeak")
     private static ChannelGroupServiceWrapper sInstance;
     private final AppPrefs mPrefs;
@@ -24,7 +23,6 @@ public class ChannelGroupServiceWrapper implements ProfileChangeListener {
 
     private ChannelGroupServiceWrapper(Context context) {
         mPrefs = AppPrefs.instance(context);
-        mPrefs.addListener(this);
         restoreState();
     }
 
@@ -90,11 +88,6 @@ public class ChannelGroupServiceWrapper implements ProfileChangeListener {
             mPrefs.setChannelGroupData(null);
             getService().exportData(data);
         }
-    }
-
-    @Override
-    public void onProfileChanged() {
-        restoreState();
     }
 
     private ChannelGroupService getService() {

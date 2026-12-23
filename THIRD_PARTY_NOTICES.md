@@ -39,13 +39,22 @@ separately from their code, and NewTube uses it under those terms:
 - **filepicker-lib** (`filepicker-lib/`) — **Apache-2.0**.
   See [`filepicker-lib/LICENSE`](filepicker-lib/LICENSE).
 
+## Fonts (SIL Open Font License 1.1)
+
+The optional UI fonts selectable in Settings > General > Font are bundled from the
+sibling yLight project under the **SIL Open Font License 1.1**:
+
+- **Play** — © 2011 Jonas Hecksher, Playtypes, e-types AS. Full license:
+  [`licenses/OFL-Play.txt`](licenses/OFL-Play.txt).
+- **PT Sans Narrow** — © 2010 ParaType Ltd. Full license:
+  [`licenses/OFL-PT-Sans-Narrow.txt`](licenses/OFL-PT-Sans-Narrow.txt).
+
 ## Submodules
 
 - **MediaServiceCore** and **SharedModules** — © yuliskov, **MIT** (same license
-  as SmartTube). NewTube uses its own forks of these repositories.
-  - SharedModules bundles **j2v8** (© EclipseSource, **Eclipse Public License
-    v1.0**) and **Apache Commons IO** (**Apache-2.0**); their notices are
-    preserved inside those directories.
+  as SmartTube). NewTube uses its own forks of these repositories. SharedModules
+  bundles **Apache Commons IO** (**Apache-2.0**); its notice is preserved inside
+  that directory.
 
 ## Upstream
 

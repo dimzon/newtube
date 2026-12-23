@@ -17,7 +17,6 @@ import androidx.core.view.WindowInsetsCompat;
 
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
-import com.liskovsoft.smartyoutubetv2.common.misc.ScreensaverManager;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.newtube.mobile.ui.playback.MiniPlayerBridge;
@@ -68,19 +67,54 @@ public abstract class MobileActivity extends MotherActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        // NEWTUBE(theme): pure black, before anything reads the theme (the window background, the
-        // decor, the first inflation). The night bits are already this screen's (attachBaseContext).
+        // NEWTUBE(font): the font family overlay goes on before a view is inflated; pure black
+        // follows for the page colours. The night bits are already this screen's
+        // (attachBaseContext). API < 26 cannot reference res/font from a theme: there the
+        // overlay is empty and the pre-draw pass below re-typefaces the tree from the TTFs.
+        FontMode.apply(this);
         ThemeMode.applyPalette(this);
         super.onCreate(savedInstanceState);
         MobileSnackbar.install(getApplication()); // NEWTUBE(snackbar): tracks the screen in front
         mThemedLook = ThemeMode.currentLook(this);
+        mFontMode = FontMode.get();
         ThemeMode.register(this);
+        if (FontMode.needsViewTreePass()) {
+            getWindow().getDecorView().getViewTreeObserver().addOnPreDrawListener(mFontPreDraw);
+        }
     }
+
+    private final android.view.ViewTreeObserver.OnPreDrawListener mFontPreDraw =
+            new android.view.ViewTreeObserver.OnPreDrawListener() {
+                @Override
+                public boolean onPreDraw() {
+                    FontMode.applyToViewTree(getWindow().getDecorView());
+                    return true;
+                }
+            };
 
     @Override
     protected void onDestroy() {
+        getWindow().getDecorView().getViewTreeObserver().removeOnPreDrawListener(mFontPreDraw);
         ThemeMode.unregister(this);
         super.onDestroy();
+    }
+
+    /** NEWTUBE(font): the chosen font changed while this screen was alive; rebuild its views. */
+    protected void onFontChanged() {
+        if (isFinishing() || isDestroyed() || mRecreating) {
+            return;
+        }
+        mRecreating = true;
+        recreate();
+    }
+
+    boolean isScreenResumed() {
+        return mResumed;
+    }
+
+    void onFontModeChanged() {
+        mFontMode = FontMode.get();
+        onFontChanged();
     }
 
     @Override
@@ -142,6 +176,8 @@ public abstract class MobileActivity extends MotherActivity {
 
     private boolean mRecreating;
     private boolean mResumed;
+    /** NEWTUBE(font): the font mode this screen's views were built with. */
+    private int mFontMode;
 
     @Override
     public void setContentView(int layoutResID) {
@@ -266,18 +302,6 @@ public abstract class MobileActivity extends MotherActivity {
     }
 
     /**
-     * No screensaver on mobile - it's TV burn-in protection that reads as "the screen randomly goes
-     * dark" on a phone. Returning null means no dim overlay is ever added to the view hierarchy and
-     * no idle timers run; every {@code MotherActivity}/controller usage is null-guarded (no-op).
-     * The system display timeout rules the screen, and the player holds KEEP_SCREEN_ON while
-     * actively playing.
-     */
-    @Override
-    protected ScreensaverManager createScreensaverManager() {
-        return null;
-    }
-
-    /**
      * NEWTUBE(update-flow): false for a transient sheet over whatever screen is below it (the update
      * sheet), which must stay out of ViewManager's back stack: addTop() of a class with no parent
      * mapping CLEARS that stack, and finish() then read "no parent" as "leave the app" - closing the
@@ -304,6 +328,10 @@ public abstract class MobileActivity extends MotherActivity {
         // NEWTUBE(theme): a screen that was in the back stack (or under the player) when the
         // theme changed.
         mResumed = true;
+        if (mFontMode != FontMode.get()) {
+            mFontMode = FontMode.get();
+            onFontChanged();
+        }
         checkTheme();
     }
 

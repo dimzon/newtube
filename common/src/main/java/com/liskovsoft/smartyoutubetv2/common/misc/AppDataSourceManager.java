@@ -1,28 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.common.misc;
 
-import android.content.Context;
-import com.liskovsoft.sharedutils.helpers.Helpers;
-import com.liskovsoft.smartyoutubetv2.common.R;
-import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsItem;
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.AboutSettingsPresenter;
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.AboutSimpleSettingsPresenter;
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.AccountSettingsPresenter;
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.AutoFrameRateSettingsPresenter;
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.BackupSettingsPresenter;
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.SponsorBlockSettingsPresenter;
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.DeArrowSettingsPresenter;
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.GeneralSettingsPresenter;
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.LanguageSettingsPresenter;
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.MainUISettingsPresenter;
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.PlayerSettingsPresenter;
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.RemoteControlSettingsPresenter;
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.SearchSettingsPresenter;
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.SubtitleSettingsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem.VideoPreset;
-import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public class AppDataSourceManager {
     private static AppDataSourceManager sInstance;
@@ -36,57 +14,6 @@ public class AppDataSourceManager {
         }
 
         return sInstance;
-    }
-
-    public List<SettingsItem> getSettingItems(Context context) {
-        List<SettingsItem> settingItems = new ArrayList<>();
-
-        settingItems.add(new SettingsItem(
-                context.getString(R.string.settings_accounts), () -> AccountSettingsPresenter.instance(context).show(), R.drawable.settings_account));
-        // NEWTUBE(settings): no "Remote control" on the phone - it turns THIS device into a receiver
-        // other phones control (a foreground service listening in the background), a TV role. The
-        // phone's own remote role is the cast button. MobileMainApplication turns it off once.
-        if (!PhoneUi.isEnabled()) {
-            settingItems.add(new SettingsItem(
-                    context.getString(R.string.settings_remote_control), () -> RemoteControlSettingsPresenter.instance(context).show(), R.drawable.settings_cast));
-        }
-        settingItems.add(new SettingsItem(
-                context.getString(R.string.settings_language_country), () -> LanguageSettingsPresenter.instance(context).show(), R.drawable.settings_language));
-        settingItems.add(new SettingsItem(
-                context.getString(R.string.settings_general), () -> GeneralSettingsPresenter.instance(context).show(), R.drawable.settings_app));
-        settingItems.add(new SettingsItem(
-                context.getString(R.string.settings_main_ui), () -> MainUISettingsPresenter.instance(context).show(), R.drawable.settings_main_ui));
-        settingItems.add(new SettingsItem(
-                context.getString(R.string.settings_player), () -> PlayerSettingsPresenter.instance(context).show(), R.drawable.settings_player));
-        // NEWTUBE(settings): no "Auto Frame Rate" on the phone. It is live code - it switches the
-        // DISPLAY's refresh mode per video - built for TVs; a phone's panel already adapts, and a
-        // row that can reprogram it is a trap. MobileMainApplication turns it off once.
-        if (!PhoneUi.isEnabled()) {
-            // Don't add afr support check here.
-            // Users want even fake afr settings.
-            settingItems.add(new SettingsItem(
-                    context.getString(R.string.auto_frame_rate), () -> AutoFrameRateSettingsPresenter.instance(context).show(), R.drawable.settings_afr));
-        }
-        settingItems.add(new SettingsItem(
-                context.getString(R.string.subtitle_category_title), () -> SubtitleSettingsPresenter.instance(context).show(), R.drawable.settings_subtitles));
-        settingItems.add(new SettingsItem(
-                context.getString(R.string.settings_search), () -> SearchSettingsPresenter.instance(context).show(), R.drawable.settings_search));
-        settingItems.add(new SettingsItem(
-                context.getString(R.string.content_block_provider), () -> SponsorBlockSettingsPresenter.instance(context).show(), R.drawable.settings_block));
-        settingItems.add(new SettingsItem(
-                context.getString(R.string.dearrow_provider), () -> DeArrowSettingsPresenter.instance(context).show(), R.drawable.settings_dearrow));
-        settingItems.add(new SettingsItem(
-                context.getString(R.string.app_backup_restore), () -> BackupSettingsPresenter.instance(context).show(), R.drawable.settings_backup));
-
-        if (Helpers.equalsAny(context.getPackageName(), Utils.KNOWN_PACKAGES)) {
-            settingItems.add(new SettingsItem(
-                    context.getString(R.string.settings_about), () -> AboutSettingsPresenter.instance(context).show(), R.drawable.settings_about));
-        } else {
-            settingItems.add(new SettingsItem(
-                    context.getString(R.string.settings_about), () -> AboutSimpleSettingsPresenter.instance(context).show(), R.drawable.settings_about));
-        }
-
-        return settingItems;
     }
 
     public VideoPreset[] getVideoPresets() {
@@ -149,8 +76,6 @@ public class AppDataSourceManager {
                 new VideoPreset("(8K) 4320p    60fps    vp9+hdr", "7680,4320,60,vp9.2"),
                 new VideoPreset("(8K) 4320p    30fps    av01", "7680,4320,30,av01"),
                 new VideoPreset("(8K) 4320p    60fps    av01", "7680,4320,60,av01"),
-                new VideoPreset("(8K) 4320p    30fps    av01+hdr", "7680,4320,30,av01.hdr"),
-                new VideoPreset("(8K) 4320p    60fps    av01+hdr", "7680,4320,60,av01.hdr"),
                 //new VideoPreset("Adaptive", null)
         };
 

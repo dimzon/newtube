@@ -20,7 +20,6 @@ import android.text.style.ClickableSpan;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.ReplacementSpan;
 import android.text.style.StyleSpan;
-import android.text.style.TypefaceSpan;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -38,6 +37,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.Glide;
 import com.liskovsoft.mediaserviceinterfaces.data.CommentItem;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.newtube.mobile.ui.common.FontMode;
 import com.newtube.mobile.ui.common.MetaSeparator;
 
 import java.util.ArrayList;
@@ -766,7 +766,7 @@ final class CommentsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                             Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                 } else {
                     meta.setSpan(new ForegroundColorSpan(mHandleColor), 0, handle.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                    meta.setSpan(new TypefaceSpan("sans-serif-medium"), 0, handle.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                    meta.setSpan(FontMode.mediumSpan(), 0, handle.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                 }
             }
             if (!TextUtils.isEmpty(date)) {
@@ -919,7 +919,7 @@ final class CommentsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         private final float mHeight;
         private final int mFill;
         private final int mTextColor;
-        private final Typeface mTypeface = Typeface.create("sans-serif-medium", Typeface.NORMAL);
+        private final Typeface mTypeface;
         private final RectF mRect = new RectF();
 
         CreatorPillSpan(Context context, int fill) {
@@ -930,6 +930,7 @@ final class CommentsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             mHeight = 14 * density;
             mFill = fill;
             mTextColor = ContextCompat.getColor(context, R.color.mobile_color_on_surface);
+            mTypeface = FontMode.medium(context);
         }
 
         private TextPaint pillPaint(Paint base) {

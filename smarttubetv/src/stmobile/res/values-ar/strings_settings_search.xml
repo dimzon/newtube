@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Search in the phone Settings (SettingsSearch, SettingsSearchController). -->
+<resources>
+    <string name="mobile_settings_search_hint">ابحث في الإعدادات</string>
+    <string name="mobile_settings_search_none">لا توجد إعدادات تطابق «%1$s»</string>
+
+    <!-- Words people search with that a setting's title doesn't contain. -->
+    <string name="mobile_settings_search_kw_account">تسجيل دخول خروج حساب جوجل ملف تبديل</string>
+    <string name="mobile_settings_search_kw_theme">الوضع الداكن الوضع الفاتح الوضع الليلي المظهر الألوان</string>
+    <string name="mobile_settings_search_kw_pure_black">أموليد oled أسود داكن ليلي بطارية</string>
+    <string name="mobile_settings_search_kw_country">الدولة البلد المنطقة</string>
+    <string name="mobile_settings_search_kw_start_screen">بدء التشغيل بدء الفتح تبويب افتراضي الصفحة الرئيسية</string>
+    <string name="mobile_settings_search_kw_interface_size">حجم الواجهة تكبير تصغير الخط النص الكثافة</string>
+    <string name="mobile_settings_search_kw_font">خط خطوط محرف نص حروف نمط</string>
+    <string name="mobile_settings_search_kw_tabs">الشريط السفلي التبويبات الأقسام التنقل استكشاف</string>
+    <string name="mobile_settings_search_kw_hidden">إخفاء المشاهدة تصفية القادمة العروض الأولى المباشر</string>
+    <string name="mobile_settings_search_kw_video_menu">قائمة السياق ثلاث نقاط الضغط المطول الخيارات</string>
+    <string name="mobile_settings_search_kw_channels_order">الاشتراكات ترتيب القنوات</string>
+    <string name="mobile_settings_search_kw_watch_history">إيقاف السجل السجل الخفي التصفح المتخفي</string>
+    <string name="mobile_settings_search_kw_video_ends">التشغيل التلقائي تكرار حلقة عشوائي الفيديو التالي</string>
+    <string name="mobile_settings_search_kw_background">التشغيل في الخلفية صورة داخل صورة pip الصوت فقط تصغير</string>
+    <string name="mobile_settings_search_kw_natural_voice">النبرة تمديد الوقت الصوت الطبيعي</string>
+    <string name="mobile_settings_search_kw_audio_focus">المكالمات الإشعارات التطبيقات الأخرى المقاطعات</string>
+    <string name="mobile_settings_search_kw_hide_related">الاقتراحات ذات الصلة الموصى بها</string>
+    <string name="mobile_settings_search_kw_dislikes">عدم الإعجاب return youtube dislike ryd</string>
+    <string name="mobile_settings_search_kw_quality">الدقة 4k 1080p 720p hd توفير البيانات بيانات الهاتف</string>
+    <string name="mobile_settings_search_kw_loudness">تسوية مستوى الصوت الصوت التلقائي هادئ صاخب</string>
+    <string name="mobile_settings_search_kw_player_volume">هادئ صاخب صوت مستوى الصوت</string>
+    <string name="mobile_settings_search_kw_captions">ترجمات الترجمة cc الترجمة النصية</string>
+    <string name="mobile_settings_search_kw_sponsorblock">تخطي الرعاة الإعلانات المقاطع المقدمات</string>
+    <string name="mobile_settings_search_kw_dearrow">عناوين جذابة الصور المصغرة</string>
+    <string name="mobile_settings_search_kw_backup">تصدير استيراد حفظ الإعدادات نسخ احتياطي</string>
+    <string name="mobile_settings_search_kw_video_format">ترميز vp9 av1 h264 avc hdr 60fps</string>
+    <string name="mobile_settings_search_kw_buffer">التخزين المؤقت الذاكرة المخزن</string>
+    <string name="mobile_settings_search_kw_dns">dns ipv4 ipv6 خوادم</string>
+    <string name="mobile_settings_search_kw_fake_sni">fake sni bypass dpi ssl tls تجاوز حجب</string>
+    <string name="mobile_settings_search_kw_updates">تحديث إصدار جديد إصدار</string>
+    <string name="mobile_settings_search_kw_diagnostic_log">تقرير خطأ سجلات تصحيح</string>
+    <string name="mobile_settings_search_kw_gesture_levels">إيماءات السطوع مستوى الصوت</string>
+    <string name="mobile_settings_search_kw_gesture_seek">إيماءات تمرير تخطي للأمام رجوع</string>
+</resources>

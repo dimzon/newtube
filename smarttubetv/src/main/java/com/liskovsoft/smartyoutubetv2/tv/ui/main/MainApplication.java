@@ -5,11 +5,7 @@ import android.app.Activity;
 import android.os.Build.VERSION;
 
 import com.liskovsoft.sharedutils.helpers.Helpers;
-import com.liskovsoft.smartyoutubetv2.common.app.models.data.BrowseSection;
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
-import com.liskovsoft.smartyoutubetv2.common.app.views.AddDeviceView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.AppDialogView;
-import com.liskovsoft.smartyoutubetv2.common.app.views.BrowseView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ChannelUploadsView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ChannelView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.PlaybackView;
@@ -19,15 +15,10 @@ import com.liskovsoft.smartyoutubetv2.common.app.views.SplashView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
 import com.liskovsoft.smartyoutubetv2.common.app.views.WebBrowserView;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
-import com.liskovsoft.smartyoutubetv2.common.prefs.NetworkData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 
-import org.conscrypt.Conscrypt;
-
 import java.lang.Thread.UncaughtExceptionHandler;
-import java.security.Provider;
-import java.security.Security;
 
 public class MainApplication extends Application { // multidex is native at minSdk 24 (legacy MultiDexApplication dropped with the AGP 8 round)
     static {
@@ -50,31 +41,6 @@ public class MainApplication extends Application { // multidex is native at minS
     @Override
     public void onCreate() {
         super.onCreate();
-
-        // ByeByeDPI fix
-        // https://android-review.googlesource.com/c/platform/external/conscrypt/+/89408/
-        // NOTE: Android 10+ (API 29+) uses system Conscrypt TLS; custom Security providers are unnecessary
-        // NOTE: May cause 'Unexpected playback error null'
-        //if (Build.VERSION.SDK_INT < 29 && Conscrypt.isAvailable()) {
-        //    Security.insertProviderAt(Conscrypt.newProvider(), 1);
-        //}
-
-        // Important: Initialize the native Conscrypt provider BEFORE reading any configs/SharedPreferences.
-        // Otherwise, early disk I/O shifts the ClassLoader on some Android TV devices, causing silent JNI linking errors.
-        Provider conscryptProvider = null;
-        try {
-            conscryptProvider = Conscrypt.newProvider();
-        } catch (Throwable e) {
-            // UnsatisfiedLinkError
-        }
-
-        if (conscryptProvider != null && NetworkData.instance(this).isConscryptEnabled()) {
-            try {
-                Security.insertProviderAt(conscryptProvider, 1);
-            } catch (Throwable e) {
-                // UnsatisfiedLinkError
-            }
-        }
 
         setupGlobalExceptionHandler();
         setupViewManager();
@@ -107,7 +73,6 @@ public class MainApplication extends Application { // multidex is native at minS
             }
 
             applyCrashFixes(e);
-            //e = wrapWithAdditionalInfo(e);
 
             defaultHandler.uncaughtException(t, e);
         });
@@ -131,22 +96,6 @@ public class MainApplication extends Application { // multidex is native at minS
         }
 
         return false;
-    }
-
-    private Throwable wrapWithAdditionalInfo(Throwable e) {
-        if (Helpers.equalsAny(e.getMessage(),
-                "parameter must be a descendant of this view",
-                "Attempt to invoke virtual method 'android.view.ViewGroup$LayoutParams android.view.View.getLayoutParams()' on a null object reference")) {
-            Class<?> view = ViewManager.instance(getApplicationContext()).getTopView();
-            BrowseSection section = null;
-
-            if (view == BrowseView.class) {
-                section = BrowsePresenter.instance(getApplicationContext()).getCurrentSection();
-            }
-
-            e = new RuntimeException("A crash in the view " + view.getSimpleName() + ", section id " + (section != null ? section.getId() : "-1"), e);
-        }
-        return e;
     }
 
     private void applyCrashFixes(Throwable e) {

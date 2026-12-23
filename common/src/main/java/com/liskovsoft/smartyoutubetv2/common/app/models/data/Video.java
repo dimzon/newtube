@@ -19,10 +19,8 @@ import com.liskovsoft.mediaserviceinterfaces.data.PlaylistInfo;
 import com.liskovsoft.sharedutils.helpers.DateHelper;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
-import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService;
 import com.liskovsoft.smartyoutubetv2.common.misc.PhoneUi;
-import com.liskovsoft.smartyoutubetv2.common.prefs.BlockedChannelData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.googlecommon.common.helpers.ServiceHelper;
 import com.liskovsoft.googlecommon.common.helpers.YouTubeHelper;
@@ -53,7 +51,6 @@ public final class Video {
     public String channelId;
     public String videoId;
     public String playlistId;
-    public String remotePlaylistId;
     public int playlistIndex = -1;
     public String playlistParams;
     public String reloadPageKey;
@@ -77,7 +74,6 @@ public final class Video {
     public boolean isChapter;
     public boolean isMovie;
     public boolean isSubscribed;
-    public boolean isRemote;
     public int groupPosition = -1; // group position in multi-grid fragments
     public String clickTrackingParams;
     public boolean isSynced;
@@ -87,7 +83,6 @@ public final class Video {
     public long startTimeMs;
     public long pendingPosMs;
     public boolean fromQueue;
-    public boolean fromCrashRestorer;
     /**
      * NEWTUBE(prev-resume): opened by the previous action (player button, notification, media
      * session). Tells the state controller to resume where the user left it, even below the
@@ -323,6 +318,22 @@ public final class Video {
                 : metadataTitle != null ? metadataTitle : title;
     }
 
+    public String getMetadataTitle() {
+        return metadataTitle;
+    }
+
+    public void setMetadataTitle(String metadataTitle) {
+        this.metadataTitle = metadataTitle;
+    }
+
+    public CharSequence getMetadataSecondTitle() {
+        return metadataSecondTitle;
+    }
+
+    public void setMetadataSecondTitle(CharSequence metadataSecondTitle) {
+        this.metadataSecondTitle = metadataSecondTitle;
+    }
+
     public CharSequence getSecondTitle() {
         return secondTitle;
     }
@@ -333,7 +344,7 @@ public final class Video {
     }
 
     public String getPlaylistId() {
-        return isRemote && remotePlaylistId != null ? remotePlaylistId : playlistId;
+        return playlistId;
     }
 
     public String getCardImageUrl() {
@@ -904,26 +915,6 @@ public final class Video {
 
         MediaItem nextVideo = metadata.getNextVideo();
 
-        // BUGFIX: player closed after last video from the remote queue
-        if (nextVideo == null && isRemote) {
-            List<MediaGroup> suggestions = metadata.getSuggestions();
-
-            if (suggestions != null && suggestions.size() > 1) {
-                List<MediaItem> mediaItems = suggestions.get(1).getMediaItems();
-                BlockedChannelData blockedChannelData = BlockedChannelData.instance(GlobalPreferences.context());
-                nextVideo = Helpers.findFirst(mediaItems,
-                        item -> {
-                            if (blockedChannelData.isEmpty()) {
-                                return item.getVideoId() != null;
-                            }
-
-                            Video video = Video.from(item);
-                            return video != null
-                                    && video.videoId != null && !blockedChannelData.containsChannel(video.channelId, video.getAuthor());
-                        });
-            }
-        }
-
         // NEWTUBE(shorts): no Shorts on the phone - autoplay never lands on one (ShortsAutoplay).
         if (PhoneUi.isEnabled()) {
             nextVideo = ShortsAutoplay.pick(nextVideo, metadata.getSuggestions(), videoId,
@@ -1007,8 +998,7 @@ public final class Video {
     public boolean isSectionPlaylistEnabled(Context context) {
         return PlayerTweaksData.instance(context).isSectionPlaylistEnabled() && !belongsToSuggestions() && !belongsToPlaybackQueue()
                 && isRealPlaylistSection() // NEWTUBE(mobile): a browse row is not a playlist - see below
-                && (!checkAllVideosHasPlaylist() || nextMediaItem == null || !isMix()) // skip hidden playlists (music videos usually)
-                && (!isRemote || remotePlaylistId == null);
+                && (!checkAllVideosHasPlaylist() || nextMediaItem == null || !isMix()); // skip hidden playlists (music videos usually)
     }
 
     /**

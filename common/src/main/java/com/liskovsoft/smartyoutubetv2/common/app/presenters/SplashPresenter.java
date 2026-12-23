@@ -16,7 +16,6 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AccountSelectionPresenter;
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.BootDialogPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.BrowseView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.SplashView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
@@ -26,7 +25,6 @@ import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.StreamReminderService;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AccountsData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
-import com.liskovsoft.smartyoutubetv2.common.proxy.ProxyManager;
 import com.liskovsoft.smartyoutubetv2.common.utils.IntentExtractor;
 import com.liskovsoft.smartyoutubetv2.common.utils.SimpleEditDialog;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
@@ -45,7 +43,6 @@ public class SplashPresenter extends BasePresenter<SplashView> {
     private final List<IntentProcessor> mIntentChain = new ArrayList<>();
     private String mBridgePackageName;
     private final Runnable mRunBackgroundTasks = this::runBackgroundTasks;
-    private final Runnable mCheckForUpdates = this::checkForUpdates;
 
     private interface IntentProcessor {
         boolean process(Intent intent);
@@ -90,7 +87,6 @@ public class SplashPresenter extends BasePresenter<SplashView> {
             sRunOnce = true;
             RxHelper.setupGlobalErrorHandler();
             initGlobalPrefs();
-            initProxy();
             prefetchLinkedVideo();
             initVideoStateService();
             initStreamReminderService();
@@ -102,7 +98,7 @@ public class SplashPresenter extends BasePresenter<SplashView> {
      * the format fetch starts - only after the rest of Splash's one-time setup (the watch-history
      * restore, stream reminders, remote-control service, account checks): Pixel 9 release logs put
      * the in-app "tap" ~65 ms after SplashActivity.onCreate. The /player request needs none of that,
-     * only the global prefs/auth and proxy set up just above, so start it here, as soon as the
+     * only the global prefs/auth set up just above, so start it here, as soon as the
      * link's video id is known. openVideo's own prefetch then joins this flight
      * (MediaServiceManager "format-prefetch reuse"), so there is still one request. Only for an
      * intent the chain below will route to the player; never behind a master password.
@@ -143,9 +139,6 @@ public class SplashPresenter extends BasePresenter<SplashView> {
     }
 
     private void runPerViewTasks() {
-        Utils.postDelayed(mCheckForUpdates, APP_INIT_DELAY_MS);
-        Utils.updateRemoteControlService(getContext());
-
         checkMasterPassword(() -> applyNewIntent(getView().getNewIntent()));
 
         showAccountSelectionIfNeeded(); // should be placed after Intent chain
@@ -174,11 +167,6 @@ public class SplashPresenter extends BasePresenter<SplashView> {
         }
     }
 
-    private void checkForUpdates() {
-        BootDialogPresenter updatePresenter = BootDialogPresenter.instance(getContext());
-        updatePresenter.start();
-    }
-
     private void initVideoStateService() {
         if (getContext() != null) {
             VideoStateService.instance(getContext());
@@ -203,15 +191,6 @@ public class SplashPresenter extends BasePresenter<SplashView> {
             // 1) Auth token storage init
             // 2) Media service language setup (I assume that context has proper language)
             GlobalPreferences.instance(getContext());
-        }
-    }
-
-    private void initProxy() {
-        if (getContext() != null) {
-            // Apply proxy config after global prefs but before starting networking.
-            if (GeneralData.instance(getContext()).isProxyEnabled()) {
-                new ProxyManager(getContext()).configureSystemProxy();
-            }
         }
     }
 

@@ -4,7 +4,7 @@ Requirements: JDK 17 and Android SDK 37 (the app runs on Android 7 / API 24 and 
 Point `local.properties` at your SDK (`sdk.dir=...`), and clone with submodules:
 
 ```bash
-git clone --recurse-submodules https://github.com/aleixrodriala/newtube.git
+git clone --recurse-submodules https://github.com/dimzon/newtube.git
 ```
 
 `MediaServiceCore` and `SharedModules` are NewTube's forks of SmartTube's modules
@@ -28,7 +28,7 @@ Install on a connected device, always naming the device:
 adb -s DEVICE_SERIAL install -r smarttubetv/build/outputs/renamed_apks/stmobileDebug/NewTube_<version>_universal.apk
 ```
 
-On an x86_64 emulator, add `-PemulatorAbi` so Cronet and J2V8 run natively.
+No native JS/media libraries are bundled; emulators do not need `-PemulatorAbi`.
 
 Without the private signing key, debug builds use a separate `.debug` application ID, so
 they install next to a release build. Never uninstall a daily-driver install to work
@@ -42,6 +42,8 @@ around a signature mismatch: you would lose its data.
 - `docs/mobile-port/STATUS.md` and `HANDOFF.md`: current state and the deep context behind
   the player and network stack. Read HANDOFF before touching either.
 - `docs/releases/`: what each release shipped and how it was checked.
+
+Translation completeness is checked with `python3 tools/check_translations.py`.
 
 The TV flavors were removed in the phone-only port. The pre-port source is kept at the
 `tv-legacy` tag and in the `upstream` remote (yuliskov/SmartTube).

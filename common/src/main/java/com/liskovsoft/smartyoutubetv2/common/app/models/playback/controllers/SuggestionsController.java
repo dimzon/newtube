@@ -335,7 +335,7 @@ public class SuggestionsController extends BasePlayerController {
         // a remote (cast) page carries the TV's current queue, and a document without a related
         // list is not worth reusing - fetch those again.
         List<MediaGroup> suggestions = metadata.getSuggestions();
-        if (video.isLive || video.isUpcoming || video.isRemote || metadata.isLive() || metadata.isUpcoming()
+        if (video.isLive || video.isUpcoming || metadata.isLive() || metadata.isUpcoming()
                 || suggestions == null || suggestions.isEmpty()
                 || requestKey == null || !requestKey.equals(documentKey(video))) {
             mDocumentCache.invalidate(video.videoId);
@@ -584,8 +584,6 @@ public class SuggestionsController extends BasePlayerController {
                             getPlayer().updateSuggestions(videoGroup);
                             browseProcessor().process(videoGroup);
 
-                            mergeUserAndRemoteQueue(videoGroup);
-
                             if (callback != null) {
                                 callback.onVideoGroup(videoGroup);
                             } else {
@@ -805,7 +803,7 @@ public class SuggestionsController extends BasePlayerController {
         }
 
         // Frees a lot of memory
-        if (video.isRemote || !getPlayer().isSuggestionsShown()) {
+        if (!getPlayer().isSuggestionsShown()) {
             getPlayer().clearSuggestions();
         }
     }
@@ -912,7 +910,7 @@ public class SuggestionsController extends BasePlayerController {
             return;
         }
 
-        if (!video.isRemote && getPlayer().isSuggestionsShown()) {
+        if (getPlayer().isSuggestionsShown()) {
             Log.d(TAG, "Suggestions is opened. Seems that user want to stay here.");
             return;
         }
@@ -927,7 +925,7 @@ public class SuggestionsController extends BasePlayerController {
         List<MediaGroup> suggestions = mediaItemMetadata.getSuggestions() != null
                 ? new ArrayList<>(mediaItemMetadata.getSuggestions()) : null;
 
-        mergePlaybackAndRemoteQueueIfNeeded(video, suggestions);
+        appendPlaybackQueueIfNeeded();
 
         appendSectionPlaylistIfNeeded(video);
 
@@ -978,39 +976,6 @@ public class SuggestionsController extends BasePlayerController {
         }
     }
 
-    /**
-     * Merge remote queue with player's queue (when phone cast just started or user clicked on playlist item)
-     */
-    private void mergePlaybackAndRemoteQueueIfNeeded(Video video, List<MediaGroup> suggestions) {
-        // Ensure that the user pressed video thumb on the phone
-        if (video.isRemote && video.remotePlaylistId != null) {
-            // Create user queue from remote queue
-
-            if (suggestions != null && !suggestions.isEmpty()) {
-                MediaGroup remoteRow = suggestions.get(0);
-
-                VideoGroup remoteGroup = VideoGroup.from(remoteRow);
-
-                suggestions.remove(remoteRow);
-
-                appendRemoteQueueIfNeeded(video, remoteGroup);
-            }
-        } else {
-            appendPlaybackQueueIfNeeded();
-        }
-    }
-
-    private void mergeUserAndRemoteQueue(VideoGroup videoGroup) {
-        if (getPlayer() == null || getVideo() == null)
-            return;
-
-        Video video = getVideo();
-        if (videoGroup.isQueue) {
-            Playlist.instance().addAll(videoGroup.getVideos());
-            Playlist.instance().setCurrent(video);
-        }
-    }
-
     private void appendPlaybackQueueIfNeeded() {
         if (getPlayer() == null)
             return;
@@ -1026,33 +991,6 @@ public class SuggestionsController extends BasePlayerController {
             videoGroup.setType(MediaGroup.TYPE_PLAYBACK_QUEUE);
 
             getPlayer().updateSuggestions(videoGroup);
-        }
-    }
-
-    private void appendRemoteQueueIfNeeded(Video video, VideoGroup remoteGroup) {
-        if (getPlayer() == null)
-            return;
-
-        remoteGroup.removeAllBefore(video);
-        remoteGroup.stripPlaylistInfo(); // prefer user queue even when a phone disconnected
-
-        if (remoteGroup.contains(video)) {
-            Playlist playlist = Playlist.instance();
-            playlist.removeAllAfterCurrent();
-            playlist.addAll(remoteGroup.getVideos());
-            playlist.setCurrent(video);
-        }
-
-        remoteGroup.setTitle(getContext().getString(R.string.action_playback_queue));
-        remoteGroup.setId(remoteGroup.getTitle().hashCode());
-        remoteGroup.setType(MediaGroup.TYPE_PLAYBACK_QUEUE);
-        remoteGroup.isQueue = true;
-
-        remoteGroup.setAction(VideoGroup.ACTION_REPLACE);
-        getPlayer().updateSuggestions(remoteGroup);
-
-        if (!remoteGroup.contains(video) && remoteGroup.getSize() < 100) {
-            continueGroup(remoteGroup, group -> appendRemoteQueueIfNeeded(video, group), false);
         }
     }
 
@@ -1295,8 +1233,7 @@ public class SuggestionsController extends BasePlayerController {
 
         dialogPresenter.closeDialog(); // remove previous dialog
 
-        if (chapter == null || getPlayer() == null || getPlayer().isOverlayShown() || getPlayer().isInPIPMode() ||
-                Utils.isScreenOff(getContext())) {
+        if (chapter == null || getPlayer() == null || getPlayer().isOverlayShown() || getPlayer().isInPIPMode()) {
             return;
         }
 

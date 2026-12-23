@@ -52,14 +52,11 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
     }
 
     /**
-     * NEWTUBE(update-flow): the phone's own update screen. The phone never downloads an update the
-     * user hasn't asked for, shows the release notes before anything is fetched, and the download's
-     * progress - so both the launch check and Settings -> About -> Check for updates go there.
+     * NEWTUBE(update-flow): the phone's own update screen. Checks are manual only
+     * (Settings -> About -> Check for updates); the phone never downloads an update the user
+     * hasn't asked for, and shows release notes before anything is fetched.
      */
     public interface PhoneUpdates {
-        /** The periodic check at launch: quiet, and only when automatic checks are on. */
-        void checkOnLaunch(Context context);
-
         /** The user asked (Check for updates): open the update screen. */
         void showUpdateScreen(Context context);
     }
@@ -84,27 +81,18 @@ public class AppUpdatePresenter extends BasePresenter<Void> implements AppUpdate
     }
 
     public void start(boolean forceCheck) {
-        if (sInAppUpdatesDisabled) {
-            return;
+        if (sInAppUpdatesDisabled || !forceCheck) {
+            return; // automatic checks are removed; only an explicit user check runs
         }
 
         if (sPhoneUpdates != null) {
-            if (forceCheck) {
-                sPhoneUpdates.showUpdateScreen(getContext());
-            } else {
-                sPhoneUpdates.checkOnLaunch(getContext());
-            }
+            sPhoneUpdates.showUpdateScreen(getContext());
             return;
         }
 
-        mIsForceCheck = forceCheck;
-
-        if (forceCheck) {
-            LoadingManager.showLoading(getContext(), true);
-            mUpdateChecker.forceCheckForUpdates(mUpdateManifestUrls);
-        } else {
-            mUpdateChecker.checkForUpdates(mUpdateManifestUrls);
-        }
+        mIsForceCheck = true;
+        LoadingManager.showLoading(getContext(), true);
+        mUpdateChecker.forceCheckForUpdates(mUpdateManifestUrls);
     }
 
     @Override

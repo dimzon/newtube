@@ -1,7 +1,7 @@
 # NewTube — Claude Code context
 
 NewTube is a **phone-only fork of SmartTube** ("SmartTube for phones"): package
-`io.github.aleixrodriala.arc` (brand-neutral so a rename never touches the
+`io.github.dimzon.arc` (brand-neutral so a rename never touches the
 package; "arc" = the arch-"n" launcher mark), single product flavor `stmobile`,
 touch UI in
 `smarttubetv/src/stmobile/`, playback on **androidx.media3 1.10.1** (Cronet media
@@ -18,9 +18,9 @@ screen in `ui/settings/`: a new setting is a row there (design and per-row audit
 `docs/settings/`), never a row in the TV `*SettingsPresenter`s, which Settings no longer opens. GTM: `docs/gtm/` is the archived July plan (its copy breaks the current rules); the live launch plan lives outside the repo.
 
 ## Repos & commit order
-- Main: `origin` = github.com/aleixrodriala/newtube, branch `main`.
+- Main: `origin` = github.com/dimzon/newtube, branch `main`.
 - Submodules `MediaServiceCore` and `SharedModules` are **our forks**:
-  `origin` = aleixrodriala/<name> (HTTPS — SSH keys are not set up on this
+  `origin` = dimzon/<name> (HTTPS — SSH keys are not set up on this
   Mac), `upstream` = yuliskov/<name>, branch `master`. Commit INSIDE the
   submodule first, push `origin master`, then commit the pointer bump in main.
 - Upstream (yuliskov) fixes are merged into the **submodule forks only**; the
@@ -41,6 +41,13 @@ and pref plumbing rely on reflection over media3 internals — do not enable R8
 without auditing `LiveDashManifestParser` + `Helpers.setField` call sites).
 
 ## Hard-won rules (violating these has already cost debugging days)
+- **No migrations before a release**: before proposing or writing any data migration / backward-compatibility code, check whether the app has actually been released and whether a migration is needed at all. While nothing is released, old storage formats and schemas can be changed or dropped freely; do not propose migration code unless the user asks.
+- **Every OkHttp client starts at `OkHttpFactory`** (`SharedModules/sharedutils/.../okhttp/OkHttpFactory.java`):
+  roots via `newBuilder(Profile)` (`SHARED` runs `OkHttpCommons.setupBuilder`; `MEDIA`, `PROBE`,
+  `LOUNGE`, `PROXY_TEST` stay stock-TLS/stock-timeout so their isolation is preserved),
+  derivatives via `derive(base)` (copies pool/proxy/TLS/interceptors). Register global
+  hooks/interceptors via `addHook`/`addInterceptor`/`addNetworkInterceptor`; never call
+  `new OkHttpClient.Builder()` outside the factory or move profile-isolation config onto `SHARED`.
 - **logcat dumps contain NUL bytes** — plain grep silently returns nothing;
   ALWAYS `grep -a`.
 - **Always pin the adb serial** (`adb -s <serial>`) — an unpinned install once
@@ -79,6 +86,22 @@ without auditing `LiveDashManifestParser` + `Helpers.setField` call sites).
   `bottomSheetStyle` instead, and keep `elevationOverlayEnabled=false` on the theme
   overlay — the 16dp sheet elevation blends 14.75% white into `colorSurface`, which
   turned #1E1E1E into #3F3F3F.
+- **Fake-SNI bypass is ON by default** (`fake_sni_enabled`, Settings → Playback → Advanced →
+  Network). It lives in `SharedModules/sharedutils/.../okhttp/fakesni/` (`FakeSni`,
+  `FakeSniSocketFactory`, `FakeSniHostnameVerifier`, `DohClient`, `FakeSniDns`,
+  `FakeSniIntegration`). Only Google/YouTube/GitHub hosts get the decoy SNI and DoH; Google/
+  YouTube hosts use the fixed `accounts.google.com` decoy SNI (MTS mobile drops random SNIs to
+  Google edge IPs; `github.com` uses random `.io`; `githubusercontent.com` uses
+  `accounts.google.com`); never
+  add auxiliary third-party hosts (SponsorBlock/DeArrow/RYD/`qrserver`/DoH) — they must keep
+  real SNI and fail gracefully. That toggle is the app's only network mode: OFF means the stock
+  Android path (`Dns.SYSTEM`, system VPN/Private DNS, no app-level proxy/DNS/IPv4 overrides).
+  Install/apply it on
+  every fresh client not derived from the shared one (`MediaHttpClient` MEDIA,
+  `MediaPathRouting.Ipv6Probe` PROBE, `LoungeSenderSession` LOUNGE — `newBuilder(Profile)`
+  alone does not inherit) and keep Glide on `OkHttpGlideUrlLoader` (its stock
+  `HttpURLConnection` path would bypass the transport); verify `fake-sni enabled=...` in
+  NetPath after touching startup/profiles.
 - **Any googlevideo fetch outside the player must copy the player's two habits**
   (downloads learned both the hard way, 2026-09-11): use `MediaHttpClient` (the
   shared OkHttp client's InnerTube interceptors get a 403), and treat a media 403

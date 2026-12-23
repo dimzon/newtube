@@ -1,10 +1,8 @@
 # NewTube website
 
-The site for NewTube, served at <https://newtube.org/> (custom domain on GitHub Pages).
-`.github/workflows/pages.yml` builds this folder and copies the result to the
-[newtube-app/newtube-app.github.io](https://github.com/newtube-app/newtube-app.github.io) repo,
-which GitHub Pages serves, and turns the old address (aleixrodriala.github.io/newtube) into a
-redirect. Edit the site here, never in that repo.
+The site for NewTube, served at <https://dimzon.github.io/newtube/> by GitHub Pages.
+`.github/workflows/pages.yml` builds this folder and deploys it directly from this repository.
+Edit the site here; no external site repository or custom domain is used.
 
 ## Pages
 
@@ -47,7 +45,7 @@ python3 website/build.py --serve    # builds, then serves it on http://localhost
 Paths are root-absolute (`/assets/…`, `/download/`), so preview through a server at the root,
 not by opening the files.
 
-`website/CNAME` lives in `src/static/` and must stay, or the deploy drops the domain.
+The site is deployed as a project Page under `/newtube/`; `build.py` prefixes root-absolute links accordingly. No `CNAME` is used.
 
 ## What the pages load
 
@@ -106,8 +104,7 @@ again under **Sitemaps** (it lists both languages with hreflang alternates).
 
 ## Assets
 
-- `assets/icon.svg`: the app icon, also the favicon. `assets/apple-touch-icon.png`: 180 px.
-  `assets/icon-512.png`: structured-data image. `assets/og-image.jpg` and `og-image-es.jpg`: the
+- `assets/icon.webp`: the transparent app icon, also the favicon (PNG fallback `icon.png`; `icon.svg` wraps the WebP). `assets/apple-touch-icon.png`: 180 px. `assets/icon-512.png`: structured-data image (the navy launcher tile). `assets/og-image.jpg` and `og-image-es.jpg`: the
   1280x640 social previews (the hero's headline and phone; template in the launch folder,
   `site-redesign/og/og-template.html`); only Blender films may appear in them.
 - `assets/screens/*.webp`: phone screenshots at 360 and 720 px wide.

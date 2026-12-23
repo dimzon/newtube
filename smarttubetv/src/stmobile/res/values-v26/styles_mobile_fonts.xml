@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      NEWTUBE(font): real font-family overlays on API 26+, where res/font XML
+      families are available to themes. See values/styles_mobile_fonts.xml.
+    -->
+    <style name="ThemeOverlay.NewTube.FontPlay" parent="">
+        <item name="newtubeFontFamily">@font/play</item>
+        <item name="newtubeFontFamilyMedium">@font/play_medium</item>
+        <item name="android:fontFamily">@font/play</item>
+        <item name="fontFamily">@font/play</item>
+    </style>
+    <style name="ThemeOverlay.NewTube.FontPtSansNarrow" parent="">
+        <item name="newtubeFontFamily">@font/pt_sans_narrow</item>
+        <item name="newtubeFontFamilyMedium">@font/pt_sans_narrow_medium</item>
+        <item name="android:fontFamily">@font/pt_sans_narrow</item>
+        <item name="fontFamily">@font/pt_sans_narrow</item>
+    </style>
+</resources>

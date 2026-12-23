@@ -209,6 +209,11 @@ public final class ThemeMode {
         screen.getTheme().setTo(fresh);
     }
 
+    /** NEWTUBE(font): rebuild the player's theme for the newly selected font without recreating it. */
+    public static void rebuildFontTheme(@NonNull MobileActivity screen) {
+        rebuildTheme(screen, isPureBlack());
+    }
+
     static Resources.Theme buildTheme(@NonNull Resources res, Resources.Theme base, @NonNull List<Integer> styles,
                                       boolean pureBlack) {
         Resources.Theme fresh = res.newTheme();
@@ -218,6 +223,7 @@ public final class ThemeMode {
         for (int style : styles) {
             fresh.applyStyle(style, true);
         }
+        FontMode.applyOverlay(fresh);
         if (pureBlack) {
             fresh.applyStyle(R.style.ThemeOverlay_NewTube_PureBlack, true);
         }
@@ -320,6 +326,17 @@ public final class ThemeMode {
                     sScreens.remove(i);
                 }
             }
+        }
+    }
+
+    /** NEWTUBE(font): FontMode changed the family; every live screen follows it. */
+    static void refreshAllScreensForFont() {
+        for (MobileActivity screen : liveScreens()) {
+            if (screen.isScreenResumed()) {
+                screen.onFontModeChanged();
+            }
+            // A stopped screen (Home under Settings, background player) sees the new mode in
+            // onResume and updates before checkTheme.
         }
     }
 

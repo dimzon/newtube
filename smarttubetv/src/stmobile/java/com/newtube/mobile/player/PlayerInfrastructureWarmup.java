@@ -6,7 +6,7 @@ import android.os.SystemClock;
 import androidx.media3.common.MimeTypes;
 import androidx.media3.exoplayer.mediacodec.MediaCodecUtil;
 
-import com.liskovsoft.sharedutils.cronet.CronetManager;
+import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.NetPath;
 import com.liskovsoft.smartyoutubetv2.tv.BuildConfig;
 
@@ -62,13 +62,14 @@ public final class PlayerInfrastructureWarmup {
         if (BuildConfig.DEBUG && "off".equals(DebugMediaShaper.prop("debug.arc.player_warmup"))) {
             return;
         }
+        MediaPathRouting.attach(context);
         if (sInstance == null) {
             Context app = context.getApplicationContext();
             sInstance = new PlayerInfrastructureWarmup(task -> {
                 Thread worker = new Thread(task, "PlayerInfrastructureWarmup");
                 worker.setDaemon(true);
                 worker.start();
-            }, () -> CronetManager.getEngine(app), () -> {
+            }, () -> MediaHttpClient.create(OkHttpManager.instance().getClient()), () -> {
                 if (!BuildConfig.DEBUG || !"off".equals(DebugMediaShaper.prop("debug.arc.media_cache"))) {
                     androidx.media3.datasource.cache.Cache cache = Media3PlayerCache.get(app);
                     if (cache != null) {

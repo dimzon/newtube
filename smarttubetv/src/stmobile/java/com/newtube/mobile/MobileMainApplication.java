@@ -5,7 +5,6 @@ import android.content.Context;
 import android.net.ConnectivityManager;
 import android.net.Network;
 
-import com.liskovsoft.smartyoutubetv2.common.app.views.AddDeviceView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.AppDialogView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.BrowseView;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ChannelUploadsView;
@@ -25,13 +24,13 @@ import com.liskovsoft.smartyoutubetv2.tv.ui.main.MainApplication;
 import com.liskovsoft.youtubeapi.app.AppServiceIntCached;
 import com.liskovsoft.youtubeapi.service.YouTubeMediaItemService;
 import com.liskovsoft.youtubeapi.videoinfo.V2.VideoInfoService;
-import com.newtube.mobile.ui.adddevice.MobileAddDeviceActivity;
 import com.newtube.mobile.ui.browse.MobileBrowseActivity;
 import com.newtube.mobile.ui.channel.MobileChannelActivity;
 import com.newtube.mobile.ui.channel.MobileChannelUploadsActivity;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.UiOptionItem;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.newtube.mobile.ui.common.FeedCache;
+import com.newtube.mobile.ui.common.FontMode;
 import com.newtube.mobile.ui.common.ThemeMode;
 import com.newtube.mobile.ui.dialog.MobileAppDialogActivity;
 import com.newtube.mobile.ui.playback.MobilePlaybackActivity;
@@ -128,6 +127,13 @@ public class MobileMainApplication extends MainApplication {
 
     @Override
     public void onCreate() {
+        // NEWTUBE(net): load Fake-SNI preference before anything can build an OkHttp client
+        // (bypass is on by default; off = stock system network path).
+        com.liskovsoft.sharedutils.prefs.GlobalPreferences netPrefs =
+                com.liskovsoft.sharedutils.prefs.GlobalPreferences.instance(this);
+        android.util.Log.d("NetPath", "fake-sni enabled=" + netPrefs.isFakeSniEnabled()
+                + " applied=" + com.liskovsoft.sharedutils.okhttp.fakesni.FakeSniIntegration.isEnabled());
+
         // The shell-protected benchmark fixture uses only bundled media. Suppress speculative
         // server warmups for that offline run; production builds never enable this path.
         boolean offlineBenchmark = (com.liskovsoft.smartyoutubetv2.tv.BuildConfig.BENCHMARK
@@ -163,7 +169,7 @@ public class MobileMainApplication extends MainApplication {
         // TV default unchanged.
         PlayerData.setDefaultVideoFormatMax1080(true);
 
-        // Keep ALL existing TV init: Conscrypt, GlobalPreferences, multidex, the
+        // Keep ALL existing TV init: GlobalPreferences, multidex, the
         // global exception handler and every other View->Activity mapping.
         super.onCreate();
 
@@ -178,10 +184,8 @@ public class MobileMainApplication extends MainApplication {
         com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.VideoActionPresenter.setPlayingReturn(
                 tapped -> com.newtube.mobile.ui.playback.PlayingReturn.bringToFront(this, tapped));
 
-        // Settings > About ends with "Star NewTube on GitHub" and "Share NewTube" (phone strings,
-        // so the rows are built here, not in the shared presenter).
-        com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.AboutSimpleSettingsPresenter.setPhoneExtraRows(
-                com.newtube.mobile.ui.about.AboutShareRows::create);
+        // Settings > About ends with "Star NewTube on GitHub" and "Share NewTube"; the rows are
+        // built in SettingsPages.about() on the phone.
 
         // NETWORK FORENSICS (mobile-only): observe default-network replacements/capability changes
         // so a Wi-Fi -> 5G transition can be correlated with URL remints, media errors and ABR
@@ -208,22 +212,7 @@ public class MobileMainApplication extends MainApplication {
         // migrations file BEFORE the one-shot migrations below write to it: every version since
         // 2026-07 leaves an entry on its first launch (ThemeMode.isExistingInstall).
         ThemeMode.init(this, ThemeMode.isExistingInstall(this, migrations));
-        com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.MainUISettingsPresenter.setPhoneTopRows(
-                (context, presenter) -> {
-                    java.util.List<com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.OptionItem> options =
-                            new java.util.ArrayList<>();
-                    int current = ThemeMode.get();
-                    int[][] choices = {
-                            {R.string.mobile_theme_system, ThemeMode.SYSTEM},
-                            {R.string.mobile_theme_light, ThemeMode.LIGHT},
-                            {R.string.mobile_theme_dark, ThemeMode.DARK}};
-                    for (int[] choice : choices) {
-                        int mode = choice[1];
-                        options.add(UiOptionItem.from(context.getString(choice[0]),
-                                option -> ThemeMode.set(context, mode), current == mode));
-                    }
-                    presenter.appendRadioCategory(context.getString(R.string.mobile_theme), options);
-                });
+        FontMode.init(this);
 
         if (!migrations.getBoolean("caption_style_white_default", false)) {
             PlayerData playerData = PlayerData.instance(this);
@@ -256,21 +245,6 @@ public class MobileMainApplication extends MainApplication {
             com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarService.instance(this)
                     .enableSection(com.liskovsoft.smartyoutubetv2.common.misc.VideoDownloads.SECTION_ID, true);
             migrations.edit().putBoolean("downloads_section", true).apply();
-        }
-
-        // TV RECEIVER ROLES OFF (mobile-only, one-shot): Auto Frame Rate reprograms the display's
-        // refresh mode per video, and "Remote control" keeps a foreground service listening so
-        // other devices can drive this one - both TV roles. Their Settings rows are gone on the
-        // phone (AppDataSourceManager), so an install that had either on could never turn it off.
-        if (!migrations.getBoolean("tv_receiver_roles_off", false)) {
-            PlayerData.instance(this).setAfrEnabled(false);
-            com.liskovsoft.smartyoutubetv2.common.prefs.RemoteControlData remote =
-                    com.liskovsoft.smartyoutubetv2.common.prefs.RemoteControlData.instance(this);
-            if (remote.isDeviceLinkEnabled()) {
-                remote.enableDeviceLink(false);
-                com.liskovsoft.smartyoutubetv2.common.utils.Utils.updateRemoteControlService(this);
-            }
-            migrations.edit().putBoolean("tv_receiver_roles_off", true).apply();
         }
 
         // CARD MENU (mobile-only, one-shot): Share on every card menu next to Download, like
@@ -445,14 +419,6 @@ public class MobileMainApplication extends MainApplication {
             if ("1".equals(getDebugSystemProperty("debug.arc.account_first"))) {
                 VideoInfoService.setAccountRouteFirst(true);
                 android.util.Log.w("NetPath", "account route first (debug)");
-            }
-
-            // V8 PLAYER MEMO ROLLBACK: "0" re-evaluates the whole player JS on every signature/n
-            // solve, as before (206-240 ms per TV_TIZEN / WEB_EMBED / MWEB answer on the Pixel 9;
-            // see VideoInfoService.setSigSolverMemoEnabled). Compare memo=hit|miss|off on v8-run.
-            if ("0".equals(getDebugSystemProperty("debug.arc.v8_memo"))) {
-                VideoInfoService.setSigSolverMemoEnabled(false);
-                android.util.Log.w("NetPath", "v8 player memo disabled (debug)");
             }
 
             // PLAYER-JS GATE ROLLBACK: "0" makes every /player wait for a new player JS's V8
@@ -699,19 +665,13 @@ public class MobileMainApplication extends MainApplication {
         // in the You panel, Set-up sections or Boot to section (SidebarService). Prefs untouched.
         com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarService.setNotificationsSectionHidden(true);
 
-        // UPDATES (mobile-only): the launch check and Settings > About > Check for updates go to the
-        // phone's update sheet - notes first, download on Update with progress, then the installer -
-        // instead of the TV flow that downloaded the APK in silence and pinned an "Update" section.
-        // TV never calls this (AppUpdatePresenter). A -Pfdroid build has no updater at all.
+        // UPDATES (mobile-only): manual Settings > About > Check for updates goes to the phone's
+        // update sheet - notes first, download on Update with progress, then the installer.
+        // Automatic checks are removed. A -Pfdroid build has no updater at all.
         com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AppUpdatePresenter.setInAppUpdatesDisabled(
                 !com.liskovsoft.smartyoutubetv2.tv.BuildConfig.IN_APP_UPDATES);
         com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AppUpdatePresenter.setPhoneUpdates(
                 new com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AppUpdatePresenter.PhoneUpdates() {
-                    @Override
-                    public void checkOnLaunch(Context context) {
-                        com.newtube.mobile.update.AppUpdates.instance(MobileMainApplication.this).checkOnLaunch();
-                    }
-
                     @Override
                     public void showUpdateScreen(Context context) {
                         com.newtube.mobile.ui.update.MobileUpdateActivity.startCheck(
@@ -790,8 +750,7 @@ public class MobileMainApplication extends MainApplication {
         // NOTE(perf history): a head-of-stream segment prefetch into the disk cache was tried here
         // and REMOVED - a cold-cache A/B showed no TTFF win (median +339ms WORSE with it on: the
         // starting player bypasses cache spans the prefetcher still holds and re-downloads the same
-        // bytes). The screensaver is also absent on mobile entirely: MobileActivity's
-        // createScreensaverManager() returns null (no idle dim, no dim overlay in the hierarchy).
+        // bytes).
 
         // TTFF FIX (mobile-only, cold-start network): reuse the persisted, extractor-validated app info
         // (playerUrl/clientUrl/visitorData) at cold process start while it's inside the 10h refresh
@@ -999,13 +958,9 @@ public class MobileMainApplication extends MainApplication {
         // token storage) is reused unchanged - only the View is re-skinned.
         viewManager.register(SignInView.class, MobileSignInActivity.class, MobileBrowseActivity.class);
 
-        // Parity gaps: re-point the two remaining inherited Leanback screens at touch equivalents.
-        //  * WebBrowserView (About / SponsorBlock / DeArrow "open link"): the TV WebBrowserActivity
+        // WebBrowserView (About / SponsorBlock / DeArrow "open link"): the TV WebBrowserActivity
         //    shows an in-app QR web page; MobileWebBrowserActivity hands the URL to the device browser.
-        //  * AddDeviceView (Settings -> Remote control pairing): the TV AddDeviceActivity is a
-        //    GuidedStep; MobileAddDeviceActivity is a touch pairing-code screen.
         viewManager.register(WebBrowserView.class, MobileWebBrowserActivity.class, MobileBrowseActivity.class);
-        viewManager.register(AddDeviceView.class, MobileAddDeviceActivity.class, MobileBrowseActivity.class);
 
         // Phone Settings (issue #2): opened directly, not through a presenter's view; the mapping
         // only gives it Home as its parent - addTop() of a screen with no parent mapping clears

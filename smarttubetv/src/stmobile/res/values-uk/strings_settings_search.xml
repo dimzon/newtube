@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Search in the phone Settings (SettingsSearch, SettingsSearchController). -->
+<resources>
+    <string name="mobile_settings_search_hint">Пошук у налаштуваннях</string>
+    <string name="mobile_settings_search_none">Немає налаштувань за запитом «%1$s»</string>
+
+    <!-- Words people search with that a setting's title doesn't contain. Space-separated; each
+         word matches as a word start. Translate them as the words people would type. -->
+    <string name="mobile_settings_search_kw_account">увійти вхід вийти вихід google обліковий запис профіль змінити перемкнути акаунт</string>
+    <string name="mobile_settings_search_kw_theme">темна тема світла тема нічний режим вигляд кольори оформлення</string>
+    <string name="mobile_settings_search_kw_pure_black">amoled oled чорний темна тема ніч батарея акумулятор</string>
+    <string name="mobile_settings_search_kw_country">країна регіон</string>
+    <string name="mobile_settings_search_kw_start_screen">запуск стартовий початковий екран головна вкладка за замовчуванням</string>
+    <string name="mobile_settings_search_kw_interface_size">масштаб розмір інтерфейсу шрифт текст щільність більше менше збільшити зменшити</string>
+    <string name="mobile_settings_search_kw_font">шрифт гарнітура літери текст накреслення стиль</string>
+    <string name="mobile_settings_search_kw_tabs">нижня панель вкладки розділи навігація огляд</string>
+    <string name="mobile_settings_search_kw_hidden">приховати приховані переглянуті фільтр майбутні прем\'єри ефір прямі трансляції</string>
+    <string name="mobile_settings_search_kw_video_menu">контекстне меню три крапки довге натискання опції пункти</string>
+    <string name="mobile_settings_search_kw_channels_order">підписки сортування канали порядок</string>
+    <string name="mobile_settings_search_kw_watch_history">історія переглядів пауза історії інкогніто не зберігати</string>
+    <string name="mobile_settings_search_kw_video_ends">автовідтворення повторення цикл перемішати наступне відео кінець</string>
+    <string name="mobile_settings_search_kw_background">фонове відтворення картинка в картинці pip лише звук згорнути</string>
+    <string name="mobile_settings_search_kw_natural_voice">висота голосу розтягування часу природний голос</string>
+    <string name="mobile_settings_search_kw_audio_focus">дзвінки сповіщення інші застосунки переривання звук</string>
+    <string name="mobile_settings_search_kw_hide_related">рекомендації пов\'язані запропоновані підказки далі</string>
+    <string name="mobile_settings_search_kw_dislikes">return youtube dislike ryd дизлайки кількість дизлайків</string>
+    <string name="mobile_settings_search_kw_quality">роздільна здатність якість 4k 1080p 720p hd економія трафіку мобільні дані</string>
+    <string name="mobile_settings_search_kw_loudness">нормалізація гучності вирівнювання гучності авто гучність тихо голосно</string>
+    <string name="mobile_settings_search_kw_player_volume">тихо голосно звук гучність плеєра</string>
+    <string name="mobile_settings_search_kw_captions">субтитри cc приховані субтитри</string>
+    <string name="mobile_settings_search_kw_sponsorblock">пропускати спонсори реклама сегменти вступи sponsorblock</string>
+    <string name="mobile_settings_search_kw_dearrow">клікбейт назви мініатюри dearrow</string>
+    <string name="mobile_settings_search_kw_backup">експорт імпорт зберегти налаштування резервна копія відновити</string>
+    <string name="mobile_settings_search_kw_video_format">кодек vp9 av1 h264 avc hdr 60fps формат відео</string>
+    <string name="mobile_settings_search_kw_buffer">буферизація буфер кеш пам\'ять</string>
+    <string name="mobile_settings_search_kw_dns">dns ipv4 ipv6 сервери</string>
+    <string name="mobile_settings_search_kw_fake_sni">fake sni обхід блокування dpi підміна tls</string>
+    <string name="mobile_settings_search_kw_updates">оновлення версія нова оновити</string>
+    <string name="mobile_settings_search_kw_diagnostic_log">помилка звіт журнал логи налагодження діагностика</string>
+    <string name="mobile_settings_search_kw_gesture_levels">жести яскравість гучність</string>
+    <string name="mobile_settings_search_kw_gesture_seek">жести перемотування пропуск вперед назад</string>
+</resources>

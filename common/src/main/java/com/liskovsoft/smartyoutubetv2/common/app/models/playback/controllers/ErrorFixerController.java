@@ -1285,7 +1285,8 @@ public class ErrorFixerController extends BasePlayerController implements OnLong
         okhttp3.OkHttpClient client = sProbeClient;
         if (client == null) {
             // Derived from the shared client: same connection pool, DNS and proxy, short deadlines.
-            client = com.liskovsoft.sharedutils.okhttp.OkHttpManager.instance().getClient().newBuilder()
+            client = com.liskovsoft.sharedutils.okhttp.OkHttpFactory.derive(
+                            com.liskovsoft.sharedutils.okhttp.OkHttpManager.instance().getClient())
                     .connectTimeout(3, java.util.concurrent.TimeUnit.SECONDS)
                     .readTimeout(3, java.util.concurrent.TimeUnit.SECONDS)
                     .callTimeout(4, java.util.concurrent.TimeUnit.SECONDS)

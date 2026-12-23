@@ -5,11 +5,10 @@ import android.content.Context;
 
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
-import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs.ProfileChangeListener;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 
-public class PlayerTweaksData implements ProfileChangeListener {
+public class PlayerTweaksData {
     private static final String VIDEO_PLAYER_TWEAKS_DATA = "video_player_tweaks_data";
     public static final int PLAYER_DATA_SOURCE_DEFAULT = 0;
     public static final int PLAYER_DATA_SOURCE_OKHTTP = 1;
@@ -47,9 +46,6 @@ public class PlayerTweaksData implements ProfileChangeListener {
             PLAYER_BUTTON_LIKE | PLAYER_BUTTON_DISLIKE | PLAYER_BUTTON_ADD_TO_PLAYLIST | PLAYER_BUTTON_PLAY_PAUSE |
             PLAYER_BUTTON_REPEAT_MODE | PLAYER_BUTTON_NEXT | PLAYER_BUTTON_PREVIOUS | PLAYER_BUTTON_HIGH_QUALITY |
             PLAYER_BUTTON_VIDEO_INFO | PLAYER_BUTTON_CHAT;
-    public static final int DNS_TYPE_SYSTEM = GlobalPreferences.DNS_TYPE_SYSTEM;
-    public static final int DNS_TYPE_IPV4 = GlobalPreferences.DNS_TYPE_IPV4;
-    public static final int DNS_TYPE_GOOGLE = GlobalPreferences.DNS_TYPE_GOOGLE;
     @SuppressLint("StaticFieldLeak")
     private static PlayerTweaksData sInstance;
     private final AppPrefs mPrefs;
@@ -87,10 +83,6 @@ public class PlayerTweaksData implements ProfileChangeListener {
     private boolean mUnlockAllFormats;
     private boolean mIsBufferOnStreamsDisabled;
     private boolean mIsSectionPlaylistEnabled;
-    private boolean mIsScreenOffTimeoutEnabled;
-    private boolean mIsBootScreenOffEnabled;
-    private int mScreenOffTimeoutSec;
-    private int mScreenOffDimmingPercents;
     private boolean mIsUIAnimationsEnabled;
     private boolean mIsLikesCounterEnabled;
     // NEWTUBE(ryd-opt-in): Return YouTube Dislike is a third-party host that learns every video
@@ -116,7 +108,6 @@ public class PlayerTweaksData implements ProfileChangeListener {
 
     private PlayerTweaksData(Context context) {
         mPrefs = AppPrefs.instance(context);
-        mPrefs.addListener(this);
         restoreData();
     }
 
@@ -471,43 +462,6 @@ public class PlayerTweaksData implements ProfileChangeListener {
         persistData();
     }
 
-    public boolean isScreenOffTimeoutEnabled() {
-        return mIsScreenOffTimeoutEnabled;
-    }
-
-    public void setScreenOffTimeoutEnabled(boolean enable) {
-        mIsScreenOffTimeoutEnabled = enable;
-        persistData();
-    }
-
-    public int getScreenOffTimeoutSec() {
-        return mScreenOffTimeoutSec;
-    }
-
-    public void setScreenOffTimeoutSec(int timeoutSec) {
-        mScreenOffTimeoutSec = timeoutSec;
-        mIsScreenOffTimeoutEnabled = mIsScreenOffTimeoutEnabled && timeoutSec > 0;
-        persistData();
-    }
-
-    public int getScreenOffDimmingPercents() {
-        return mScreenOffDimmingPercents;
-    }
-
-    public void setScreenOffDimmingPercents(int percents) {
-        mScreenOffDimmingPercents = percents;
-        persistData();
-    }
-
-    public boolean isBootScreenOffEnabled() {
-        return mIsBootScreenOffEnabled && !isScreenOffTimeoutEnabled();
-    }
-
-    public void setBootScreenOffEnabled(boolean enable) {
-        mIsBootScreenOffEnabled = enable;
-        persistData();
-    }
-
     public boolean isUIAnimationsEnabled() {
         return mIsUIAnimationsEnabled;
     }
@@ -659,12 +613,12 @@ public class PlayerTweaksData implements ProfileChangeListener {
         MediaServiceData.instance().setFormatEnabled(MediaServiceData.FORMATS_EXTENDED_HLS, enable);
     }
 
-    public int getPreferredDnsType() {
-        return GlobalPreferences.instance(mPrefs.getContext()).getPreferredDnsType();
+    public boolean isFakeSniEnabled() {
+        return GlobalPreferences.instance(mPrefs.getContext()).isFakeSniEnabled();
     }
 
-    public void setPreferredDnsType(int dnsType) {
-        GlobalPreferences.instance(mPrefs.getContext()).setPreferredDnsType(dnsType);
+    public void setFakeSniEnabled(boolean enable) {
+        GlobalPreferences.instance(mPrefs.getContext()).setFakeSniEnabled(enable);
     }
 
     public boolean isNetworkErrorFixingDisabled() {
@@ -743,13 +697,9 @@ public class PlayerTweaksData implements ProfileChangeListener {
         mIsBufferOnStreamsDisabled = Helpers.parseBoolean(split, 30, false);
         // Cause severe garbage collector stuttering
         mIsSectionPlaylistEnabled = Helpers.parseBoolean(split, 31, Utils.isEnoughRam());
-        mIsScreenOffTimeoutEnabled = Helpers.parseBoolean(split, 32, false);
-        mScreenOffTimeoutSec = Helpers.parseInt(split, 33, 0);
         mIsUIAnimationsEnabled = Helpers.parseBoolean(split, 34, false);
         mIsLikesCounterEnabled = Helpers.parseBoolean(split, 35, true);
         mIsChapterNotificationEnabled = Helpers.parseBoolean(split, 36, false);
-        mScreenOffDimmingPercents = Helpers.parseInt(split, 37, 100);
-        mIsBootScreenOffEnabled = Helpers.parseBoolean(split, 38, false);
         mIsPlayerUiOnNextEnabled = Helpers.parseBoolean(split, 39, false);
         mIsPlayerAutoVolumeEnabled = Helpers.parseBoolean(split, 40, true);
         mIsSyncRowButtonIndexEnabled = Helpers.parseBoolean(split, 41, true);
@@ -797,8 +747,8 @@ public class PlayerTweaksData implements ProfileChangeListener {
                 mIsAvcOverVp9Preferred, mIsChatPlacedLeft, mIsRealChannelIconEnabled, mPixelRatio, mIsQualityInfoBitrateEnabled,
                 mIsSpeedButtonOldBehaviorEnabled, mIsButtonLongClickEnabled, mIsLongSpeedListEnabled, mPlayerDataSource, mUnlockAllFormats,
                 mIsDashUrlStreamsForced, mIsSonyFrameDropFixEnabled, mIsBufferOnStreamsDisabled, mIsSectionPlaylistEnabled,
-                mIsScreenOffTimeoutEnabled, mScreenOffTimeoutSec, mIsUIAnimationsEnabled, mIsLikesCounterEnabled, mIsChapterNotificationEnabled,
-                mScreenOffDimmingPercents, mIsBootScreenOffEnabled, mIsPlayerUiOnNextEnabled, mIsPlayerAutoVolumeEnabled, mIsSyncRowButtonIndexEnabled,
+                null, null, mIsUIAnimationsEnabled, mIsLikesCounterEnabled, mIsChapterNotificationEnabled,
+                null, null, mIsPlayerUiOnNextEnabled, mIsPlayerAutoVolumeEnabled, mIsSyncRowButtonIndexEnabled,
                 mIsUnsafeAudioFormatsEnabled, null, mIsLoopShortsEnabled, mIsQuickSkipShortsEnabled, mIsRememberPositionOfLiveVideosEnabled,
                 mIsOculusQuestFixEnabled, null, mIsExtraLongSpeedListEnabled, mIsQuickSkipVideosEnabled, mIsNetworkErrorFixingDisabled, mIsCommentsPlacedLeft,
                 null, mIsAudioFocusEnabled, mIsDontResizeVideoToFitDialogEnabled, mIsSuggestionsHorizontallyScrolled,
@@ -813,11 +763,5 @@ public class PlayerTweaksData implements ProfileChangeListener {
             int bits = 32 - 24;
             mPlayerButtons = mPlayerButtons << bits >>> bits; // remove auto enabled bits
         }
-    }
-
-    @Override
-    public void onProfileChanged() {
-        Utils.removeCallbacks(mPersistDataInt);
-        restoreData();
     }
 }

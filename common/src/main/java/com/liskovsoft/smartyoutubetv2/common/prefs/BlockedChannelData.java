@@ -8,7 +8,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.liskovsoft.sharedutils.helpers.Helpers;
-import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs.ProfileChangeListener;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import java.util.ArrayList;
@@ -16,7 +15,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
-public class BlockedChannelData implements ProfileChangeListener {
+public class BlockedChannelData {
     private static final String BLOCKED_CHANNEL_DATA = "blocked_channel_data";
     @SuppressLint("StaticFieldLeak")
     private static BlockedChannelData sInstance;
@@ -79,7 +78,6 @@ public class BlockedChannelData implements ProfileChangeListener {
 
     private BlockedChannelData(Context context) {
         mPrefs = AppPrefs.instance(context);
-        mPrefs.addListener(this);
         restoreState();
     }
 
@@ -220,10 +218,5 @@ public class BlockedChannelData implements ProfileChangeListener {
         for (BlockedChannelListener listener : mListeners) {
             listener.onChanged();
         }
-    }
-
-    @Override
-    public void onProfileChanged() {
-        restoreState();
     }
 }

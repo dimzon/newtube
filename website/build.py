@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds newtube.org. Standard library only, so it runs anywhere Python 3.9+ does.
+"""Builds the NewTube site for GitHub Pages (dimzon.github.io/newtube). Standard library only, so it runs anywhere Python 3.9+ does.
 
     python3 website/build.py              # writes website/_site/
     python3 website/build.py --out DIR    # writes DIR instead
@@ -36,10 +36,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
-SITE = "https://newtube.org"
+SITE = "https://dimzon.github.io/newtube"
+BASE_PATH = "/newtube"
 LANGS = ("en", "es")
 PAGES = ("index", "download", "trust", "faq")
-REPO = "aleixrodriala/newtube"
+REPO = "dimzon/newtube"
 RELEASES_URL = "https://github.com/%s/releases/latest" % REPO
 ABIS = ("arm64-v8a", "armeabi-v7a", "universal", "x86")
 MONTHS = {
@@ -141,14 +142,14 @@ def json_ld(lang, strings):
         "operatingSystem": "Android 7.0 or newer",
         "softwareRequirements": "Android 7.0 or newer; no Google Play Services needed",
         "url": SITE + page_path(lang, "index"),
-        "downloadUrl": "https://github.com/aleixrodriala/newtube/releases/latest",
-        "codeRepository": "https://github.com/aleixrodriala/newtube",
+        "downloadUrl": "https://github.com/dimzon/newtube/releases/latest",
+        "codeRepository": "https://github.com/dimzon/newtube",
         "image": SITE + "/assets/icon-512.png",
         "screenshot": [SITE + "/assets/screens/watch-720.webp", SITE + "/assets/screens/downloads-720.webp"],
         "license": "https://opensource.org/licenses/MIT",
         "isAccessibleForFree": True,
         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
-        "author": {"@type": "Person", "name": "aleixrodriala", "url": "https://github.com/aleixrodriala"},
+        "author": {"@type": "Person", "name": "dimzon", "url": "https://github.com/dimzon"},
         "isBasedOn": {
             "@type": "SoftwareApplication",
             "name": "SmartTube",
@@ -254,6 +255,23 @@ def build(out, rel):
         + "\n".join(urls) + "\n</urlset>\n",
         encoding="utf-8",
     )
+    prefix = BASE_PATH.rstrip("/")
+    for f in out.rglob("*"):
+        if not f.is_file() or f.suffix.lower() not in (".html", ".css", ".js"):
+            continue
+        text = f.read_text(encoding="utf-8")
+        if f.suffix.lower() == ".html":
+            text = text.replace('href="/', 'href="' + prefix + '/')
+            text = text.replace('src="/', 'src="' + prefix + '/')
+            text = text.replace('poster="/', 'poster="' + prefix + '/')
+            text = text.replace('srcset="/', 'srcset="' + prefix + '/')
+            text = text.replace(', /assets/', ', ' + prefix + '/assets/')
+        elif f.suffix.lower() == ".css":
+            text = text.replace('url("/', 'url("' + prefix + '/')
+            text = text.replace("url('/", "url('" + prefix + '/')
+        else:
+            text = re.sub(r'(["\'])/(?=[A-Za-z#])', r'\1' + prefix + '/', text)
+        f.write_text(text, encoding="utf-8", newline="")
     print("built %d pages into %s" % (len(sitemap) + 1, out))
 
 

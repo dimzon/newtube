@@ -130,6 +130,7 @@ import com.newtube.mobile.SessionWarmup;
 import com.newtube.mobile.ui.common.FrameGate;
 import com.newtube.mobile.ui.common.Haptics;
 import com.newtube.mobile.ui.common.MagneticDrag;
+import com.newtube.mobile.ui.common.FontMode;
 import com.newtube.mobile.ui.common.MobileActivity;
 import com.newtube.mobile.ui.common.MobileSheets;
 import com.newtube.mobile.ui.common.Motion;
@@ -1918,6 +1919,21 @@ public class MobilePlaybackActivity extends MobileActivity
         }
         NetPath.log("theme player in-place lists=" + lists.size() + " skipped=" + skipped);
         return true;
+    }
+
+    /**
+     * NEWTUBE(font): the player keeps playing when the phone's font choice changes; the new
+     * overlay goes on its theme (so sheets opened from it follow) and the live views are
+     * re-typefaced in place.
+     */
+    @Override
+    protected void onFontChanged() {
+        ThemeMode.rebuildFontTheme(this);
+        if (FontMode.get() == FontMode.SYSTEM) {
+            FontMode.resetViewTreeToSystem(getWindow().getDecorView());
+        } else {
+            FontMode.applyToViewTree(getWindow().getDecorView());
+        }
     }
 
     private void handleBack() {
@@ -4750,7 +4766,6 @@ public class MobilePlaybackActivity extends MobileActivity
 
             // SCREEN-ON: hold the screen awake while actively playing/buffering (like the YouTube
             // app); paused or ended releases it so the system's own display timeout applies. This
-            // replaces the TV ScreensaverManager dim, which is disabled on mobile.
             applyKeepScreenOn(playWhenReady
                     && (playbackState == Player.STATE_READY || playbackState == Player.STATE_BUFFERING));
         }

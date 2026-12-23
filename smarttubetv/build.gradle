@@ -151,13 +151,20 @@ android {
         includeInBundle = false
     }
 
+    // Keep only the fork's selected localizations in the APK; this also strips the
+    // dozens of locales bundled by AndroidX/media3 and the other libraries.
+    // English is the default resources (values/); be is generated from the UTF-8 base.
+    androidResources {
+        localeFilters += ["en", "ru", "uk", "be", "ar", "es", "fr", "zh", "zh-rCN", "zh-rTW"]
+    }
+
     compileSdk = project.ext.compileSdkVersion
     testOptions.unitTests.includeAndroidResources = true
     ndkVersion = "21.0.6113669" // reduce size of the *.so files (stripping debug symbols)
     
     defaultConfig {
         // values linked with applicationId: searchable.searchSuggestAuthority, searchable.searchSuggestIntentData, VideoContract.CONTENT_AUTHORITY
-        applicationId "app.smarttube"
+        applicationId "io.github.dimzon.arc"
         minSdk = project.ext.minSdkVersion
         targetSdk = project.ext.targetSdkVersion
         versionCode 2387
@@ -200,7 +207,7 @@ android {
     signingConfigs {
         release {
             if (keystorePropertiesFile.exists()) {
-                storeFile = file(keystoreProperties['storeFile'])
+                storeFile = rootProject.file(keystoreProperties['storeFile'])
                 storePassword = keystoreProperties['storePassword']
                 keyAlias = keystoreProperties['keyAlias']
                 keyPassword = keystoreProperties['keyPassword']
@@ -307,15 +314,15 @@ android {
             // package name never has to change if the app is ever renamed — "arc" ties to the
             // arch-"n" launcher mark (Catalan for "arch"). This ID is permanent once released;
             // do not couple it to the marketing name. See docs/gtm + the legal-risk memo.
-            applicationId "io.github.aleixrodriala.arc"
+            applicationId "io.github.dimzon.arc"
             minSdk = 24 // media3 1.10.x floor is 23; 24 = project-wide minimum
             targetSdk = project.ext.targetSdkVersion
             // NewTube versions independently of upstream SmartTube (defaultConfig carries the
             // fork-point 31.97/2387). versionCode starts at 10000 - above upstream's code so
             // existing test installs upgrade in place - and encodes the version:
             // 1.0.0 -> 10000, 1.0.1 -> 10001, 1.1.0 -> 10100, 2.0.0 -> 20000.
-            versionCode 11702
-            versionName "1.17.2"
+            versionCode 10000
+            versionName "1.0.0"
         }
     }
 }
@@ -397,7 +404,6 @@ dependencies {
     implementation 'com.github.bumptech.glide:glide:' + glideVersion
     implementation 'com.github.bumptech.glide:annotations:' + glideVersion
     annotationProcessor 'com.github.bumptech.glide:compiler:' + glideVersion
-    implementation 'com.github.zjupure:webpdecoder:' + webpDecoderVersion
 
     //////// BEGIN PLAYER ENGINE /////////
 
@@ -410,14 +416,6 @@ dependencies {
     stmobileImplementation 'androidx.media3:media3-exoplayer-hls:' + media3Version
     stmobileImplementation 'androidx.media3:media3-datasource-okhttp:' + media3Version
     stmobileImplementation 'androidx.media3:media3-ui:' + media3Version
-    // Cronet leaf transport for the media path (H2/QUIC, like the legacy engine had): our copy of
-    // media3's CronetDataSource (player/cronet) on the embedded Cronet engine that :sharedutils
-    // ships (CronetManager). The media3-datasource-cronet artifact is not used: F-Droid rejects the
-    // Play Services provider it declares, which the app never loaded.
-    stmobileImplementation 'org.chromium.net:cronet-api:' + cronetApiVersion
-    // Compile-time-only annotations the copied CronetDataSource carries (media3 does the same).
-    stmobileCompileOnly 'com.google.errorprone:error_prone_annotations:2.48.0'
-    stmobileCompileOnly 'org.checkerframework:checker-qual:3.43.0'
     stmobileImplementation dependencies.project(':doubletapplayerview-media3')
     stmobileImplementation dependencies.project(':sabr-media3')
     // NEWTUBE(update-flow): the phone's update sheet drives the updater directly (AppUpdates)
@@ -453,8 +451,7 @@ dependencies {
 
     // debugImplementation 'com.squareup.leakcanary:leakcanary-android:2.14'
 
-    // ByeByeDPI fix
-    implementation 'org.conscrypt:conscrypt-android:' + conscryptVersion
+    // All native libraries are intentionally not bundled; Conscrypt was removed.
 }
 
 // No production SABR engine is enabled. Generate only the schemas used by the instrumentation

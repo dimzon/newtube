@@ -1,20 +1,19 @@
 # Translating NewTube
 
-NewTube is translated on **Weblate**: https://hosted.weblate.org/projects/newtube/
-You translate in the browser. Weblate collects the work and opens a pull request in this repository,
-and merged translations ship in the next release.
+Translations are maintained directly in this repository. Open a pull request with your changes;
+there is no external translation service dependency for this fork.
 
 ## What to translate
 
 The project has two parts:
 
-| Weblate component | What it covers | Where it lives | Status |
+| Part | What it covers | Where it lives | Status |
 |:--|:--|:--|:--|
-| **App** | Everything built for the phone: the home feed, the player, comments, downloads, casting, sign-in, updates | `smarttubetv/src/stmobile/res/values-*/strings_mobile.xml` | English and Spanish only: **start here** |
-| **Shared settings and messages** | Settings screens, player menus and messages inherited from [SmartTube](https://github.com/yuliskov/SmartTube) | `common/src/main/res/values-*/strings.xml` | About 45 languages, some incomplete |
+| **App** | Everything built for the phone: the home feed, the player, comments, downloads, casting, sign-in, updates | `smarttubetv/src/stmobile/res/values-*/strings_mobile.xml` | Complete for the retained locales |
+| **Settings and shared UI** | Settings screens, player menus and messages inherited from [SmartTube](https://github.com/yuliskov/SmartTube) | `common/src/main/res/values-*/strings.xml` and `smarttubetv/src/stmobile/res/values-*/strings_settings*.xml` | Kept in sync for the retained locales |
 
-Some shared strings belong to SmartTube's TV interface and never appear on a phone. They are
-marked read-only on Weblate, so you can skip them.
+Retained locales: `en` (default `values/`), `ru`, `uk`, `be`, `ar`, `es`, `fr`, `zh-rCN`, `zh-rTW`
+(the generic `values-zh` files cover Simplified Chinese where present).
 
 ## Style
 
@@ -23,35 +22,46 @@ marked read-only on Weblate, so you can skip them.
 - Keep it short. Most strings are buttons, menu items and one-line messages on a phone screen.
 - Keep **NewTube**, **SmartTube**, **YouTube**, **SponsorBlock**, **DeArrow** and **Return YouTube
   Dislike** as they are.
-- Keep placeholders such as `%1$s` and `%2$d` exactly as written. You can move them within the
-  sentence. Weblate warns you if one goes missing.
+- Keep placeholders such as `%1$s`, `%2$d` and `%d` exactly as written. You can move them within the
+  sentence, but every placeholder must remain.
 - `%%` is a literal percent sign. Keep both characters.
-- For counts ("1 reply", "5 replies"), Weblate shows one field for each plural form your language
-  uses. Fill them all.
+- Use `<plurals>` for counts and fill every required plural category for your language:
+  - `ru`, `uk`, `be`: `one`, `few`, `many`, `other`
+  - `ar`: `zero`, `one`, `two`, `few`, `many`, `other`
+  - `es`, `fr`: `one`, `other`
+  - `zh-rCN`, `zh-rTW`: `other`
+- Avoid unescaped apostrophes/quotes in Android string text; use `\'` and `\"` as the existing files do.
 
-## Trying your translation
+## Checking translations
 
-Merged translations ship in the next release, and every release is on the
-[releases page](https://github.com/aleixrodriala/newtube/releases). Questions are welcome on the
-[Discord](https://discord.gg/xu3v6euSHq).
+Run the repository audit before opening a PR:
 
-To have your language added, start it on Weblate ("Start new translation"). If you think a string
-is unclear or wrong in English, comment on it on Weblate, or
-[open an issue](https://github.com/aleixrodriala/newtube/issues/new/choose).
+```bash
+python3 tools/check_translations.py
+```
+
+It checks missing strings, missing plurals/categories, and format-specifier mismatches for all
+retained locales. You can limit it to one or more locales:
+
+```bash
+python3 tools/check_translations.py --locales ru,be --verbose
+python3 tools/check_translations.py --locales es --untranslated
+```
+
+For Android resource compilation checks:
+
+```bash
+./gradlew :smarttubetv:lintStmobileDebug -PtranslationLint
+./gradlew :smarttubetv:assembleStmobileDebug
+```
 
 ## For developers
 
-- Add new user-visible text to `smarttubetv/src/stmobile/res/values/strings_mobile.xml` (English),
-  and add the Spanish version to `values-es/strings_mobile.xml`. Weblate picks up new strings
-  from `main` on its own.
-- Anything the user should not translate (formats such as `0:00`, brand names, glyph paths) gets
-  `translatable="false"`.
+- Add new user-visible English text to the corresponding base file (`values/strings*.xml`), then add
+  translations to the retained locale files.
+- Anything the user should not translate (formats such as `0:00`, brand names, glyph paths, URLs)
+  gets `translatable="false"`.
 - Use `<plurals>` and `getQuantityString` for counts, and one format string with numbered
   placeholders rather than joining pieces of a sentence in code.
-- Don't edit `values-*/` files other than Spanish by hand. Weblate owns them, and a hand edit can
-  clash with its next pull request.
-- To check a translation pull request locally, run
-  `./gradlew :smarttubetv:lintStmobileDebug -PtranslationLint`. This runs only the lint checks a
-  translation can break (placeholders, plurals, strings missing from the English file).
-  `.github/workflows/translations.yml` runs the same check on every pull request that changes
-  string resources.
+- `.github/workflows/translations.yml` runs `tools/check_translations.py` plus the Android
+  translation lint and debug build on every PR that changes string resources.

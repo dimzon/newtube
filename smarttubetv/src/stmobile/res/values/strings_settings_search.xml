@@ -12,6 +12,7 @@
     <string name="mobile_settings_search_kw_country">country region</string>
     <string name="mobile_settings_search_kw_start_screen">launch startup opens on default tab home page</string>
     <string name="mobile_settings_search_kw_interface_size">ui scale zoom font text size density bigger smaller</string>
+    <string name="mobile_settings_search_kw_font">font typeface letters style text</string>
     <string name="mobile_settings_search_kw_tabs">bottom bar sections navigation explore</string>
     <string name="mobile_settings_search_kw_hidden">hide watched filter upcoming premieres live</string>
     <string name="mobile_settings_search_kw_video_menu">context menu three dots long press options</string>
@@ -33,8 +34,7 @@
     <string name="mobile_settings_search_kw_video_format">codec vp9 av1 h264 avc hdr 60fps</string>
     <string name="mobile_settings_search_kw_buffer">buffering cache memory</string>
     <string name="mobile_settings_search_kw_dns">dns ipv4 ipv6 servers</string>
-    <string name="mobile_settings_search_kw_conscrypt">ssl tls certificates security censorship blocked byebyedpi</string>
-    <string name="mobile_settings_search_kw_multi_profiles">profiles per account own different</string>
+    <string name="mobile_settings_search_kw_fake_sni">fake sni bypass dpi ssl tls hide</string>
     <string name="mobile_settings_search_kw_updates">update version new release</string>
     <string name="mobile_settings_search_kw_diagnostic_log">bug report logs debug</string>
     <string name="mobile_settings_search_kw_gesture_levels">gestures brightness volume</string>

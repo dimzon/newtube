@@ -23,6 +23,7 @@ import com.liskovsoft.smartyoutubetv2.common.utils.ClickbaitRemover;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 import com.newtube.mobile.CardMenuMigration;
+import com.newtube.mobile.ui.common.FontMode;
 import com.newtube.mobile.ui.common.MobileSnackbar;
 import com.newtube.mobile.ui.common.ThemeMode;
 
@@ -74,6 +75,16 @@ final class AppPages {
         rows.add(startScreen(context));
 
         rows.add(interfaceSize(context, mainUIData));
+
+        // NEWTUBE(font): System / Play / PT Sans Narrow (the bundled families from yLight).
+        rows.add(SettingsRow.<Integer>choice(context.getString(R.string.mobile_settings_font))
+                .option(context.getString(R.string.mobile_settings_font_system),
+                        context.getString(R.string.mobile_settings_font_system_desc), FontMode.SYSTEM)
+                .option(context.getString(R.string.mobile_settings_font_play),
+                        context.getString(R.string.mobile_settings_font_play_desc), FontMode.PLAY)
+                .option(context.getString(R.string.mobile_settings_font_pt_sans_narrow),
+                        context.getString(R.string.mobile_settings_font_pt_sans_narrow_desc), FontMode.PT_SANS_NARROW)
+                .bind(FontMode::get, mode -> FontMode.set(context, mode)));
 
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_voice_search),
                 context.getString(R.string.mobile_settings_voice_search_summary),

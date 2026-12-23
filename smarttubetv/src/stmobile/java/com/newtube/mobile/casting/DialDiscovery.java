@@ -9,6 +9,7 @@ import android.text.TextUtils;
 import androidx.annotation.Nullable;
 
 import com.liskovsoft.sharedutils.mylogger.Log;
+import com.liskovsoft.sharedutils.okhttp.OkHttpFactory;
 import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
 
 import java.net.DatagramPacket;
@@ -86,7 +87,7 @@ public class DialDiscovery {
 
     public DialDiscovery(Context context) {
         mContext = context.getApplicationContext();
-        mHttpClient = OkHttpManager.instance().getClient().newBuilder()
+        mHttpClient = OkHttpFactory.derive(OkHttpManager.instance().getClient())
                 .connectTimeout(3, TimeUnit.SECONDS)
                 .readTimeout(3, TimeUnit.SECONDS)
                 .writeTimeout(3, TimeUnit.SECONDS)

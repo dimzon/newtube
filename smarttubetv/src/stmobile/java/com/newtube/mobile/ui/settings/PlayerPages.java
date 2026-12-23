@@ -10,21 +10,16 @@ import android.text.style.ForegroundColorSpan;
 import androidx.core.content.ContextCompat;
 
 import com.liskovsoft.sharedutils.helpers.Helpers;
-import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants;
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem.VideoPreset;
 import com.liskovsoft.smartyoutubetv2.common.misc.AppDataSourceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.PhoneBackgroundMode;
-import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
 import com.liskovsoft.smartyoutubetv2.common.prefs.DeArrowData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
-import com.liskovsoft.smartyoutubetv2.common.prefs.NetworkData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SponsorBlockData;
-import com.liskovsoft.smartyoutubetv2.common.proxy.WebProxyDialog;
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
@@ -581,7 +576,6 @@ final class PlayerPages {
         PlayerData playerData = PlayerData.instance(context);
         PlayerTweaksData tweaks = PlayerTweaksData.instance(context);
         GeneralData generalData = GeneralData.instance(context);
-        NetworkData networkData = NetworkData.instance(context);
         MediaServiceData serviceData = MediaServiceData.instance();
 
         rows.add(SettingsRow.note(context.getString(R.string.mobile_settings_advanced_note)));
@@ -630,34 +624,9 @@ final class PlayerPages {
                 tweaks::isChapterNotificationEnabled, tweaks::setChapterNotificationEnabled));
 
         rows.add(SettingsRow.header(context.getString(R.string.mobile_settings_network)));
-        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_proxy),
-                context.getString(R.string.mobile_settings_proxy_summary),
-                generalData::isProxyEnabled, on -> {
-                    // Proxy with authentication is supported only by OkHttp (as in General settings).
-                    tweaks.setPlayerDataSource(on ? PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP : PlayerTweaksData.PLAYER_DATA_SOURCE_CRONET);
-                    generalData.setProxyEnabled(on);
-                    new WebProxyDialog(context).enable(on);
-                    OkHttpManager.unhold();
-                }));
-        rows.add(SettingsRow.<Integer>choice(context.getString(R.string.mobile_settings_dns))
-                .option(context.getString(R.string.mobile_settings_dns_ipv4), context.getString(R.string.mobile_settings_dns_ipv4_desc), PlayerTweaksData.DNS_TYPE_IPV4)
-                .option(context.getString(R.string.mobile_settings_dns_system), PlayerTweaksData.DNS_TYPE_SYSTEM)
-                .option(context.getString(R.string.mobile_settings_dns_google), PlayerTweaksData.DNS_TYPE_GOOGLE)
-                .bind(tweaks::getPreferredDnsType, tweaks::setPreferredDnsType).needsRestart());
-        // Upstream's "Internet censorship" switch (ByeByeDPI and the like): not a TV leftover.
-        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_conscrypt),
-                context.getString(R.string.mobile_settings_conscrypt_summary),
-                networkData::isConscryptEnabled, networkData::setConscryptEnabled).needsRestart());
-
-        // From the TV's Account settings dialog, the one of its three rows the phone has a use for.
-        rows.add(SettingsRow.header(context.getString(R.string.mobile_settings_accounts)));
-        AppPrefs prefs = AppPrefs.instance(context);
-        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_multi_profiles),
-                context.getString(R.string.mobile_settings_multi_profiles_summary),
-                prefs::isMultiProfilesEnabled, on -> {
-                    prefs.enableMultiProfiles(on);
-                    BrowsePresenter.instance(context).updateSections();
-                }).needsRestart());
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_fake_sni),
+                context.getString(R.string.mobile_settings_fake_sni_summary),
+                tweaks::isFakeSniEnabled, tweaks::setFakeSniEnabled).needsRestart());
 
         rows.add(SettingsRow.header(context.getString(R.string.mobile_settings_feeds)));
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_legacy_feeds),

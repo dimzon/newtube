@@ -15,12 +15,10 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.FragmentActivity;
 import com.liskovsoft.sharedutils.helpers.Helpers;
-import com.liskovsoft.sharedutils.helpers.KeyHelpers;
 import com.liskovsoft.sharedutils.locale.LocaleContextWrapper;
 import com.liskovsoft.sharedutils.locale.LocaleUpdater;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.smartyoutubetv2.common.R;
-import com.liskovsoft.smartyoutubetv2.common.app.presenters.PlaybackPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.ViewManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
@@ -39,12 +37,9 @@ import java.util.List;
 public class MotherActivity extends FragmentActivity {
     private static final String TAG = MotherActivity.class.getSimpleName();
     protected static boolean sIsInPipMode;
-    private ScreensaverManager mScreensaverManager;
     // Make static in case Don't keep activities enabled in Developer settings
     private static List<OnPermissions> mOnPermissions;
     private static List<OnResult> mOnResults;
-    private long mLastKeyDownTime;
-    private boolean mEnableThrottleKeyDown;
     private boolean mIsOculusQuestFixEnabled;
     private boolean mIsFullscreenModeEnabled;
 
@@ -88,37 +83,13 @@ public class MotherActivity extends FragmentActivity {
             setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
         }
 
-        mScreensaverManager = createScreensaverManager(); // moved below the theme to fix side effects
-
         //Helpers.addFullscreenListener(this);
 
         initEdgeSlide();
     }
 
-    /**
-     * NEWTUBE(mobile): creation hook so the touch flavor can opt OUT of the screensaver entirely
-     * (return null) - the idle dim is TV burn-in protection; phones rely on the system display
-     * timeout instead. TV keeps the default. All usages below are null-guarded (no-op when absent).
-     */
-    protected ScreensaverManager createScreensaverManager() {
-        return new ScreensaverManager(this);
-    }
-
-    @Override
-    public boolean dispatchGenericMotionEvent(MotionEvent event) {
-        if (event.getAction() == KeyEvent.ACTION_DOWN && mScreensaverManager != null) {
-            mScreensaverManager.enable();
-        }
-
-        return super.dispatchGenericMotionEvent(event);
-    }
-
     @Override
     public boolean dispatchTouchEvent(MotionEvent event) {
-        if (event.getAction() == KeyEvent.ACTION_DOWN && mScreensaverManager != null) {
-            mScreensaverManager.enable();
-        }
-
         try {
             return super.dispatchTouchEvent(event);
         } catch (NullPointerException | SecurityException | IllegalStateException | ArrayIndexOutOfBoundsException e) {
@@ -137,14 +108,6 @@ public class MotherActivity extends FragmentActivity {
             return true;
         }
 
-        if (event.getAction() == KeyEvent.ACTION_DOWN && mScreensaverManager != null) {
-            boolean isKeepScreenOff = mScreensaverManager.isScreenOff() && Helpers.equalsAny(event.getKeyCode(),
-                    new int[]{KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_VOLUME_DOWN});
-            if (!isKeepScreenOff) {
-                mScreensaverManager.enable();
-            }
-        }
-
         try {
             return super.dispatchKeyEvent(event);
         } catch (NullPointerException | IllegalArgumentException | IllegalStateException | SecurityException | UnavailableException e) {
@@ -157,19 +120,6 @@ public class MotherActivity extends FragmentActivity {
             e.printStackTrace();
             return false;
         }
-    }
-
-    @Override
-    public boolean onKeyDown(int keyCode, KeyEvent event) {
-        if (keyCode == KeyEvent.KEYCODE_MEDIA_STOP) { // shortcut for closing PIP
-            PlaybackPresenter.instance(this).forceFinish();
-            return true;
-        }
-
-        boolean result = super.onKeyDown(keyCode, event);
-
-        // Fix buggy G20s menu key (focus lost on key press)
-        return KeyHelpers.isMenuKey(keyCode) || throttleKeyDown(keyCode) || result;
     }
 
     public void finishReally() {
@@ -277,23 +227,11 @@ public class MotherActivity extends FragmentActivity {
         applyCustomConfig();
 
         applyFullscreenModeIfNeeded();
-
-        // Remove screensaver from the previous activity when closing current one.
-        // Called on player's next track. Reason unknown.
-        if (mScreensaverManager != null) {
-            mScreensaverManager.enable();
-        }
     }
 
     @Override
     protected void onPause() {
         super.onPause();
-
-        // Remove screensaver from the previous activity when closing current one.
-        // Called on player's next track. Reason unknown.
-        if (mScreensaverManager != null) {
-            mScreensaverManager.disable();
-        }
     }
 
     @Override
@@ -301,10 +239,6 @@ public class MotherActivity extends FragmentActivity {
         super.onConfigurationChanged(newConfig);
 
         applyCustomConfig();
-    }
-
-    public ScreensaverManager getScreensaverManager() {
-        return mScreensaverManager;
     }
 
     protected void initTheme() {
@@ -394,31 +328,6 @@ public class MotherActivity extends FragmentActivity {
      */
     public static void invalidate() {
         sIsInPipMode = false;
-    }
-
-    /**
-     * Comments focus fix<br/>
-     * https://stackoverflow.com/questions/34277425/recyclerview-items-lose-focus
-     */
-    private boolean throttleKeyDown(int keyCode) {
-        if (mEnableThrottleKeyDown && keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
-            long current = System.currentTimeMillis();
-            if (current - mLastKeyDownTime < 100) {
-                return true;
-            }
-
-            mLastKeyDownTime = current;
-        }
-
-        return false;
-    }
-
-    /**
-     * Comments focus fix<br/>
-     * https://stackoverflow.com/questions/34277425/recyclerview-items-lose-focus
-     */
-    public void enableThrottleKeyDown(boolean enable) {
-        mEnableThrottleKeyDown = enable;
     }
 
     //@Override

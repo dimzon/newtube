@@ -1,11 +1,12 @@
 name: Translations
 
-# Weblate sends translations as pull requests. This checks that none of them breaks a placeholder,
-# a plural or the build before it is merged. It runs only when string resources change.
+# Checks that a localization change keeps placeholders, plurals and the Android
+# resources valid. Runs when string/translation resources or the audit script change.
 on:
   pull_request:
     paths:
       - '**/res/values*/strings*.xml'
+      - 'tools/check_translations.py'
   workflow_dispatch:
 
 permissions:
@@ -29,6 +30,9 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: gradle
+
+      - name: Audit translations
+        run: python3 tools/check_translations.py
 
       - name: Install the NDK
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK_VERSION" > /dev/null

@@ -21,7 +21,6 @@ import androidx.media3.datasource.ResolvingDataSource;
 import androidx.media3.datasource.TransferListener;
 import androidx.media3.datasource.cache.Cache;
 import androidx.media3.datasource.cache.CacheDataSource;
-import com.newtube.mobile.player.cronet.CronetDataSource;
 import androidx.media3.datasource.okhttp.OkHttpDataSource;
 import androidx.media3.exoplayer.dash.DashMediaSource;
 import androidx.media3.exoplayer.dash.DefaultDashChunkSource;
@@ -38,15 +37,12 @@ import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy;
 import androidx.media3.common.util.NetworkTypeObserver;
 
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
-import com.liskovsoft.sharedutils.cronet.CronetManager;
 import com.liskovsoft.sharedutils.mylogger.Log;
+import com.liskovsoft.sharedutils.okhttp.OkHttpFactory;
 import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaStartupTimeoutException;
 import com.liskovsoft.smartyoutubetv2.common.misc.NetPath;
 import com.liskovsoft.smartyoutubetv2.tv.BuildConfig;
-
-import org.chromium.net.CronetEngine;
-import org.chromium.net.UrlRequest;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -54,8 +50,7 @@ import java.net.NoRouteToHostException;
 import java.net.SocketTimeoutException;
 import java.net.UnknownHostException;
 import java.util.List;
-import java.util.concurrent.Executor;
-import java.util.concurrent.Executors;
+
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.atomic.AtomicLong;
@@ -125,18 +120,6 @@ public class Media3SourceFactory {
     private static final int READ_TIMEOUT_MS = 4_000;
 
     /**
-     * A zero-progress timeout while reading DASH initialization bytes is different from a
-     * mid-stream segment stall: there is no playable buffer yet, so replaying the same QUIC stream
-     * up to six times only extends the spinner. Surface that first timeout to the app-level source
-     * recovery and temporarily build the replacement source on the OkHttp transport.
-     * NEWTUBE(media-path): this short bypass is only for that weak evidence (Cronet timed out, the
-     * other transport was never tried). A proven stall - OkHttp answered the request Cronet could
-     * not - is a persisted per-network verdict instead (MediaPathVerdicts): a flat 120 s made
-     * every open after it lapsed pay the 3.5 s stall again (4 of 16 LTE hops, Pixel 9).
-     */
-    private static final long CRONET_STARTUP_TIMEOUT_BYPASS_MS = 2 * 60_000L;
-
-    /**
      * NEWTUBE(startup-failover): process-wide, so first-byte evidence and the one-early-failover-
      * per-open bound survive player/factory re-creation. See {@link StartupDeadlinePolicy}.
      */
@@ -174,20 +157,6 @@ public class Media3SourceFactory {
 
     /** Request counter for the {@code rn=} param; shared across all rewritten requests. */
     private static final AtomicLong RANGE_QUERY_RN = new AtomicLong();
-
-    /**
-     * Process-wide executor for Cronet's async callbacks, reused across engine restarts (a
-     * per-instance executor would leak: nothing ever shuts it down - the legacy engine's
-     * {@code ExoMediaSourceFactory} had the same rule). 4 threads: DASH audio + DASH video alone
-     * fill 2, and merged playback (dash-mpd+hls) runs 3+ concurrent loaders whose response
-     * callbacks would serialize on a 2-thread pool. Cronet does its network I/O on its own
-     * internal threads - this pool only runs the app-side callbacks, so the headroom is cheap.
-     */
-    private static final Executor CRONET_EXECUTOR = Executors.newFixedThreadPool(4, r -> {
-        Thread thread = new Thread(r, "Media3Cronet");
-        thread.setDaemon(true);
-        return thread;
-    });
 
     // NEWTUBE(abr-seed): persist the bandwidth meter's EWMA estimate PER Android network type.
     // A single global value made a fast home-Wi-Fi session seed the first 5G/roaming video at tens
@@ -375,17 +344,8 @@ public class Media3SourceFactory {
     private final DataSource.Factory mCachedDataSourceFactory;
     @Nullable private final Cache mMediaCache;
     @Nullable private DataSource.Factory mSabrDataSourceFactory;
-    private final boolean mCronetAvailable;
     private final OkHttpClient mMediaOkHttpClient;
     private final StartupFailoverDataSource.Callbacks mStartupCallbacks = new StartupCallbacks();
-    // The Cronet bypass is PROCESS-wide (keyed by network), not per factory: a factory lives
-    // with one player instance, and a new open can get a new player - measured on the Pixel, a
-    // bypass set by one open was simply gone 20 s later on the next one.
-    private static long sCronetBypassUntilMs;
-    @Nullable
-    private static String sCronetBypassNetwork;
-    @Nullable
-    private static String sCronetBypassLoggedEpisode;
 
     Media3SourceFactory(Context context) {
         mContext = context.getApplicationContext();
@@ -398,25 +358,18 @@ public class Media3SourceFactory {
                 .setReadTimeoutMs(READ_TIMEOUT_MS)
                 .setTransferListener(mBandwidthMeter);
 
-        // Prefer Cronet (H2/QUIC/Brotli) whenever the embedded engine loads; it is only the leaf
-        // HTTP transport - every cache tier above stays byte-identical. Cronet follows
-        // http<->https redirects natively (no setAllowCrossProtocolRedirects equivalent needed).
-        CronetEngine cronetEngine = CronetManager.getEngine(mContext);
-        mCronetAvailable = cronetEngine != null;
-        // Network identity, the persisted media-path verdicts (Cronet / IPv6 stalls per network
-        // attachment), their background re-probes and the preconnect route. No I/O here.
+        // Network identity, persisted IPv6 verdicts and the preconnect route. No I/O here.
         MediaPathRouting.attach(mContext);
         mMediaOkHttpClient = MediaHttpClient.create(OkHttpManager.instance().getClient());
         OkHttpDataSource.Factory okHttp = new OkHttpDataSource.Factory(mMediaOkHttpClient)
                 .setUserAgent(USER_AGENT)
                 .setTransferListener(mBandwidthMeter);
 
-        // Without Cronet (or while it is bypassed) OkHttp is the only path: no early failover,
-        // the startup request keeps OkHttp's own timeouts, only the no-response verdict is marked.
+        // OkHttp is the only media transport: no Cronet/QUIC leg, no early transport failover.
         StartupFailoverDataSource.Transports okHttpOnly = new StartupFailoverDataSource.Transports() {
             @Override
             public DataSource primary(int headersBudgetMs) {
-                return debugLeg(okHttp.createDataSource(), /* cronetLeg= */ false);
+                return debugLeg(okHttp.createDataSource(), false);
             }
 
             @Override
@@ -431,43 +384,9 @@ public class Media3SourceFactory {
             }
         };
 
-        DataSource.Factory leafFactory;
-        if (mCronetAvailable) {
-            Log.d(TAG, "media transport: cronet");
-            DataSource.Factory cronetHttp = newCronetFactory(cronetEngine, okHttp,
-                    DefaultHttpDataSource.DEFAULT_CONNECT_TIMEOUT_MILLIS);
-            StartupFailoverDataSource.Transports cronetFirst = new StartupFailoverDataSource.Transports() {
-                @Override
-                public DataSource primary(int headersBudgetMs) {
-                    // CronetDataSource's connection timeout is exactly "no response headers
-                    // within N ms" (DNS+connect+TLS/QUIC+request+headers). A shorter budget needs
-                    // its own factory; the factory is a few fields, the engine is shared.
-                    DataSource source = headersBudgetMs >= StartupDeadlinePolicy.LONG_BUDGET_MS
-                            ? cronetHttp.createDataSource()
-                            : newCronetFactory(cronetEngine, okHttp, headersBudgetMs).createDataSource();
-                    return debugLeg(source, /* cronetLeg= */ true);
-                }
-
-                @Override
-                public boolean canFailOver() {
-                    return true;
-                }
-
-                @Override
-                public StartupFailoverDataSource.AbortableLeg fallback() {
-                    return new OkHttpLeg(mMediaOkHttpClient, mBandwidthMeter);
-                }
-            };
-            // Transport selection happens for each newly-created chunk source (one per track per
-            // source build). Inside it, the startup request fails over from Cronet to OkHttp on
-            // its own budget (StartupFailoverDataSource); a startup timeout also marks Cronet
-            // unhealthy on this network, so the next sources start on OkHttp. Cronet's factory
-            // fallback alone only handles a missing engine.
-            leafFactory = () -> createTransportDataSource(cronetFirst, okHttpOnly, okHttp, defaultHttp);
-        } else {
-            Log.d(TAG, "media transport: okhttp (cronet unavailable)");
-            leafFactory = () -> createTransportDataSource(null, okHttpOnly, okHttp, defaultHttp);
-        }
+        Log.d(TAG, "media transport: okhttp");
+        DataSource.Factory leafFactory =
+                () -> createTransportDataSource(okHttpOnly, okHttp, defaultHttp);
 
         // NEWTUBE(debug-shaper): runtime bandwidth/fault shaping for on-device experiments
         // (see DebugMediaShaper - the Pixel 9 is the dev Mac's uplink, so radio-level
@@ -512,9 +431,8 @@ public class Media3SourceFactory {
     }
 
     private synchronized DataSource createTransportDataSource(
-            @Nullable StartupFailoverDataSource.Transports cronetFirst,
             StartupFailoverDataSource.Transports okHttpOnly,
-            DataSource.Factory fallbackFactory, DataSource.Factory legacyHttpFactory) {
+            DataSource.Factory okHttpFactory, DataSource.Factory legacyHttpFactory) {
         // Compare the same requests, ranges and player response through the existing transports.
         // This override is inert in release builds and does not touch persisted preferences.
         if (BuildConfig.DEBUG && "http".equals(DebugMediaShaper.prop("debug.arc.media_transport"))) {
@@ -523,67 +441,11 @@ public class Media3SourceFactory {
         }
         if (BuildConfig.DEBUG && "okhttp".equals(DebugMediaShaper.prop("debug.arc.media_transport"))) {
             NetPath.log(NetPath.context() + " media-transport okhttp reason=debug-comparison");
-            return fallbackFactory.createDataSource();
+            return okHttpFactory.createDataSource();
         }
-        StartupFailoverDataSource.Transports transports = okHttpOnly;
-        // NEWTUBE(media-path): the network id costs binder calls, so only once a verdict exists.
-        String network = MediaPathRouting.verdicts().isEmpty() ? null : NetPath.networkId(mContext);
-        if (cronetFirst != null) {
-            // A Cronet stall proven on THIS network attachment (persisted across processes,
-            // re-probed in the background) starts media on OkHttp; so does the short load-error
-            // bypass. Anywhere else Cronet leads, exactly as before.
-            boolean verdict = network != null && MediaPathRouting.isCronetStalled(network);
-            if (!verdict && !shouldBypassCronet(mContext)) {
-                transports = cronetFirst;
-            } else {
-                logBypassedSource(verdict, network);
-                if (verdict) {
-                    MediaPathRouting.verdicts().noteUse(MediaPathVerdicts.Kind.CRONET_STALL, network);
-                }
-            }
-        }
-        if (network != null) {
-            MediaPathRouting.logUse(NetPath.context(), network);
-        }
-        // Link evidence comes only from the device's normal transport: Cronet, or OkHttp when
-        // there is no Cronet at all - never from OkHttp standing in for a bypassed Cronet.
-        boolean normalTransport = transports == cronetFirst || cronetFirst == null;
-        return new StartupFailoverDataSource(transports, mStartupCallbacks, STARTUP_DEADLINES,
+        return new StartupFailoverDataSource(okHttpOnly, mStartupCallbacks, STARTUP_DEADLINES,
                 android.os.SystemClock::elapsedRealtime, StartupDeadlinePolicy.LONG_BUDGET_MS,
-                normalTransport);
-    }
-
-    /** Once per open: its sources start on OkHttp because Cronet is bypassed on this network. */
-    private static synchronized void logBypassedSource(boolean verdict, @Nullable String network) {
-        String episode = NetPath.context();
-        if (episode.equals(sCronetBypassLoggedEpisode)) {
-            return;
-        }
-        sCronetBypassLoggedEpisode = episode;
-        NetPath.log(episode + " media-transport okhttp-fallback active reason="
-                + (verdict ? "cronet-stall-verdict net=" + network
-                        : "startup-init-timeout net=" + sCronetBypassNetwork + " remainingMs="
-                                + Math.max(0, sCronetBypassUntilMs
-                                        - android.os.SystemClock.elapsedRealtime())));
-    }
-
-    private DataSource.Factory newCronetFactory(CronetEngine cronetEngine,
-            OkHttpDataSource.Factory okHttp, int connectionTimeoutMs) {
-        return new CronetDataSource.Factory(cronetEngine, CRONET_EXECUTOR)
-                .setUserAgent(USER_AGENT)
-                // NEWTUBE(net): media segments are the ONLY request whose lateness the user
-                // sees as a stall, so they must outrank everything else queued on the shared
-                // Cronet engine (the InnerTube preconnect, /player warmups, image fetches).
-                // media3 1.10.1's CronetDataSource.Factory defaults requestPriority to
-                // REQUEST_PRIORITY_MEDIUM (=3, verified in its ctor bytecode); Cronet applies
-                // it as UrlRequest.Builder#setPriority, which drives both socket-pool
-                // ordering and H2/H3 stream priority on a congested link.
-                .setRequestPriority(UrlRequest.Builder.REQUEST_PRIORITY_HIGHEST)
-                .setTransferListener(mBandwidthMeter)
-                .setConnectionTimeoutMs(connectionTimeoutMs)
-                .setReadTimeoutMs(READ_TIMEOUT_MS)
-                .setKeepPostFor302Redirects(true)
-                .setFallbackFactory(okHttp);
+                /* recordsLinkEvidence= */ true);
     }
 
     /** DEBUG/BENCHMARK builds: route the leg through the dead-host simulation (inert unset). */
@@ -592,62 +454,8 @@ public class Media3SourceFactory {
                 ? DebugHostBlackhole.wrap(source, cronetLeg) : source;
     }
 
-    private void markCronetStartupTimeout(String trigger, String evidence) {
-        if (mCronetAvailable) {
-            markCronetBypass(NetPath.networkId(mContext), trigger, evidence);
-        }
-    }
-
-    /** Bypasses Cronet on {@code network} - the network the evidence was gathered on. */
-    static synchronized void markCronetBypass(String network, String trigger, String evidence) {
-        long now = android.os.SystemClock.elapsedRealtime();
-        if (now < sCronetBypassUntilMs && network.equals(sCronetBypassNetwork)) {
-            return;
-        }
-        sCronetBypassUntilMs = now + CRONET_STARTUP_TIMEOUT_BYPASS_MS;
-        sCronetBypassNetwork = network;
-        sCronetBypassLoggedEpisode = null;
-        NetPath.log(NetPath.context() + " media-transport cronet-bypass reason="
-                + "startup-init-timeout trigger=" + trigger + " evidence=" + evidence
-                + " net=" + network
-                + " cooldownMs=" + CRONET_STARTUP_TIMEOUT_BYPASS_MS);
-    }
-
-    static synchronized boolean shouldBypassCronet(Context context) {
-        if (sCronetBypassUntilMs == 0) {
-            return false;
-        }
-        long now = android.os.SystemClock.elapsedRealtime();
-        if (now >= sCronetBypassUntilMs) {
-            NetPath.log(NetPath.context() + " media-transport cronet-bypass cleared reason=expired"
-                    + " net=" + sCronetBypassNetwork);
-            clearCronetBypass();
-            return false;
-        }
-        String currentNetwork = NetPath.networkId(context);
-        if (!currentNetwork.equals(sCronetBypassNetwork)) {
-            NetPath.log(NetPath.context() + " media-transport cronet-bypass cleared reason="
-                    + "network-change old=" + sCronetBypassNetwork + " new=" + currentNetwork);
-            clearCronetBypass();
-            return false;
-        }
-        return true;
-    }
-
-    static synchronized void clearCronetBypass() {
-        sCronetBypassUntilMs = 0;
-        sCronetBypassNetwork = null;
-        sCronetBypassLoggedEpisode = null;
-    }
-
     private LoadErrorHandlingPolicy newLoadErrorPolicy() {
-        return new FailFastLoadErrorPolicy(
-                // Pre-existing path (long budget, or no failover leg): only Cronet was tried, and
-                // the replacement source's one different path IS the bypass, so it stays. A
-                // verdict that already tried OkHttp too never reaches it (see the policy).
-                mCronetAvailable
-                        ? () -> markCronetStartupTimeout("load-error", "cronet-timeout-only")
-                        : null);
+        return new FailFastLoadErrorPolicy(null);
     }
 
     // ------------------------------------------------------------------------------------------
@@ -690,12 +498,10 @@ public class Media3SourceFactory {
         public void onEarlyTimeout(DataSpec dataSpec, StartupDeadlinePolicy.Decision decision,
                 long waitedMs, IOException cause) {
             STARTUP_POLICY.markEarlyFailover(decision.episodeKey);
-            // No transport-wide bypass yet: one silent URL says nothing about Cronet until the
-            // OkHttp leg shows the same URL answers there (see onFallbackResult).
             NetPath.log(NetPath.context() + " startup-init-timeout adaptive action=transport-failover"
-                    + " from=cronet to=okhttp budgetMs=" + decision.budgetMs
+                    + " from=okhttp to=none budgetMs=" + decision.budgetMs
                     + " reason=" + decision.reason + " waitedMs=" + waitedMs + " bytes=0"
-                    + " cronetStatus=" + cronetStatus(cause) + mediaTag(dataSpec));
+                    + mediaTag(dataSpec));
         }
 
         @Override
@@ -705,10 +511,6 @@ public class Media3SourceFactory {
             boolean noResponse = !answered && (deadlineHit || cause == null
                     || StartupFailoverDataSource.isNoResponseTimeout(cause));
             String outcome = answered ? "answered" : noResponse ? "no-response" : "failed";
-            // Only an answer on the other transport for the SAME request, on the SAME network the
-            // primary stalled on, is evidence against Cronet/QUIC. Silence on both is a dead edge
-            // host; an answer after a handover says nothing about the network that stalled.
-            // NEWTUBE(media-path): an HTTP status (a 403 of a dead signed URL) is an answer too.
             String answeredOn = NetPath.networkId(mContext);
             int httpStatus = answered ? -1 : StartupFailoverDataSource.responseCode(cause);
             boolean reached = answered || (!noResponse && httpStatus > 0);
@@ -729,32 +531,7 @@ public class Media3SourceFactory {
         @Override
         public void onPrimaryTransportFault(DataSpec dataSpec, StartupDeadlinePolicy.Decision decision,
                 IOException primaryFailure) {
-            if (!mCronetAvailable) {
-                return;
-            }
-            String answeredOn = NetPath.networkId(mContext);
-            if (StartupDeadlinePolicy.sameKnownNetwork(decision.networkKey, answeredOn)) {
-                int status = cronetStatusCode(primaryFailure);
-                if (isPathPhase(status)) {
-                    // NEWTUBE(media-path): Cronet never got past connect/TLS while OkHttp reached
-                    // the same edge - a fault of this network's path for Cronet (Movistar LTE:
-                    // cronetStatus=11 on every stall). A persisted per-network verdict, re-probed
-                    // in the background, instead of a flat 120 s bypass.
-                    MediaPathRouting.verdicts().observe(MediaPathVerdicts.Kind.CRONET_STALL,
-                            decision.networkKey, dataSpec.uri.getHost(),
-                            "okhttp-answered cronetStatus=" + cronetStatus(primaryFailure));
-                } else {
-                    // Stuck after the request was sent (13 "waiting": the edge was slow for that
-                    // request), or in DNS / Cronet's own socket pool: not a path verdict. The
-                    // short in-memory bypass still keeps this open's retries off Cronet.
-                    markCronetBypass(decision.networkKey, "adaptive",
-                            "okhttp-answered cronetStatus=" + cronetStatus(primaryFailure));
-                }
-            } else {
-                NetPath.log(NetPath.context() + " media-transport cronet-bypass mark=n"
-                        + " reason=network-changed stalledOn=" + decision.networkKey
-                        + " answeredOn=" + answeredOn);
-            }
+            // OkHttp is the only transport now; there is no second path to blame.
         }
     }
 
@@ -838,56 +615,9 @@ public class Media3SourceFactory {
         return " host=" + dataSpec.uri.getHost() + " itag=" + itag;
     }
 
-    /** Cronet's connection status when it gave up, or -1 when the failure did not carry one. */
-    static int cronetStatusCode(@Nullable Throwable error) {
-        for (Throwable e = error; e != null; e = e.getCause()) {
-            if (e instanceof CronetDataSource.OpenException) {
-                return ((CronetDataSource.OpenException) e).cronetConnectionStatus;
-            }
-            if (e.getCause() == e) {
-                break;
-            }
-        }
-        return -1;
-    }
-
-    /** Stuck establishing the path itself (TCP connect or TLS), before any request was sent. */
-    static boolean isPathPhase(int cronetStatus) {
-        return cronetStatus == UrlRequest.Status.CONNECTING
-                || cronetStatus == UrlRequest.Status.SSL_HANDSHAKE;
-    }
-
-    /** Where Cronet was stuck when the budget expired (resolving/connecting/tls/waiting...). */
-    private static String cronetStatus(Throwable error) {
-        for (Throwable e = error; e != null; e = e.getCause()) {
-            if (e instanceof CronetDataSource.OpenException) {
-                int status = ((CronetDataSource.OpenException) e).cronetConnectionStatus;
-                switch (status) {
-                    case UrlRequest.Status.RESOLVING_HOST:
-                        return status + "(resolving)";
-                    case UrlRequest.Status.CONNECTING:
-                        return status + "(connecting)";
-                    case UrlRequest.Status.SSL_HANDSHAKE:
-                        return status + "(tls)";
-                    case UrlRequest.Status.SENDING_REQUEST:
-                        return status + "(sending)";
-                    case UrlRequest.Status.WAITING_FOR_RESPONSE:
-                        return status + "(waiting)";
-                    case UrlRequest.Status.WAITING_FOR_AVAILABLE_SOCKET:
-                    case UrlRequest.Status.WAITING_FOR_STALLED_SOCKET_POOL:
-                        return status + "(socket-pool)";
-                    default:
-                        return String.valueOf(status);
-                }
-            }
-        }
-        return "n/a";
-    }
-
     /**
-     * The failover leg: OkHttp over TCP (a different path from Cronet's QUIC/H2 session and
-     * resolver) for the same DataSpec. Its pending open is aborted by cancelling the OkHttp call,
-     * which OkHttpDataSource turns into an open IOException; an aborted leg is never reused.
+     * The failover leg: OkHttp for the same DataSpec. Its pending open is aborted by cancelling
+     * the OkHttp call, which OkHttpDataSource turns into an open IOException.
      */
     static final class OkHttpLeg implements StartupFailoverDataSource.AbortableLeg {
         private final DataSource mSource;
@@ -1001,7 +731,7 @@ public class Media3SourceFactory {
         // share the existing media pool/proxy/TLS, without account headers, retries or redirects.
         if (mSabrDataSourceFactory == null) {
             mSabrDataSourceFactory = new OkHttpDataSource.Factory(
-                    MediaHttpClient.create(OkHttpManager.instance().getClient()).newBuilder()
+                    OkHttpFactory.derive(MediaHttpClient.create(OkHttpManager.instance().getClient()))
                             .retryOnConnectionFailure(false).followRedirects(false).followSslRedirects(false)
                             .callTimeout(20, java.util.concurrent.TimeUnit.SECONDS).build())
                     .setUserAgent(USER_AGENT).setTransferListener(mBandwidthMeter);

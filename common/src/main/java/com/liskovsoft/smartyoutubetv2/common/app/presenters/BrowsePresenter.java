@@ -17,8 +17,6 @@ import com.liskovsoft.sharedutils.rx.RxHelper;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.BrowseSection;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Playlist;
-import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsGroup;
-import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsItem;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.CategoryEmptyError;
@@ -38,7 +36,6 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.provide
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.interfaces.SectionPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.interfaces.VideoGroupPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.BrowseView;
-import com.liskovsoft.smartyoutubetv2.common.misc.AppDataSourceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.VideoDownloads;
 import com.liskovsoft.smartyoutubetv2.common.misc.BrowseProcessorManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
@@ -70,10 +67,8 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
     private final List<BrowseSection> mErrorSections;
     private final Map<Integer, Observable<MediaGroup>> mGridMapping;
     private final Map<Integer, Observable<List<MediaGroup>>> mRowMapping;
-    private final Map<Integer, Callable<List<SettingsItem>>> mSettingsGridMapping;
     private final Map<Integer, Callable<List<Video>>> mLocalGridMappings;
     private final Map<Integer, BrowseSection> mSectionsMapping;
-    private final AppDataSourceManager mDataSourcePresenter;
     private final BrowseProcessorManager mBrowseProcessor;
     private final List<Disposable> mActions;
     /**
@@ -198,12 +193,10 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
     private BrowsePresenter(Context context) {
         super(context);
-        mDataSourcePresenter = AppDataSourceManager.instance();
         mSections = new ArrayList<>();
         mErrorSections = new ArrayList<>();
         mGridMapping = new HashMap<>();
         mRowMapping = new HashMap<>();
-        mSettingsGridMapping = new HashMap<>();
         mLocalGridMappings = new HashMap<>();
         mSectionsMapping = new HashMap<>();
         MediaServiceManager.instance().addAccountListener(this);
@@ -309,7 +302,6 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
 
         initRowAndGridMapping();
 
-        initSettingsGridMapping();
         initLocalGridMapping();
     }
 
@@ -393,10 +385,6 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                 createPinnedMapping(item);
             }
         }
-    }
-
-    private void initSettingsGridMapping() {
-        mSettingsGridMapping.put(MediaGroup.TYPE_SETTINGS, () -> mDataSourcePresenter.getSettingItems(getContext()));
     }
 
     private void initLocalGridMapping() {
@@ -928,10 +916,6 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                 Observable<List<MediaGroup>> groups = mRowMapping.get(section.getId());
                 updateVideoRows(section, groups, section.isAuthOnly());
                 break;
-            case BrowseSection.TYPE_SETTINGS_GRID:
-                Callable<List<SettingsItem>> items = mSettingsGridMapping.get(section.getId());
-                updateSettingsGrid(section, items);
-                break;
             case BrowseSection.TYPE_MULTI_GRID:
                 Observable<MediaGroup> group2 = mGridMapping.get(section.getId());
                 updateVideoGrid(section, group2, 0, section.isAuthOnly());
@@ -942,11 +926,6 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
         }
 
         updateRefreshTime();
-    }
-
-    private void updateSettingsGrid(BrowseSection section, Callable<List<SettingsItem>> items) {
-        getView().updateSection(SettingsGroup.from(Helpers.get(items), section));
-        getView().showProgressBar(false);
     }
 
     private void updateLocalGrid(BrowseSection section, Callable<List<Video>> items) {
@@ -1807,17 +1786,6 @@ public class BrowsePresenter extends BasePresenter<BrowseView> implements Sectio
                 errorFragmentData = new CategoryEmptyError(getContext(), null);
             } else {
                 errorFragmentData = new SignInError(getContext());
-            }
-
-            // TODO: should we find a better place e.g. RetrofitHelper
-            // java.net.UnknownHostException: Unable to resolve host "www.youtube.com": No address associated with hostname
-            if (error != null && Helpers.contains(error.getMessage(), "No address associated with hostname")) {
-                PlayerTweaksData playerTweaksData = PlayerTweaksData.instance(getContext());
-                if (playerTweaksData.getPreferredDnsType() != PlayerTweaksData.DNS_TYPE_IPV4) {
-                    playerTweaksData.setPreferredDnsType(PlayerTweaksData.DNS_TYPE_IPV4);
-                    // Restart app to reinit okhttp internal objects
-                    Utils.restartTheApp(getContext());
-                }
             }
 
             getView().showError(errorFragmentData);

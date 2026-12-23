@@ -18,7 +18,6 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.base.BasePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.AccountSelectionPresenter;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AccountsData;
-import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
 import com.liskovsoft.smartyoutubetv2.common.utils.GlideIconFetcher;
 import com.liskovsoft.smartyoutubetv2.common.utils.SimpleEditDialog;
@@ -56,21 +55,6 @@ public class AccountSettingsPresenter extends BasePresenter<Void> {
         mMediaServiceManager.loadAccounts(this::fetchImagesAndShowDialog);
     }
 
-    /**
-     * NEWTUBE(mobile): just the advanced toggles (password lock / per-account settings / choose
-     * on boot). Select/add/remove live in the native accounts sheet on mobile - this dialog is
-     * reached from its "Account settings" row.
-     */
-    public void showAdvanced() {
-        AppDialogPresenter settingsPresenter = AppDialogPresenter.instance(getContext());
-
-        appendProtectAccountWithPassword(settingsPresenter);
-        appendSeparateSettings(settingsPresenter);
-        appendSelectAccountOnBoot(settingsPresenter);
-
-        settingsPresenter.showDialog(getContext().getString(R.string.settings_accounts), this::unhold);
-    }
-
     private void fetchImagesAndShowDialog(List<Account> accounts) {
         GlideIconFetcher.fetchDrawables(getContext(),
                 Helpers.map(accounts, Account::getAvatarImageUrl),
@@ -84,7 +68,6 @@ public class AccountSettingsPresenter extends BasePresenter<Void> {
         appendSignInButton(settingsPresenter);
         appendSignOutSection(accounts, icons, settingsPresenter);
         appendProtectAccountWithPassword(settingsPresenter);
-        appendSeparateSettings(settingsPresenter);
         appendSelectAccountOnBoot(settingsPresenter);
 
         Account account = getSignInService().getSelectedAccount();
@@ -176,15 +159,6 @@ public class AccountSettingsPresenter extends BasePresenter<Void> {
                 showRemovePasswordDialog(settingsPresenter);
             }
         }, AccountsData.instance(getContext()).getAccountPassword() != null));
-    }
-
-    private void appendSeparateSettings(AppDialogPresenter settingsPresenter) {
-        settingsPresenter.appendSingleSwitch(UiOptionItem.from(getContext().getString(R.string.multi_profiles),
-                option -> {
-                    AppPrefs.instance(getContext()).enableMultiProfiles(option.isSelected());
-                    BrowsePresenter.instance(getContext()).updateSections();
-                },
-                AppPrefs.instance(getContext()).isMultiProfilesEnabled()));
     }
 
     private String getFullName(Account account) {

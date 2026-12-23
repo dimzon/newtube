@@ -1,3 +1,374 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="app_name" translatable="false">ТрубаДурь</string>
+    <!-- Player -->
+    <string name="mobile_player_minimize">最小化</string>
+    <string name="mobile_player_play">播放</string>
+    <string name="mobile_player_pause">暫停</string>
+    <string name="mobile_player_replay">重播</string>
+    <string name="mobile_player_fullscreen">切換全螢幕</string>
+    <string name="mobile_player_quality">畫質</string>
+    <string name="mobile_player_audio_track">音軌</string>
+    <string name="mobile_player_subtitles">字幕</string>
+    <string name="mobile_player_speed">播放速度</string>
+    <string name="mobile_player_chapter_button">章節：%1$s。顯示所有章節</string>
+    <string name="mobile_player_release_to_cancel">放開即可取消</string>
+    <string name="mobile_player_pip">子母畫面</string>
+    <string name="mobile_player_previous">上一部</string>
+    <string name="mobile_player_next">下一部</string>
+    <string name="mobile_playlist_play_all">播放全部</string>
+    <string name="mobile_playlist_shuffle">隨機播放</string>
+    <string name="mobile_player_zoom_fill">已縮放至填滿</string>
+    <string name="mobile_player_zoom_original">原始大小</string>
+    <string name="mobile_player_more">更多選項</string>
+    <string name="mobile_menu_more">更多</string>
+    <string name="mobile_quality_auto_current">自動（%1$s）</string>
+    <string name="mobile_quality_auto_short">自動</string>
+    <string name="mobile_menu_repeat">重複模式</string>
+    <string name="mobile_menu_shuffle">隨機播放</string>
+    <string name="mobile_menu_zoom">縮放</string>
+    <string name="mobile_menu_background">背景播放</string>
+    <string name="mobile_menu_stats">影片統計資料</string>
+    <string name="mobile_menu_playlist_add">儲存至播放清單</string>
+    <string name="mobile_menu_queue">播放佇列</string>
+    <string name="mobile_menu_on">開啟</string>
+    <string name="mobile_menu_off">關閉</string>
+    <string name="mobile_playback_channel_name">播放</string>
+    <string name="mobile_playback_channel_desc">背景播放的媒體控制項</string>
+
+    <!-- Watch page -->
+    <string name="mobile_watch_like">喜歡</string>
+    <string name="mobile_watch_dislike">不喜歡</string>
+    <string name="mobile_watch_share">分享</string>
+    <string name="mobile_watch_share_subject">觀看這部影片</string>
+    <string name="mobile_watch_save">儲存</string>
+    <string name="mobile_watch_saved">已儲存</string>
+    <string name="mobile_watch_subscribe">訂閱</string>
+    <string name="mobile_watch_subscribed">已訂閱</string>
+    <string name="mobile_watch_related">接下來播放</string>
+    <string name="mobile_watch_offline">您目前離線</string>
+    <string name="mobile_watch_queue_from">正在播放來自 %1$s 的內容</string>
+    <string name="mobile_watch_queue_fallback">佇列</string>
+    <string name="mobile_watch_queue_now_playing">正在播放</string>
+    <string name="mobile_watch_description">影片說明</string>
+
+    <!-- Comments -->
+    <string name="mobile_comments_entry">評論</string>
+    <string name="mobile_comments_title">評論</string>
+    <string name="mobile_comments_replies_title">回覆</string>
+    <string name="mobile_comments_none">尚無評論</string>
+    <string name="mobile_comments_load_error">無法載入評論。</string>
+    <string name="mobile_comments_replies_load_error">無法載入回覆。</string>
+    <string name="mobile_comments_sort_top">熱門</string>
+    <string name="mobile_comments_sort_top_hint">喜歡數最多優先</string>
+    <string name="mobile_comments_sort_newest">最新</string>
+    <string name="mobile_comments_sort_newest_hint">包含可能的垃圾留言</string>
+    <string name="mobile_comments_sort_description">評論排序：%1$s</string>
+    <string name="mobile_comments_close">關閉評論</string>
+    <string name="mobile_comments_back">返回評論</string>
+    <string name="mobile_comments_read_more">顯示更多</string>
+    <string name="mobile_comments_show_less">顯示較少</string>
+    <string name="mobile_comments_open_replies">開啟回覆</string>
+    <string name="mobile_comments_copy">複製評論</string>
+    <string name="mobile_comments_copied">已複製評論</string>
+    <string name="mobile_comments_like">喜歡這則評論</string>
+    <string name="mobile_comments_unlike">取消喜歡</string>
+    <string name="mobile_comments_liked">已喜歡</string>
+    <string name="mobile_comments_sign_in_to_like">登入後喜歡評論</string>
+    <string name="mobile_comments_add_hint">新增評論…</string>
+    <string name="mobile_comments_reply_hint">新增回覆…</string>
+    <string name="mobile_comments_reply">回覆</string>
+    <string name="mobile_comments_post">發布</string>
+    <string name="mobile_comments_posted">已發布評論</string>
+    <string name="mobile_comments_reply_posted">已發布回覆</string>
+    <string name="mobile_comments_view_reply">檢視</string>
+    <string name="mobile_comments_post_failed">無法發布您的評論</string>
+    <string name="mobile_comments_post_failed_reason">無法發布：%1$s</string>
+    <string name="mobile_comments_try_again">重試</string>
+    <string name="mobile_comments_sign_in_to_comment">登入後發表評論</string>
+    <string name="mobile_comments_more">更多動作</string>
+    <string name="mobile_comments_delete">刪除</string>
+    <string name="mobile_comments_delete_title">要刪除評論嗎？</string>
+    <string name="mobile_comments_delete_reply_title">要刪除回覆嗎？</string>
+    <string name="mobile_comments_delete_message">所有人都將看不到這則內容。</string>
+    <string name="mobile_comments_delete_cancel">取消</string>
+    <string name="mobile_comments_deleted">已刪除評論</string>
+    <string name="mobile_comments_delete_failed">無法刪除評論</string>
+    <plurals name="mobile_comments_replies">
+        <item quantity="other">%1$d 則回覆</item>
+    </plurals>
+
+    <!-- Live chat -->
+    <string name="mobile_live_chat_entry">即時聊天</string>
+    <string name="mobile_live_chat_title">即時聊天</string>
+    <string name="mobile_live_chat_empty">正在等待訊息…</string>
+
+    <!-- Dialogs and navigation -->
+    <string name="mobile_sheet_close">關閉</string>
+    <string name="mobile_dialog_back">返回</string>
+    <string name="mobile_dialog_unavailable">行動版尚不支援。</string>
+    <string name="mobile_back">返回</string>
+    <string name="mobile_search_hint">搜尋影片</string>
+    <string name="mobile_search_button">搜尋</string>
+    <string name="mobile_search_voice">語音搜尋</string>
+    <string name="mobile_search_insert">調整這項搜尋</string>
+    <string name="mobile_search_clear">清除搜尋</string>
+    <string name="mobile_search_no_results">找不到「%1$s」的結果</string>
+    <string name="mobile_search_error">無法載入結果。</string>
+    <string name="mobile_channel_tab_videos">影片</string>
+    <string name="mobile_channel_tab_more">更多</string>
+    <string name="mobile_nav_you">你</string>
+    <string name="mobile_you_explore">探索</string>
+    <string name="mobile_no_browser">找不到可開啟此連結的應用程式</string>
+
+    <!-- Quality and audio -->
+    <string name="mobile_quality_title">畫質</string>
+    <string name="mobile_quality_auto">自動（建議）</string>
+    <string name="mobile_audio_default">預設</string>
+    <string name="mobile_audio_role_original">原始</string>
+    <string name="mobile_audio_role_dubbed">配音</string>
+    <string name="mobile_audio_role_auto_dubbed">自動配音</string>
+    <string name="mobile_audio_role_descriptive">口述影像</string>
+    <string name="mobile_audio_track_toast">音軌：%1$s</string>
+
+    <!-- Captions -->
+    <string name="mobile_captions_off">關閉字幕</string>
+    <string name="mobile_captions_empty">此影片沒有可用的字幕</string>
+    <string name="mobile_captions_style">字幕樣式與大小</string>
+    <string name="mobile_captions_on_toast">已開啟字幕（%1$s）</string>
+    <string name="mobile_captions_off_toast">已關閉字幕</string>
+
+    <!-- Speed -->
+    <string name="mobile_speed_normal">正常</string>
+    <string name="mobile_speed_more">更多速度</string>
+    <string name="mobile_speed_toast">播放速度：%1$s</string>
+
+    <!-- Sign in -->
+    <string name="mobile_signin_title">登入</string>
+    <string name="mobile_signin_lead">連結您的 Google 帳戶，取得您的訂閱、播放清單與觀看紀錄。</string>
+    <string name="mobile_signin_step1_title">點按「使用 Google 繼續」</string>
+    <string name="mobile_signin_step1_caption">Google 的登入頁面會直接在這裡開啟。</string>
+    <string name="mobile_signin_step2_title">選擇您的帳戶並允許存取</string>
+    <string name="mobile_signin_step2_caption">頁面可能會提到電視或其他裝置 — 這是正常的：NewTube 會以與電視相同的方式登入，因此您的密碼不會經過應用程式。</string>
+    <string name="mobile_signin_step3_title">回到 NewTube</string>
+    <string name="mobile_signin_step3_caption">登入會自動完成 — 您不需要做其他事情。</string>
+    <string name="mobile_signin_code_label">Google 會顯示這組代碼 — 請確認是否相符：</string>
+    <string name="mobile_signin_copy_hint">點按代碼即可複製</string>
+    <string name="mobile_signin_code_copied">已將代碼複製到剪貼簿</string>
+    <string name="mobile_signin_open_button">使用 Google 繼續</string>
+    <string name="mobile_signin_manual_hint">按鈕沒有反應？請在任何瀏覽器開啟此網址並輸入代碼：</string>
+    <string name="mobile_signin_notification">正在透過 Google 登入…</string>
+    <string name="mobile_signin_waiting_title">正在等待 Google…</string>
+    <string name="mobile_signin_waiting_caption">請在 Google 頁面完成操作：選擇您的帳戶並允許存取。您會在這裡自動登入。</string>
+    <string name="mobile_signin_reopen_button">重新開啟登入頁面</string>
+    <string name="mobile_signin_success">您已登入！</string>
+    <string name="mobile_signin_error">無法完成登入。請檢查連線後再試一次 — 您會取得新的代碼。</string>
+    <string name="mobile_signin_retry_button">重試</string>
+
+    <!-- Accounts -->
+    <string name="mobile_accounts_title">帳戶</string>
+    <string name="mobile_accounts_signed_out">不使用帳戶</string>
+    <string name="mobile_accounts_sign_out">登出</string>
+    <string name="mobile_accounts_sign_out_title">要登出嗎？</string>
+    <string name="mobile_accounts_sign_out_confirm">%1$s 將從此裝置移除。您可以隨時再次登入。</string>
+
+    <!-- Empty states and errors -->
+    <string name="mobile_empty_signin_section">登入以查看您的 %1$s</string>
+    <string name="mobile_empty_signin_generic">登入以查看此內容</string>
+    <string name="mobile_empty_signin_subscriptions">登入以查看您的訂閱內容</string>
+    <string name="mobile_empty_signin_channels">登入以查看您追蹤的頻道</string>
+    <string name="mobile_empty_signin_playlists">登入以查看您的播放清單</string>
+    <string name="mobile_empty_signin_my_videos">登入以查看您的影片</string>
+    <string name="mobile_empty_signin_history">登入以查看您的觀看紀錄</string>
+    <string name="mobile_empty_signin_notifications">登入以查看您的通知</string>
+    <string name="action_signin">登入</string>
+    <string name="mobile_empty_generic">這裡目前沒有內容</string>
+    <string name="mobile_empty_subscriptions">您訂閱的頻道影片會顯示在這裡</string>
+    <string name="mobile_empty_no_connection">沒有連線。請檢查您的網路後再試一次。</string>
+    <string name="mobile_page_load_error">無法載入此頁面。</string>
+    <string name="mobile_load_more_error">無法載入更多內容。</string>
+    <string name="mobile_refresh_error">無法重新整理。</string>
+    <string name="mobile_mini_play_pause">播放或暫停</string>
+    <string name="mobile_mini_expand">展開播放器</string>
+    <string name="subscribe_to_channel">訂閱</string>
+    <string name="share_link">分享</string>
+    <string name="mobile_you_pinned">已釘選</string>
+    <string name="pin_unpin_from_sidebar">釘選至「你」</string>
+    <string name="mobile_settings_gestures">手勢</string>
+    <string name="mobile_settings_gesture_levels">滑動調整亮度與音量</string>
+    <string name="mobile_settings_gesture_levels_summary">在全螢幕影片左側或右側上下滑動</string>
+    <string name="mobile_settings_gesture_seek">滑動快轉與倒轉</string>
+    <string name="mobile_settings_gesture_seek_summary">在影片上左右滑動</string>
+    <string name="mobile_player_settings">設定</string>
+    <string name="mobile_more_options_for">%1$s 的更多選項</string>
+    <string name="mobile_card_go_to_channel">前往頻道 %1$s</string>
+    <string name="mobile_comment_likes">%1$s 個喜歡</string>
+    <string name="mobile_mini_close">關閉播放器</string>
+    <string name="mobile_first_run_setup">一次性設定 — 正在準備 YouTube…</string>
+
+    <!-- Casting -->
+    <string name="mobile_cast_button">投放到電視</string>
+    <string name="mobile_cast_picker_title">投放至</string>
+    <string name="mobile_cast_searching">正在尋找裝置…</string>
+    <string name="mobile_cast_empty">在此 Wi-Fi 網路上找不到裝置</string>
+    <string name="mobile_cast_subtitle_no_ads">在手機上控制畫質</string>
+    <string name="mobile_cast_chooser_title">投放至 %1$s</string>
+    <string name="mobile_cast_option_direct_title">直接投放</string>
+    <string name="mobile_cast_option_direct_subtitle">畫質由這支手機控制 · 無字幕</string>
+    <string name="mobile_cast_direct_live_unsupported">直播需要在電視上使用 YouTube 或 SmartTube</string>
+    <string name="mobile_cast_direct_incompatible">無法直接投放這部影片（電視沒有可播放的格式）</string>
+    <string name="mobile_cast_direct_load_failed">無法為直接投放準備這部影片</string>
+    <string name="mobile_cast_direct_no_wifi">直接投放需要手機和電視連線至同一個 Wi-Fi</string>
+    <string name="mobile_cast_code_hint">12 位數代碼</string>
+    <string name="mobile_cast_code_title">連結電視</string>
+    <string name="mobile_cast_code_app_label">電視應用程式</string>
+    <string name="mobile_cast_code_choose_app">選擇電視上開啟的應用程式。</string>
+    <string name="mobile_cast_code_open_smarttube">在電視上的 SmartTube 中開啟：</string>
+    <string name="mobile_cast_code_open_youtube">在電視上的 YouTube 中開啟：</string>
+    <string name="mobile_cast_code_youtube_path">設定 → 透過電視代碼連結</string>
+    <string name="mobile_cast_code_smarttube_path">設定 → 遠端控制</string>
+    <string name="mobile_cast_code_positive">連結</string>
+    <string name="mobile_cast_pairing">正在與電視連結…</string>
+    <string name="mobile_cast_pair_failed">無法使用該代碼連結。請檢查後再試一次。</string>
+    <string name="mobile_cast_connecting">正在連線至 %1$s…</string>
+    <string name="mobile_cast_launch_failed">無法連線至電視上的 YouTube 應用程式。請嘗試「透過電視代碼連結」。</string>
+    <string name="mobile_cast_unavailable">此版本尚不支援投放</string>
+    <string name="mobile_cast_playing_on">正在 %1$s 上播放</string>
+    <string name="mobile_cast_disconnect">中斷連線</string>
+    <string name="mobile_cast_channel_name">投放</string>
+    <string name="mobile_cast_channel_desc">電視投放工作階段的控制項</string>
+    <string name="mobile_cast_fallback_switching">正在嘗試電視上的 YouTube…</string>
+    <string name="mobile_cast_trying_smarttube">正在嘗試電視上的 SmartTube…</string>
+    <string name="mobile_cast_trying_direct">正在嘗試直接投放…</string>
+    <string name="mobile_cast_trying_saved">正在嘗試儲存的電視應用程式…</string>
+    <string name="mobile_cast_checking_ad_free">正在檢查電視…</string>
+    <string name="mobile_cast_smarttube_title">SmartTube</string>
+    <string name="mobile_cast_smarttube_subtitle">SmartTube · 手機可以離開</string>
+    <string name="mobile_cast_youtube_title">YouTube</string>
+    <string name="mobile_cast_youtube_subtitle">YouTube · 備用</string>
+    <string name="mobile_cast_unknown_title">已儲存的電視應用程式</string>
+    <string name="mobile_cast_unknown_subtitle">無法識別電視應用程式 · 點按 ⋮ 進行設定</string>
+    <string name="mobile_cast_identify_app">這組代碼來自哪個電視應用程式？</string>
+    <string name="mobile_cast_onboarding_title">電視上有 SmartTube 嗎？</string>
+    <string name="mobile_cast_onboarding_body">配對一次後，您投放的影片就會在 SmartTube 中開啟。</string>
+    <string name="mobile_cast_receiver_no_playback">電視應用程式未開始播放</string>
+    <string name="mobile_cast_choose_method">選擇投放方式</string>
+    <string name="mobile_cast_more_options">電視播放選項</string>
+    <string name="mobile_cast_controls_title">電視播放選項</string>
+    <string name="mobile_cast_direct_summary">直接投放 · 畫質由這支手機控制 · 字幕需要電視應用程式</string>
+    <string name="mobile_cast_app_summary">電視應用程式 · 字幕來自這支手機 · 畫質由電視遙控器控制</string>
+    <string name="mobile_cast_quality_auto_1080">自動（最高 1080p）</string>
+    <string name="mobile_cast_quality_cap">最高 %1$dp</string>
+    <string name="mobile_cast_quality_tv_remote">使用電視遙控器</string>
+    <string name="mobile_cast_subtitles_need_tv_app">切換至電視應用程式</string>
+    <string name="mobile_cast_quality_receiver_help">請從電視上的播放器設定選擇畫質。</string>
+    <string name="mobile_cast_subtitles_sent">已將字幕選擇傳送至電視</string>
+    <string name="mobile_cast_subtitles_failed">無法變更此接收裝置上的字幕</string>
+    <string name="mobile_cast_switch_subtitles_title">使用電視應用程式顯示字幕？</string>
+    <string name="mobile_cast_switch_subtitles_message">電視應用程式支援字幕，並可使用電視遙控器控制畫質。我們會先嘗試已配對的 SmartTube，再嘗試 YouTube。</string>
+    <string name="mobile_cast_switch_subtitles_positive">切換</string>
+    <string name="mobile_cast_tv_volume_label">電視音量</string>
+
+    <!-- Watch feedback -->
+    <string name="mobile_sign_in_to_rate">登入以喜歡或不喜歡影片</string>
+    <string name="mobile_subscribed_to">已訂閱 %1$s</string>
+    <string name="mobile_unsubscribed_from">已取消訂閱 %1$s</string>
+    <string name="mobile_subscribed">已訂閱</string>
+    <string name="mobile_unsubscribed">已取消訂閱</string>
+    <string name="mobile_undo">復原</string>
+    <string name="mobile_liked">已加入「喜歡的影片」</string>
+    <string name="mobile_like_removed">已從「喜歡的影片」移除</string>
+    <string name="mobile_disliked">您不喜歡這部影片</string>
+    <string name="mobile_dislike_removed">已移除不喜歡</string>
+    <string name="mobile_rate_not_ready">影片仍在載入中。請稍後再試。</string>
+    <string name="mobile_rating_not_saved">無法儲存您的評分。請檢查連線後再試一次。</string>
+
+    <!-- Downloads -->
+    <string name="mobile_download_started">已開始下載</string>
+    <string name="mobile_download_started_size">已開始下載 • %1$s</string>
+    <string name="mobile_download_done">已下載</string>
+    <string name="mobile_download_done_size">已下載 • %1$s</string>
+    <string name="mobile_download_already_here">已下載</string>
+    <string name="mobile_download_view">檢視</string>
+    <string name="mobile_download_preparing">正在準備下載…</string>
+    <string name="mobile_download_unavailable">無法下載這部影片</string>
+    <string name="mobile_download_unavailable_live">無法下載直播</string>
+    <string name="mobile_download_audio_only">僅音訊</string>
+    <string name="mobile_download_already">已下載過</string>
+    <string name="mobile_download_state_queued">等待下載</string>
+    <string name="mobile_download_state_downloading">正在下載 · %1$d%%（%2$s/%3$s）</string>
+    <string name="mobile_download_state_downloading_bytes">正在下載 · %1$s</string>
+    <string name="mobile_download_state_processing">正在完成…</string>
+    <string name="mobile_download_error_generic">下載失敗。點按重試。</string>
+    <string name="mobile_download_error_link">下載連結已過期。點按重試。</string>
+    <string name="mobile_download_done_title">下載完成</string>
+    <string name="mobile_download_play">播放</string>
+    <string name="mobile_download_retry">重試下載</string>
+    <string name="mobile_download_cancel">取消下載</string>
+    <string name="mobile_download_delete">刪除下載</string>
+    <string name="mobile_download_file_missing">下載的檔案已不在這部裝置上</string>
+    <string name="mobile_download_pill_downloaded">已下載</string>
+    <string name="mobile_downloads_empty">您下載的影片會顯示在這裡。\n請在影片的選單或觀看頁面中使用「下載」。</string>
+    <string name="mobile_download_badge_queued">佇列中</string>
+    <string name="mobile_download_badge_downloading">正在下載</string>
+    <string name="mobile_download_badge_failed">失敗</string>
+    <string name="mobile_download_channel_name">下載</string>
+    <string name="mobile_download_channel_desc">影片下載進度</string>
+
+    <!-- Updates -->
+    <string name="mobile_update_checking">正在檢查更新…</string>
+    <string name="mobile_update_up_to_date">NewTube 已是最新版本</string>
+    <string name="mobile_update_version">版本 %1$s</string>
+    <string name="mobile_update_check_failed_title">無法檢查更新</string>
+    <string name="mobile_update_check_failed_body">請檢查您的連線後再試一次。</string>
+    <string name="mobile_update_available_title">有可用更新</string>
+    <string name="mobile_update_app_version">NewTube %1$s</string>
+    <string name="mobile_update_app_version_size">NewTube %1$s · %2$s</string>
+    <string name="mobile_update_metered">您正在使用行動數據。</string>
+    <string name="mobile_update_whats_new_in">%1$s 的新功能</string>
+    <string name="mobile_update_release_notes">完整版本資訊</string>
+    <string name="mobile_update_later">稍後</string>
+    <string name="mobile_update_update">更新</string>
+    <string name="mobile_update_downloading_title">正在下載更新</string>
+    <string name="mobile_update_progress">%1$s，共 %2$s</string>
+    <string name="mobile_update_cancel">取消</string>
+    <string name="mobile_update_download_failed_title">下載未完成</string>
+    <string name="mobile_update_download_failed_body">請重試，或從 GitHub 取得 NewTube %1$s。</string>
+    <string name="mobile_update_install_failed_title">無法開啟安裝程式</string>
+    <string name="mobile_update_github">開啟 GitHub</string>
+    <string name="mobile_update_try_again">重試</string>
+    <string name="mobile_update_ready_title">準備安裝</string>
+    <string name="mobile_update_install">安裝</string>
+    <string name="mobile_update_permission_title">允許 NewTube 安裝更新</string>
+    <string name="mobile_update_permission_body">Android 只會詢問這一次。在下一個畫面中開啟「允許來自此來源」，然後返回：更新會立即安裝。</string>
+    <string name="mobile_update_open_settings">開啟設定</string>
+    <string name="mobile_update_not_now">暫不</string>
+    <string name="mobile_update_done">完成</string>
+    <string name="mobile_update_whats_new">新功能</string>
+    <string name="mobile_update_updated">已更新至 NewTube %1$s</string>
+    <string name="mobile_update_downloaded">更新已下載</string>
+    <string name="mobile_update_row_available">有可用更新</string>
+    <string name="mobile_update_row_downloading">正在下載更新</string>
+    <string name="mobile_update_row_downloading_percent">NewTube %1$s · %2$d%%</string>
+    <string name="mobile_update_row_ready">更新已準備安裝</string>
+    <string name="mobile_update_channel_name">應用程式更新</string>
+    <string name="mobile_update_channel_desc">正在下載 NewTube 更新</string>
+
+    <!-- Theme -->
+    <string name="mobile_theme">主題</string>
+    <string name="mobile_theme_system">系統預設</string>
+    <string name="mobile_theme_light">淺色</string>
+    <string name="mobile_theme_dark">深色</string>
+    <string name="mobile_theme_pure_black">純黑</string>
+    <string name="mobile_theme_pure_black_summary">應用程式使用深色模式時以純黑取代深灰。可節省 OLED 螢幕電量</string>
+
+    <!-- About -->
+    <string name="mobile_about_star">在 GitHub 上為 NewTube 加星</string>
+    <string name="mobile_about_star_desc">免費且開放原始碼。加星能幫助更多人發現它</string>
+    <string name="mobile_about_share">分享 NewTube</string>
+    <string name="mobile_about_share_desc">將連結傳給可能會喜歡的人</string>
+    <string name="mobile_about_share_text">NewTube — 一款基於 SmartTube 的手機版 YouTube 用戶端：%1$s</string>
+
+    <!-- SABR -->
+    <string name="sabr_vod_stopped">實驗性 SABR 播放已停止。點按播放重試，或在設定中停用 SABR。</string>
 </resources>

@@ -24,13 +24,11 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.TrackFormat;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
-import com.liskovsoft.smartyoutubetv2.common.misc.ScreensaverManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SponsorBlockData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
-import com.liskovsoft.smartyoutubetv2.common.prefs.RemoteControlData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SearchData;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
@@ -307,10 +305,6 @@ public abstract class BasePlayerController implements PlayerEventListener {
         return PlayerTweaksData.instance(getContext());
     }
 
-    protected RemoteControlData getRemoteControlData() {
-        return RemoteControlData.instance(getContext());
-    }
-
     protected VideoStateService getStateService() {
         return VideoStateService.instance(getContext());
     }
@@ -369,15 +363,6 @@ public abstract class BasePlayerController implements PlayerEventListener {
 
     protected boolean isEmbedPlayer() {
         return getPlayer() != null && getPlayer().isEmbed();
-    }
-
-    protected ScreensaverManager getScreensaverManager() {
-        Activity activity = getActivity();
-        if (activity instanceof MotherActivity) {
-            return ((MotherActivity) activity).getScreensaverManager();
-        }
-
-        return null;
     }
 
     protected void fitVideoIntoDialog() {
