@@ -2,7 +2,9 @@
 """Generate the GitHub social-preview card for NewTube / ТрубаДурь.
 
 Output: .github/assets/social-preview.png (1280x640, GitHub's recommended size).
-The icon comes from the same source and fit as the app icon generator.
+The logo is drawn directly on the dark background (no icon tile/frame), much
+larger than inside the launcher icon, using the same source and minimum-circle
+centring as tools/generate_app_icons.py.
 Requires a Cyrillic-capable font (Segoe UI on Windows, DejaVu Sans elsewhere).
 
 Usage:
@@ -10,13 +12,12 @@ Usage:
 """
 from __future__ import annotations
 
-import math
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFont
 
-from generate_app_icons import BACKGROUND, ROOT, icon_tile, load_source
+from generate_app_icons import ROOT, load_source, render_art
 
 OUTPUT = ROOT / ".github" / "assets" / "social-preview.png"
 WIDTH, HEIGHT = 1280, 640
@@ -29,6 +30,9 @@ TEXT_MAIN = (245, 241, 232)       # warm off-white (#F5F1E8)
 TEXT_SOFT = (201, 198, 190)       # softer warm grey
 ACCENT_RED = (199, 55, 47)        # pipe red
 ACCENT_BRASS = (201, 164, 92)     # valve brass
+
+LOGO_CENTER = (300, 320)
+LOGO_RADIUS = 250  # visible radius of the artwork, direct on the background
 
 
 def find_font(bold: bool, size: int) -> ImageFont.FreeTypeFont:
@@ -47,14 +51,14 @@ def find_font(bold: bool, size: int) -> ImageFont.FreeTypeFont:
 
 
 def make_background() -> Image.Image:
-    """Dark graphite gradient with a subtle warm glow behind the icon."""
+    """Dark graphite gradient with a subtle warm glow behind the logo."""
     y, x = np.mgrid[0:HEIGHT, 0:WIDTH].astype(np.float32)
     t = (x / WIDTH + y / HEIGHT) / 2.0
     top = np.array([25, 25, 29], dtype=np.float32)
     bottom = np.array([14, 14, 16], dtype=np.float32)
     rgb = top + (bottom - top) * t[..., None]
 
-    glow_cx, glow_cy, glow_r = 284.0, 320.0, 430.0
+    glow_cx, glow_cy, glow_r = LOGO_CENTER[0], LOGO_CENTER[1], 500.0
     dist = np.sqrt(((x - glow_cx) ** 2 + (y - glow_cy) ** 2) / (glow_r ** 2))
     glow = np.clip(1.0 - dist, 0.0, 1.0) ** 2
     warm = np.array([86, 32, 27], dtype=np.float32) * 0.34
@@ -63,39 +67,21 @@ def make_background() -> Image.Image:
     return Image.fromarray(np.clip(rgb + 0.5, 0, 255).astype(np.uint8), "RGB")
 
 
-def add_shadow(canvas: Image.Image, box: tuple[int, int, int, int], radius: int) -> None:
-    x0, y0, x1, y1 = box
-    ss = 2
-    size = (x1 - x0, y1 - y0)
-    mask = Image.new("L", (size[0] * ss, size[1] * ss), 0)
-    ImageDraw.Draw(mask).rounded_rectangle(
-        [0, 0, size[0] * ss - 1, size[1] * ss - 1],
-        radius=round(size[0] * ss * 0.225),
-        fill=255,
-    )
-    mask = mask.resize(size, Image.Resampling.LANCZOS)
-    shadow = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
-    opaque = Image.new("RGBA", size, (0, 0, 0, 200))
-    shadow.paste(opaque, (x0, y0 + 18), mask)
-    shadow = shadow.filter(ImageFilter.GaussianBlur(24))
-    canvas.alpha_composite(shadow)
-
-
 def build() -> Image.Image:
     source, cx, cy, radius = load_source()
     canvas = make_background().convert("RGBA")
     draw = ImageDraw.Draw(canvas)
 
-    # App icon tile on the left.
-    tile_size = 400
-    tile_x = 84
-    tile_y = (HEIGHT - tile_size) // 2
-    add_shadow(canvas, (tile_x, tile_y, tile_x + tile_size, tile_y + tile_size), 0)
-    tile = icon_tile(source, cx, cy, radius, tile_size)
-    canvas.alpha_composite(tile, (tile_x, tile_y))
+    # Logo directly on the background, no tile or frame.
+    canvas_size = LOGO_RADIUS * 2 + 80
+    logo = render_art(source, cx, cy, radius, canvas_size, LOGO_RADIUS)
+    canvas.alpha_composite(
+        logo,
+        (LOGO_CENTER[0] - canvas_size // 2, LOGO_CENTER[1] - canvas_size // 2),
+    )
 
     # Text block on the right.
-    text_x = 548
+    text_x = 604
     max_text_width = WIDTH - text_x - 64
     title_font = find_font(True, 124)
     title_bbox = draw.textbbox((0, 0), TITLE, font=title_font)
