@@ -292,4 +292,9 @@
     <string name="mobile_settings_vot_lively">Жывыя галасы</string>
     <string name="mobile_settings_vot_lively_summary">Больш натуральныя галасы Яндекса. Патрэбны OAuth-токен Яндекса ніжэй; без яго выкарыстоўваецца звычайны голас</string>
     <string name="mobile_settings_vot_note">Выкарыстоўваецца неафіцыйны сэрвіс відэаперакладу Яндекса. Спасылка на відэа, назва і, калі Яндекс папросіць, аўдыя перадаюцца Яндексу. Праект не звязаны з Яндексам.</string>
+    <string name="mobile_settings_accent">Колер акцэнту</string>
+    <string name="mobile_settings_accent_summary">Адценне %1$d° · кнопкі, прагрэс і вылучэнні</string>
+    <string name="accent_picker_hint">Перамяшчайце паўзунок, каб выбраць адценне. Яркасць і кантраст тэксту падбяруцца аўтаматычна.</string>
+    <string name="accent_picker_preview">Узор</string>
+    <string name="accent_picker_reset">Па змаўчанні</string>
 </resources>

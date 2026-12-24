@@ -313,4 +313,9 @@
     <string name="mobile_settings_vot_lively">أصوات مباشرة</string>
     <string name="mobile_settings_vot_lively_summary">أصوات Yandex أكثر طبيعية. يتطلب رمز OAuth من Yandex أدناه؛ وبدونه يُستخدم الصوت العادي</string>
     <string name="mobile_settings_vot_note">يستخدم خدمة Yandex غير الرسمية لترجمة الفيديو. يُرسل رابط الفيديو وعنوانه، وعند طلب Yandex الصوت، إلى Yandex. غير مرتبط بـ Yandex.</string>
+    <string name="mobile_settings_accent">لون التمييز</string>
+    <string name="mobile_settings_accent_summary">درجة اللون %1$d° · الأزرار وشريط التقدم والتمييز</string>
+    <string name="accent_picker_hint">اسحب لاختيار درجة اللون. يتم ضبط السطوع وتباين النص تلقائيًا.</string>
+    <string name="accent_picker_preview">عينة</string>
+    <string name="accent_picker_reset">افتراضي</string>
 </resources>

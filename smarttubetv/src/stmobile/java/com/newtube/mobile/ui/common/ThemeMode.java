@@ -52,9 +52,15 @@ import java.util.List;
  * {@code ThemeOverlay.NewTube.PureBlack} over the screen's theme before its window and views
  * exist. The page colours are theme attributes ({@code attrs_mobile.xml}), so that one overlay
  * reaches the window, every view, and every sheet, dialog and menu opened from the screen (their
- * themes are copies of its theme). A screen's look is its night bits plus {@link #LOOK_PURE_BLACK};
- * {@link MobileActivity#checkTheme} rebuilds a screen whose look is not the wanted one, the same way
- * as for a day/night switch.</p>
+ * themes are copies of its theme). A screen's look is its night bits plus {@link #LOOK_PURE_BLACK}
+ * and the chosen accent hue; {@link MobileActivity#checkTheme} rebuilds a screen whose look is not
+ * the wanted one, the same way as for a day/night switch.</p>
+ *
+ * <p>Accent: only the user's hue is stored ({@link #setAccentHue}); {@link AccentPalette} expands
+ * it into accent, on-accent ink, progress and progress-tail colours. The hues are generated as
+ * theme overlays ({@code ThemeOverlay.NewTube.Accent.*}, 5-degree steps) and laid over a screen's
+ * theme before its window and views exist, the same way as Pure black; views read the palette
+ * through the {@code newtubeColor*} and {@code colorPrimary*} theme attributes.</p>
  */
 public final class ThemeMode {
     public static final int SYSTEM = 0;
@@ -64,15 +70,19 @@ public final class ThemeMode {
     private static final String PREFS = "newtube_theme";
     private static final String KEY_MODE = "mode";
     private static final String KEY_PURE_BLACK = "pure_black";
+    private static final String KEY_ACCENT_HUE = "accent_hue";
 
     /**
      * Set in a look ({@link #desiredLook}) on top of the night bits when the screen is pure black.
      * Outside {@link Configuration#UI_MODE_NIGHT_MASK}, so {@link #night} recovers the night bits.
      */
     static final int LOOK_PURE_BLACK = 0x100;
+    /** The 5-degree accent hue lives above the pure-black bit in the look (9 bits: 0..355). */
+    private static final int LOOK_ACCENT_SHIFT = 9;
 
     private static volatile int sMode = SYSTEM;
     private static volatile boolean sPureBlack;
+    private static volatile int sAccentHue = AccentPalette.DEFAULT_HUE;
     private static final List<WeakReference<MobileActivity>> sScreens = new ArrayList<>();
 
     private ThemeMode() {
@@ -94,6 +104,7 @@ public final class ThemeMode {
         }
         sMode = sanitize(prefs.getInt(KEY_MODE, SYSTEM));
         sPureBlack = prefs.getBoolean(KEY_PURE_BLACK, false);
+        sAccentHue = AccentPalette.snapHue(prefs.getInt(KEY_ACCENT_HUE, AccentPalette.DEFAULT_HUE));
         MotherActivity.setNightModeSource(context -> forcedNight(sMode));
         applyProcessWide(app, sMode);
     }
@@ -139,6 +150,29 @@ public final class ThemeMode {
         return sPureBlack;
     }
 
+    /** The selected accent hue (0..355, 5-degree step, default 285 = lilac). */
+    public static int getAccentHue() {
+        return sAccentHue;
+    }
+
+    /**
+     * The Accent color setting: saved and every open screen brought over to the generated accent
+     * overlay (non-player screens recreate; the player re-themes in place). Only the hue is
+     * stored; brightness, on-accent ink and progress tail come from {@link AccentPalette}.
+     */
+    public static void setAccentHue(@NonNull Context context, int hue) {
+        hue = AccentPalette.snapHue(hue);
+        if (hue == sAccentHue) {
+            return;
+        }
+        sAccentHue = hue;
+        prefs(context.getApplicationContext()).edit().putInt(KEY_ACCENT_HUE, hue).apply();
+        NetPath.log("theme set accent=" + hue);
+        for (MobileActivity screen : liveScreens()) {
+            screen.checkTheme();
+        }
+    }
+
     /**
      * The Pure black switch: saved, and every open screen brought over to it. Only screens on the
      * dark side change; a light one already shows what it should.
@@ -155,14 +189,15 @@ public final class ThemeMode {
         }
     }
 
-    /** The look a screen should be drawn with now: {@link #desiredNight}, plus pure black. */
+    /** The look a screen should be drawn with now: {@link #desiredNight}, pure black and accent. */
     public static int desiredLook(@NonNull Context context) {
-        return look(desiredNight(context), sPureBlack);
+        return look(desiredNight(context), sPureBlack) | (sAccentHue << LOOK_ACCENT_SHIFT);
     }
 
-    /** The look a themed context resolves with now: its night bits, plus pure black if its theme has it. */
+    /** The look a themed context resolves with now: its night bits, pure black and accent hue. */
     public static int currentLook(@NonNull Context context) {
-        return currentNight(context) | (hasPureBlack(context.getTheme()) ? LOOK_PURE_BLACK : 0);
+        return currentNight(context) | (hasPureBlack(context.getTheme()) ? LOOK_PURE_BLACK : 0)
+                | (themeAccentHue(context.getTheme()) << LOOK_ACCENT_SHIFT);
     }
 
     /** The night bits of a look. */
@@ -176,14 +211,23 @@ public final class ThemeMode {
     }
 
     /**
-     * Lays the pure-black overlay over a theme that should have it and doesn't yet: a screen's,
-     * before its window and views exist (MobileActivity.onCreate), and a dialog's whose own style is
-     * a whole app theme (the comment composer), which resets the page colours. Taking it off again
-     * is {@link #syncResources}'s job: a theme can't drop a style laid over it.
+     * Lays the accent overlay (when the theme's hue differs from the chosen one) and the
+     * pure-black overlay (when the theme should have it and doesn't yet) over a theme: a screen's,
+     * before its window and views exist (MobileActivity.onCreate), and a dialog's whose own style
+     * is a whole app theme (the comment composer), which resets the palette. Rebuilding a live
+     * theme to take either off or swap it is {@link #syncResources}'s and {@link #rebuildTheme}'s
+     * job: a theme can't drop a style laid over it.
      */
     public static void applyPalette(@NonNull Context context) {
-        if (wantsPureBlack(context) && !hasPureBlack(context.getTheme())) {
-            context.getTheme().applyStyle(R.style.ThemeOverlay_NewTube_PureBlack, true);
+        Resources.Theme theme = context.getTheme();
+        if (themeAccentHue(theme) != sAccentHue) {
+            int overlay = accentOverlayStyle(context.getResources(), sAccentHue);
+            if (overlay != 0) {
+                theme.applyStyle(overlay, true);
+            }
+        }
+        if (wantsPureBlack(context) && !hasPureBlack(theme)) {
+            theme.applyStyle(R.style.ThemeOverlay_NewTube_PureBlack, true);
         }
     }
 
@@ -192,10 +236,10 @@ public final class ThemeMode {
     }
 
     /**
-     * Rebuilds a live screen's theme with or without the pure-black overlay, for a screen that
-     * changes in place (the player): from its base context's theme plus the styles the screen set
-     * ({@link MobileActivity#onApplyThemeResource}), exactly as the screen was first themed, then
-     * copied over its theme.
+     * Rebuilds a live screen's theme with the chosen accent and with or without the pure-black
+     * overlay, for a screen that changes in place (the player): from its base context's theme plus
+     * the styles the screen set ({@link MobileActivity#onApplyThemeResource}), exactly as the
+     * screen was first themed, then copied over its theme.
      *
      * <p>Why not just lay the other overlay on top: Android 15's ThemeKey de-duplicates a style
      * applied a second time by moving it to the end of the key without rehashing it, and the
@@ -223,6 +267,10 @@ public final class ThemeMode {
         for (int style : styles) {
             fresh.applyStyle(style, true);
         }
+        int accentOverlay = accentOverlayStyle(res, sAccentHue);
+        if (accentOverlay != 0) {
+            fresh.applyStyle(accentOverlay, true);
+        }
         FontMode.applyOverlay(fresh);
         if (pureBlack) {
             fresh.applyStyle(R.style.ThemeOverlay_NewTube_PureBlack, true);
@@ -249,6 +297,26 @@ public final class ThemeMode {
         TypedValue value = new TypedValue();
         return theme.resolveAttribute(R.attr.newtubePureBlack, value, true)
                 && value.type == TypedValue.TYPE_INT_BOOLEAN && value.data != 0;
+    }
+
+    /** The accent hue baked into a theme (base theme 285, or the applied accent overlay). */
+    private static int themeAccentHue(@NonNull Resources.Theme theme) {
+        TypedValue value = new TypedValue();
+        if (theme.resolveAttribute(R.attr.newtubeAccentHue, value, true)
+                && value.type == TypedValue.TYPE_INT_DEC) {
+            return AccentPalette.snapHue(value.data);
+        }
+        return AccentPalette.DEFAULT_HUE;
+    }
+
+    private static int accentOverlayStyle(@NonNull Resources res, int hue) {
+        int index = AccentPalette.snapHue(hue) / AccentPalette.HUE_STEP;
+        android.content.res.TypedArray array = res.obtainTypedArray(R.array.newtube_accent_overlays);
+        try {
+            return array.getResourceId(index, R.style.ThemeOverlay_NewTube_Accent_285);
+        } finally {
+            array.recycle();
+        }
     }
 
     /**
@@ -302,7 +370,9 @@ public final class ThemeMode {
             }
         }
         boolean pureBlack = wantsPureBlack(activity);
-        if (hasPureBlack(activity.getTheme()) != pureBlack) {
+        boolean needsBlack = hasPureBlack(activity.getTheme()) != pureBlack;
+        boolean needsAccent = themeAccentHue(activity.getTheme()) != sAccentHue;
+        if (needsBlack || needsAccent) {
             if (activity instanceof MobileActivity) {
                 rebuildTheme((MobileActivity) activity, pureBlack);
             } else {

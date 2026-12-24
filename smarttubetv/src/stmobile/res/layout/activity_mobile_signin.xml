@@ -74,7 +74,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
-                android:indeterminateTint="@color/mobile_color_primary" />
+                android:indeterminateTint="?attr/newtubeColorAccentText" />
 
             <!--
               Error state: a human-readable headline + "Try again" (restarts the flow with a
@@ -333,8 +333,8 @@
                     android:textSize="11sp" />
 
                 <!-- NEWTUBE(buttons): the app's main-action pill (Widget.NewTube.Button.Pill),
-                     full width and a step taller here as the screen's one action. Was a red
-                     all-caps box, the only red button in the app. -->
+                     full width and a step taller here as the screen's one action. Replaced a
+                     colourPrimary all-caps box. -->
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/mobile_signin_open_button"
                     style="@style/Widget.NewTube.Button.Pill"
@@ -388,7 +388,7 @@
                 <ProgressBar
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:indeterminateTint="@color/mobile_color_primary" />
+                    android:indeterminateTint="?attr/newtubeColorAccentText" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -461,7 +461,7 @@
                     android:layout_height="72dp"
                     android:contentDescription="@string/mobile_signin_success"
                     android:src="@drawable/ic_mobile_check"
-                    app:tint="@color/mobile_color_primary" />
+                    app:tint="?attr/newtubeColorAccentText" />
 
                 <TextView
                     android:layout_width="wrap_content"

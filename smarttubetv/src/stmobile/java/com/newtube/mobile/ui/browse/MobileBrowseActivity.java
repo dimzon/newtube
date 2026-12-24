@@ -70,6 +70,7 @@ import com.newtube.mobile.ui.common.MobileSnackbar;
 import com.newtube.mobile.ui.common.Motion;
 import com.newtube.mobile.ui.common.ShortsFilter;
 import com.newtube.mobile.ui.common.SkeletonReveal;
+import com.newtube.mobile.ui.common.ThemeMode;
 import com.newtube.mobile.ui.update.MobileUpdateActivity;
 import com.newtube.mobile.update.AppUpdates;
 import com.newtube.mobile.ui.playback.MiniPlayerBridge;
@@ -1169,7 +1170,7 @@ public class MobileBrowseActivity extends MobileActivity
 
         if (AppUpdates.instance(this).hasUnseenUpdate()) {
             BadgeDrawable badge = mBottomNav.getOrCreateBadge(YOU_ITEM_ID);
-            badge.setBackgroundColor(getColorInt(R.color.mobile_color_primary));
+            badge.setBackgroundColor(ThemeMode.color(this, R.attr.newtubeColorAccentText));
             badge.setContentDescriptionNumberless(getString(R.string.mobile_update_row_available));
             badge.setVisible(true);
         } else {

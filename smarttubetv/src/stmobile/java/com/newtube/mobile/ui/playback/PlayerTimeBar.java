@@ -28,8 +28,10 @@ import androidx.media3.common.C;
 import androidx.media3.ui.TimeBar;
 
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.ui.SeekBarSegment;
+import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.newtube.mobile.ui.common.Haptics;
 import com.newtube.mobile.ui.common.Motion;
+import com.newtube.mobile.ui.common.ThemeMode;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -44,9 +46,9 @@ import java.util.concurrent.CopyOnWriteArraySet;
  * media3's bar with chapters: "so many steps and in big red" - a 3 dp track squeezed between the
  * times, cut by a black notch per chapter, under a 14 dp red dot. Measured on YouTube 21.18: a 2 dp
  * track that becomes 3 dp while dragging; chapters as 2 dp transparent gaps (3 dp while dragging); a
- * 12 dp dot, 20 dp while dragging; played #FF0033 turning pink (#FF2791) over the last 40 dp before
- * the dot; white 70% buffered, white 20% unplayed. This bar keeps those proportions (the dragged dot
- * a little smaller) with a calmer buffered tone.
+ * 12 dp dot, 20 dp while dragging; played in the selected accent turning to the palette's lighter
+ * tail over the last 40 dp before the dot; white 70% buffered, white 20% unplayed. This bar keeps
+ * those proportions (the dragged dot a little smaller) with a calmer buffered tone.
  *
  * <p>Two resting states, animated between: shown (the controls are up: the whole track and the
  * dot) and hidden (portrait keeps only the played part as a line on the video's bottom edge, like
@@ -68,10 +70,12 @@ public class PlayerTimeBar extends View implements TimeBar {
         void onReleaseToCancel(boolean armed);
     }
 
-    static final int PLAYED_COLOR = 0xFFFF0033;
-    static final int PLAYED_TAIL_COLOR = 0xFFFF2791;
-    static final int BUFFERED_COLOR = 0x80FFFFFF;
-    static final int UNPLAYED_COLOR = 0x33FFFFFF;
+    private int mPlayedColor = 0xFF9B46B8;
+    private int mPlayedTailColor = 0xFFC294F0;
+    private int mAccentHue = -1;
+    private int mAccentNight = -1;
+    private static final int BUFFERED_COLOR = 0x80FFFFFF;
+    private static final int UNPLAYED_COLOR = 0x33FFFFFF;
 
     private static final float TRACK_DP = 2f;
     private static final float TRACK_DRAGGING_DP = 3f;
@@ -79,7 +83,7 @@ public class PlayerTimeBar extends View implements TimeBar {
     private static final float GAP_DRAGGING_DP = 3f;
     private static final float SCRUBBER_DP = 12f;
     private static final float SCRUBBER_DRAGGING_DP = 18f;
-    /** The pink tail of the played track, ending at the dot. */
+    /** The lighter tail of the played track, ending at the dot. */
     private static final float TAIL_DP = 40f;
     /*
      * Touch distances below are physical dp (the system density, not the app's UI scale): a finger
@@ -212,11 +216,33 @@ public class PlayerTimeBar extends View implements TimeBar {
         mDensity = getResources().getDisplayMetrics().density;
         mTouchDensity = context.getApplicationContext().getResources().getConfiguration().densityDpi / 160f;
         mTailPx = dp(TAIL_DP);
-        mPlayedPaint.setColor(PLAYED_COLOR);
-        mPlayedPaint.setShader(new LinearGradient(0f, 0f, mTailPx, 0f,
-                PLAYED_COLOR, PLAYED_TAIL_COLOR, Shader.TileMode.CLAMP));
+        refreshAccentColors();
         setFocusable(true);
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_YES);
+    }
+
+    /** Re-resolves the accent-derived played color and tail under the current theme. */
+    private void refreshAccentColors() {
+        mAccentHue = ThemeMode.getAccentHue();
+        mAccentNight = ThemeMode.currentNight(getContext());
+        mPlayedColor = ThemeMode.color(getContext(), R.attr.newtubeColorProgress);
+        mPlayedTailColor = ThemeMode.color(getContext(), R.attr.newtubeColorProgressTail);
+        mPlayedPaint.setColor(mPlayedColor);
+        mPlayedPaint.setShader(new LinearGradient(0f, 0f, mTailPx, 0f,
+                mPlayedColor, mPlayedTailColor, Shader.TileMode.CLAMP));
+    }
+
+    private void ensureAccentColors() {
+        if (mAccentHue != ThemeMode.getAccentHue()
+                || mAccentNight != ThemeMode.currentNight(getContext())) {
+            refreshAccentColors();
+        }
+    }
+
+    /** NEWTUBE(accent): the screen re-themed in place; repaint with the new accent now. */
+    public void onThemeChanged() {
+        refreshAccentColors();
+        invalidate();
     }
 
     // ---------------------------------------------------------------------------------
@@ -428,6 +454,7 @@ public class PlayerTimeBar extends View implements TimeBar {
 
     @Override
     protected void onDraw(Canvas canvas) {
+        ensureAccentColors();
         float left = trackLeft();
         float right = trackRight();
         if (right <= left || (mShown <= 0f && !mLineWhenHidden)) {
@@ -500,7 +527,7 @@ public class PlayerTimeBar extends View implements TimeBar {
         if (radius > 0.5f && hasDuration) {
             float restRadius = dp(SCRUBBER_DP) / 2f;
             float cx = Math.max(left + restRadius, Math.min(right - restRadius, playedX));
-            mPaint.setColor(PLAYED_COLOR);
+            mPaint.setColor(mPlayedColor);
             canvas.drawCircle(cx, (top + bottom) / 2f, radius, mPaint);
         }
     }

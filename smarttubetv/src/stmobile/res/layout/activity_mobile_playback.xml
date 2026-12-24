@@ -427,7 +427,7 @@
                     style="?android:attr/progressBarStyleLarge"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:indeterminateTint="@color/mobile_color_primary"
+                    android:indeterminateTint="?attr/newtubeColorAccent"
                     android:indeterminateTintMode="src_in" />
 
                 <TextView
@@ -603,8 +603,8 @@
                         android:layout_height="wrap_content"
                         android:layout_marginHorizontal="8dp"
                         android:layout_weight="1"
-                        android:progressTint="@color/mobile_color_primary"
-                        android:thumbTint="@color/mobile_color_primary" />
+                        android:progressTint="?attr/newtubeColorAccent"
+                        android:thumbTint="?attr/newtubeColorAccent" />
 
                     <TextView
                         android:id="@+id/mobile_cast_duration"

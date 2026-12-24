@@ -307,4 +307,9 @@
     <string name="mobile_settings_vot_lively">Живые голоса</string>
     <string name="mobile_settings_vot_lively_summary">Более естественные голоса Яндекса. Требуется OAuth-токен Яндекса ниже; без него используется обычный голос</string>
     <string name="mobile_settings_vot_note">Используется неофициальный сервис видеоперевода Яндекса. Ссылка на видео, название и, если Яндекс попросит, аудио передаются Яндексу. Проект не связан с Яндексом.</string>
+    <string name="mobile_settings_accent">Цвет акцента</string>
+    <string name="mobile_settings_accent_summary">Оттенок %1$d° · кнопки, прогресс и выделения</string>
+    <string name="accent_picker_hint">Двигайте ползунок, чтобы выбрать оттенок. Яркость и контраст текста подберутся автоматически.</string>
+    <string name="accent_picker_preview">Образец</string>
+    <string name="accent_picker_reset">По умолчанию</string>
 </resources>

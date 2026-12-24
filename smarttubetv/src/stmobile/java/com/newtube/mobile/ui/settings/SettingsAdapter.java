@@ -12,6 +12,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.switchmaterial.SwitchMaterial;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.newtube.mobile.ui.common.ThemeMode;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -140,8 +141,9 @@ final class SettingsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             }
 
             title.setText(row.title);
-            title.setTextColor(ContextCompat.getColor(itemView.getContext(),
-                    row.destructive ? R.color.mobile_color_primary : R.color.mobile_color_on_surface));
+            title.setTextColor(row.destructive
+                    ? ThemeMode.color(itemView.getContext(), R.attr.newtubeColorAccentText)
+                    : ContextCompat.getColor(itemView.getContext(), R.color.mobile_color_on_surface));
 
             CharSequence text = row.summaryText();
             if (text != null && text.length() > 0) {

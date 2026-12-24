@@ -298,4 +298,9 @@
     <string name="mobile_settings_vot_lively">实时语音</string>
     <string name="mobile_settings_vot_lively_summary">更自然的 Yandex 语音。需要下方填写 Yandex OAuth 令牌；否则使用标准语音</string>
     <string name="mobile_settings_vot_note">使用 Yandex 的非官方视频翻译服务。视频链接、标题以及 Yandex 要求时的音频会发送给 Yandex。与 Yandex 无关。</string>
+    <string name="mobile_settings_accent">强调色</string>
+    <string name="mobile_settings_accent_summary">色相 %1$d° · 按钮、进度和高亮</string>
+    <string name="accent_picker_hint">滑动选择色相。亮度和文字对比度会自动调整。</string>
+    <string name="accent_picker_preview">示例</string>
+    <string name="accent_picker_reset">默认</string>
 </resources>

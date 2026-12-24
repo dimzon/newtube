@@ -9,6 +9,55 @@ Phone-only: the TV flavors, vendored ExoPlayer fork and Leanback modules were
 deleted. Playback uses Media3 1.10.1 with embedded Cronet and an OkHttp fallback.
 Toolchain: AGP 9.2.1 / Gradle 9.6.1 / compileSdk 37 / targetSdk 37 / minSdk 24.
 
+## HSV accent colour setting, default lilac (2026-12-24)
+
+Settings → General → **Accent colour** (`Цвет акцента`) replaces the hard-coded red
+accent throughout the phone app. The user picks only an HSV *hue* (slider, 5-degree
+steps, 0–355°); default is **285° (lilac)**: light `#9B46B8`, night `#A84CC7`, white
+on-accent ink. Saturation and brightness are fixed (0.62; light V 0.72, night V 0.78)
+and the palette derives everything else:
+
+- `AccentPalette` / `tools/gen_accent_palettes.py` (same double-precision formula,
+  verified against every generated resource by `MobileThemeTest`):
+  - on-accent ink — `#FFFFFF` or `#0F0F0F`, automatically chosen/adjusted to keep
+    WCAG contrast ≥ 4.5:1 against the accent fill;
+  - `newtubeColorAccentText` — the same hue darkened (light) or lightened/desaturated
+    (dark, saturated blue fallback) to stay ≥ 4.5:1 against the page/surface
+    (`#FFFFFF` / `#1E1E1E`), used for accent text/icons on surfaces (dialog
+    destructive/neutral buttons, destructive settings rows, inline spinners, sign-in
+    check, update-sheet indicator, update badge);
+  - a lighter progress tail (hue − 15°, lower S, higher V) for the player seek bar.
+- 72 generated `ThemeOverlay_NewTube_Accent_*` styles (array `newtube_accent_overlays`)
+  and `values/` + `values-night/` color files override `newtubeColorAccent`,
+  `newtubeColorOnAccent`, `newtubeColorAccentText`, `newtubeColorProgress`,
+  `newtubeColorProgressTail` and `colorPrimary` / `colorOnPrimary` /
+  `colorPrimaryDark`. `ThemeMode` stores the hue in `newtube_theme` prefs, includes it
+  in the look bits (so non-player screens recreate on change), and applies the overlay
+  in `applyPalette` / `buildTheme` / `syncResources` (player re-themes in place;
+  `PlayerTimeBar` repaints from the new progress attrs on `onThemeChanged`). Pure black
+  and the accent overlay compose in either order.
+- Views read `?attr/newtubeColorAccent` / `newtubeColorAccentText` /
+  `newtubeColorProgress` instead of `@color/mobile_color_primary` /
+  `mobile_color_progress`; `PlayerTimeBar`'s hard-coded `#FF0033` / `#FF2791` are gone.
+  `SettingsAdapter`, `MobileBrowseActivity` update badge and `VotTokenDialog`'s
+  Yandex button use the theme attrs too; selection controls stay monochrome and
+  semantic colours (VOT green/orange, live badge, cast blue/links, inverse pills) are
+  untouched. `AccentPickerDialog` has the hue bar, live preview button, OK/Cancel and
+  Default (reset to 285°); 5 strings added to all 9 locales.
+
+Verified: `MobileThemeTest` 19/19 (default lilac both themes, all 72 overlays equal
+`AccentPalette` in both light/night, contrast floors, look bits + `applyPalette` /
+`buildTheme`, layout/drawable scan rejecting direct accent colour refs);
+`python tools/check_translations.py` green; `:smarttubetv:assembleStmobileRelease`
+passes R8 + `lintVital`. Release APK now **6,566,467 bytes** (1 DEX; 3,114,718
+compressed / 6,356,716 uncompressed; was 6,511,467 before accent resources).
+Device `192.168.1.24:5555` (X3, Android 9, release APK): persisted hue 220 cold
+start showed blue progress bars; reset to 285°; 60° yellow preview showed dark ink
+and light-theme dialog buttons showed the contrast-safe dark gold; Light/Dark/System
+and Pure black (page `#000000`) kept the accent; player time bar played portion/dot
+lilac; cleanup force-stop → HOME → `dumpsys media.audio_flinger` 0 active tracks and
+no app process.
+
 ## Yandex voice translation + comment translation (VOT) (2026-12-24)
 
 Ported the MIT SmartTube VOT integration (Gannibal13/mikhkz) in full to the phone
@@ -65,7 +114,7 @@ Measured on the same tree/signing key (`NewTube_1.0.0.apk`):
 | Build | APK bytes | DEX files | DEX compressed bytes | DEX uncompressed bytes |
 |---|---:|---:|---:|---:|
 | pre-R8 baseline | 15,191,718 | 4 | 11,789,771 | 31,093,524 |
-| R8 release (current) | 6,511,467 | 1 | 3,112,128 | 6,352,512 |
+| R8 release (2026-12-24 measurement, before accent resources) | 6,511,467 | 1 | 3,112,128 | 6,352,512 |
 | savings | 8,680,251 (8.28 MiB, 57.14%) | 3 fewer | 8,677,643 | 24,741,012 |
 
 Resources are unchanged (`shrinkResources` off). The embedded ART profile task

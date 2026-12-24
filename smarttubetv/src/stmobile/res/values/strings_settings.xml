@@ -301,4 +301,9 @@
     <string name="mobile_settings_vot_lively">Live voices</string>
     <string name="mobile_settings_vot_lively_summary">More natural Yandex voices. Requires a Yandex OAuth token below; without it the standard voice is used</string>
     <string name="mobile_settings_vot_note">Uses Yandex\'s unofficial video translation service. The video link, title and, when Yandex asks, its audio are sent to Yandex. Not affiliated with Yandex.</string>
+    <string name="mobile_settings_accent">Accent color</string>
+    <string name="mobile_settings_accent_summary">Hue %1$d° · buttons, progress and highlights</string>
+    <string name="accent_picker_hint">Slide to choose the hue. Brightness and text contrast are tuned automatically.</string>
+    <string name="accent_picker_preview">Sample</string>
+    <string name="accent_picker_reset">Default</string>
 </resources>

@@ -2,6 +2,7 @@ package com.newtube.mobile.vot;
 
 import android.app.Activity;
 import android.content.DialogInterface;
+import android.content.res.ColorStateList;
 import android.text.InputType;
 import android.text.TextUtils;
 import android.view.View;
@@ -19,6 +20,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.smartyoutubetv2.common.prefs.VotData;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.newtube.mobile.ui.common.ThemeMode;
 
 /**
  * Phone dialog for the optional Yandex OAuth token (live voices). The token is stored only in the
@@ -45,7 +47,9 @@ public final class VotTokenDialog {
         // below for users who already have a token from another VOT client.
         MaterialButton login = new MaterialButton(activity);
         login.setText(R.string.vot_yandex_login);
-        login.setTextColor(android.graphics.Color.WHITE);
+        login.setTextColor(ThemeMode.color(activity, R.attr.newtubeColorOnAccent));
+        login.setBackgroundTintList(ColorStateList.valueOf(
+                ThemeMode.color(activity, R.attr.newtubeColorAccent)));
         login.setAllCaps(false);
         LinearLayout.LayoutParams loginLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);

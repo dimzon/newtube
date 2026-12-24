@@ -6,6 +6,15 @@
          screen's theme) reaches every screen, sheet and dialog without a colour hack per view.
          Theme.NewTube sets each one to its light/dark @color token. -->
     <attr name="newtubePureBlack" format="boolean" />
+    <!-- NEWTUBE(accent): one chosen hue expanded into accent / on-accent ink / progress colours
+         (AccentPalette + generated ThemeOverlay_NewTube_Accent_* overlays). -->
+    <attr name="newtubeAccentHue" format="integer" />
+    <attr name="newtubeColorAccent" format="color" />
+    <attr name="newtubeColorOnAccent" format="color" />
+    <!-- Foreground accent (same hue, contrast-safe) for accent text/icons on pages and sheets. -->
+    <attr name="newtubeColorAccentText" format="color" />
+    <attr name="newtubeColorProgress" format="color" />
+    <attr name="newtubeColorProgressTail" format="color" />
     <!-- The page: window, top bars, bottom nav, lists, the watch page, settings, search. -->
     <attr name="newtubeColorBackground" format="color" />
     <attr name="newtubeColorNavigationBar" format="color" />

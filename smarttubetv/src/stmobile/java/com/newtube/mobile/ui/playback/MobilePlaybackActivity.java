@@ -1914,6 +1914,9 @@ public class MobilePlaybackActivity extends MobileActivity
         View freshArea = fresh.findViewById(R.id.mobile_watch_area);
         List<RecyclerView> lists = new ArrayList<>();
         int skipped = freshArea != null ? ThemeRefresh.copyColors(liveArea, freshArea, lists) : 1;
+        if (mTimeBar != null) {
+            mTimeBar.onThemeChanged();
+        }
         if (mCommentsPanel != null) {
             mCommentsPanel.onThemeChanged(); // before its rows are rebound
         }

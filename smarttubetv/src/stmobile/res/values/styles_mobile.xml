@@ -26,12 +26,22 @@
     <style name="Theme.NewTube" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <item name="colorPrimary">@color/mobile_color_primary</item>
         <item name="colorPrimaryDark">@color/mobile_color_primary_dark</item>
-        <!-- Selection controls (checkbox, radio, switch, text caret) and any untinted
-             indeterminate ProgressBar read the accent. Left at the framework default this
-             was Material pink on a black-and-red app: the whole settings screen - section
-             headers, ticks, radio dots - came out #FF4081. Monochrome instead, per the
-             "subtle states, no tints" rule; red stays the brand/playback colour and the
-             one accent tint left is the cast-connected icon. -->
+        <item name="colorOnPrimary">@color/mobile_color_on_primary</item>
+        <!-- NEWTUBE(accent): hue 285 (lilac) by default; the user's hue is applied as a generated
+             ThemeOverlay_NewTube_Accent_* overlay, which replaces these and colorPrimary /
+             colorOnPrimary / colorPrimaryDark. See AccentPalette + tools/gen_accent_palettes.py.
+             newtubeColorAccentText is the same hue tuned to >= 4.5:1 against the page/surface
+             for accent text and icons (destructive dialog buttons, inline spinners). -->
+        <item name="newtubeAccentHue">285</item>
+        <item name="newtubeColorAccent">@color/mobile_color_primary</item>
+        <item name="newtubeColorOnAccent">@color/mobile_color_on_primary</item>
+        <item name="newtubeColorAccentText">@color/mobile_color_primary_text</item>
+        <item name="newtubeColorProgress">@color/mobile_color_progress</item>
+        <item name="newtubeColorProgressTail">@color/mobile_color_progress_tail</item>
+        <!-- Selection controls (checkbox, radio, switch, text caret) stay monochrome, per the
+             "subtle states, no tints" rule: left at the framework default they came out Material
+             pink (#FF4081) across the settings screen. Accent fills (buttons, spinners, progress,
+             seek bar) read newtubeColor*; the one coloured state icon left is cast-connected. -->
         <item name="colorAccent">@color/mobile_color_on_surface</item>
         <item name="colorSecondary">@color/mobile_color_on_surface</item>
         <item name="colorControlActivated">@color/mobile_color_on_surface</item>
@@ -55,7 +65,7 @@
         <item name="colorSurface">?attr/newtubeColorSurface</item>
         <item name="colorOnSurface">@color/mobile_color_on_surface</item>
         <item name="android:windowBackground">?attr/newtubeColorBackground</item>
-        <!-- Solid app-colored system bars from the first frame (otherwise colorPrimaryDark red
+        <!-- Solid app-colored system bars from the first frame (otherwise colorPrimaryDark
              flashes in the status bar until the runtime chrome in MobileActivity lands). -->
         <item name="android:statusBarColor">?attr/newtubeColorBackground</item>
         <item name="android:navigationBarColor">?attr/newtubeColorNavigationBar</item>
@@ -303,7 +313,7 @@
 
     <!--
       App-styled MaterialAlertDialog (accounts sign-out confirm etc.): sheet-colored rounded
-      surface, white title, secondary body, sentence-case buttons - red reserved for the
+      surface, white title, secondary body, sentence-case buttons - the accent reserved for the
       destructive action. The stock look (grey box + all-caps red pair) read as foreign
       next to the bottom sheets (user feedback).
     -->
@@ -317,6 +327,7 @@
         <item name="materialAlertDialogBodyTextStyle">@style/MobileAlertDialogBody</item>
         <item name="buttonBarPositiveButtonStyle">@style/MobileAlertDialogButtonDestructive</item>
         <item name="buttonBarNegativeButtonStyle">@style/MobileAlertDialogButton</item>
+        <item name="buttonBarNeutralButtonStyle">@style/MobileAlertDialogButtonAccent</item>
         <item name="shapeAppearanceMediumComponent">@style/MobileAlertDialogShape</item>
     </style>
 
@@ -335,9 +346,11 @@
         <item name="android:textSize">15sp</item>
     </style>
 
-    <style name="MobileAlertDialogButtonDestructive" parent="MobileAlertDialogButton">
-        <item name="android:textColor">@color/mobile_color_primary</item>
+    <style name="MobileAlertDialogButtonAccent" parent="MobileAlertDialogButton">
+        <item name="android:textColor">?attr/newtubeColorAccentText</item>
     </style>
+
+    <style name="MobileAlertDialogButtonDestructive" parent="MobileAlertDialogButtonAccent" />
 
     <!-- Pairing is a neutral action, with the same surface and typography as the cast sheet. -->
     <style name="MobileCastCodeDialog" parent="MobileAlertDialog">

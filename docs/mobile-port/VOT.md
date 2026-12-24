@@ -31,7 +31,9 @@ Media3 1.10.1 stack in seven sprints (2026-12-24):
   the original only while translated speech is heard, 850 ms speech hold, 50 ms tick), plus
   auto-translate, prefer-dub, live voices and the OAuth token row.
 - **Yandex OAuth token dialog**: optional token (stored on device only); "Live voices" is only
-  sent with a token and falls back to the standard voice when the API refuses. The dialog opens
+  sent with a token and falls back to the standard voice when the API refuses. The "Sign in with
+  Yandex" button uses the theme's accent fill and contrast-safe on-accent ink
+  (`newtubeColorAccent` / `newtubeColorOnAccent`), so it follows the HSV accent setting. The dialog opens
   the in-app **Yandex sign-in** WebView (or lets the user paste a token from another VOT client);
   the token is verified against `login.yandex.ru/info` for the account name.
 - **Yandex ID entry on the You tab**: a separate row under the Google account header ("Voice

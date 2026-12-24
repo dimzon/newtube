@@ -9,6 +9,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
+import android.content.res.Resources;
 import android.content.res.TypedArray;
 import android.graphics.Color;
 import android.view.ContextThemeWrapper;
@@ -147,13 +148,17 @@ public class MobileThemeTest {
             Context screen = themed(R.style.Theme_NewTube);
             ThemeMode.applyPalette(screen);
             assertEquals(0xFF000000, ThemeMode.color(screen, R.attr.newtubeColorBackground));
-            assertEquals(ThemeMode.LOOK_PURE_BLACK | Configuration.UI_MODE_NIGHT_YES, ThemeMode.currentLook(screen));
+            int blackLook = ThemeMode.currentLook(screen);
+            assertEquals(ThemeMode.LOOK_PURE_BLACK | Configuration.UI_MODE_NIGHT_YES, blackLook & 0x1FF);
+            assertEquals(AccentPalette.DEFAULT_HUE, blackLook >>> 9);
 
             ThemeMode.setPureBlack(app, false);
             Context next = themed(R.style.Theme_NewTube);
             ThemeMode.applyPalette(next);
             assertEquals(0xFF0F0F0F, ThemeMode.color(next, R.attr.newtubeColorBackground));
-            assertEquals(Configuration.UI_MODE_NIGHT_YES, ThemeMode.currentLook(next));
+            int nextLook = ThemeMode.currentLook(next);
+            assertEquals(Configuration.UI_MODE_NIGHT_YES, nextLook & 0x1FF);
+            assertEquals(AccentPalette.DEFAULT_HUE, nextLook >>> 9);
             // (Taking it off a live screen is a theme rebuild: rebuiltThemesFollowTheSwitchEachWay.)
         } finally {
             ThemeMode.setPureBlack(app, false);
@@ -169,7 +174,9 @@ public class MobileThemeTest {
             Context screen = themed(R.style.Theme_NewTube);
             ThemeMode.applyPalette(screen);
             assertEquals(0xFFFFFFFF, ThemeMode.color(screen, R.attr.newtubeColorBackground));
-            assertEquals(Configuration.UI_MODE_NIGHT_NO, ThemeMode.currentLook(screen));
+            int look = ThemeMode.currentLook(screen);
+            assertEquals(Configuration.UI_MODE_NIGHT_NO, look & 0x1FF);
+            assertEquals(AccentPalette.DEFAULT_HUE, look >>> 9);
         } finally {
             ThemeMode.setPureBlack(app, false);
         }
@@ -202,6 +209,89 @@ public class MobileThemeTest {
         }
     }
 
+    @Test
+    @Config(qualifiers = "notnight")
+    public void defaultAccentIsLilacHue285OnTheLightSide() {
+        assertDefaultAccent(false);
+    }
+
+    @Test
+    @Config(qualifiers = "night")
+    public void defaultAccentIsLilacHue285OnTheDarkSide() {
+        assertDefaultAccent(true);
+    }
+
+    @Test
+    @Config(qualifiers = "notnight")
+    public void generatedAccentOverlaysMatchAccentPaletteOnTheLightSide() {
+        assertGeneratedAccentOverlays(false);
+    }
+
+    @Test
+    @Config(qualifiers = "night")
+    public void generatedAccentOverlaysMatchAccentPaletteOnTheDarkSide() {
+        assertGeneratedAccentOverlays(true);
+    }
+
+    @Test
+    @Config(qualifiers = "notnight")
+    public void accentHueIsAppliedAsOverlayAndInTheLook() {
+        Context app = RuntimeEnvironment.getApplication();
+        try {
+            ThemeMode.setAccentHue(app, 220);
+            Context screen = themed(R.style.Theme_NewTube);
+            ThemeMode.applyPalette(screen);
+            AccentPalette palette = AccentPalette.of(220, false);
+            assertEquals(220, attrInt(screen, R.attr.newtubeAccentHue));
+            assertEquals(palette.accent, ThemeMode.color(screen, R.attr.newtubeColorAccent));
+            assertEquals(palette.onAccent, ThemeMode.color(screen, R.attr.newtubeColorOnAccent));
+            assertEquals(palette.accentText, ThemeMode.color(screen, R.attr.newtubeColorAccentText));
+            assertEquals(palette.accent, ThemeMode.color(screen, R.attr.colorPrimary));
+            assertEquals(palette.onAccent, ThemeMode.color(screen, R.attr.colorOnPrimary));
+            assertEquals(palette.progressTail, ThemeMode.color(screen, R.attr.newtubeColorProgressTail));
+            assertEquals(Configuration.UI_MODE_NIGHT_NO | (220 << 9), ThemeMode.currentLook(screen));
+            assertEquals(Configuration.UI_MODE_NIGHT_NO | (220 << 9), ThemeMode.desiredLook(screen));
+
+            android.content.res.Resources.Theme rebuilt = ThemeMode.buildTheme(app.getResources(), null,
+                    java.util.Collections.singletonList(R.style.Theme_NewTube_Player), false);
+            Context rebuiltContext = new ContextThemeWrapper(app, 0) {
+                @Override
+                public android.content.res.Resources.Theme getTheme() {
+                    return rebuilt;
+                }
+            };
+            assertEquals(palette.accent, ThemeMode.color(rebuiltContext, R.attr.newtubeColorAccent));
+            assertEquals(palette.onAccent, ThemeMode.color(rebuiltContext, R.attr.colorOnPrimary));
+        } finally {
+            ThemeMode.setAccentHue(app, AccentPalette.DEFAULT_HUE);
+        }
+    }
+
+    @Test
+    public void accentPaletteAlwaysHasReadableOnAccentInk() {
+        for (boolean night : new boolean[] {false, true}) {
+            for (int hue = 0; hue < 360; hue += AccentPalette.HUE_STEP) {
+                AccentPalette palette = AccentPalette.of(hue, night);
+                String label = "hue=" + hue + " night=" + night;
+                assertEquals(hue, palette.hue);
+                assertEquals(palette.accent, palette.progress);
+                assertTrue(label, palette.onAccent == Color.WHITE || palette.onAccent == 0xFF0F0F0F);
+                assertTrue(label + " ink contrast=" + AccentPalette.contrast(palette.accent, palette.onAccent),
+                        AccentPalette.contrast(palette.accent, palette.onAccent) >= 4.5);
+                int backdrop = night ? 0xFF1E1E1E : 0xFFFFFFFF;
+                assertTrue(label + " text contrast=" + AccentPalette.contrast(palette.accentText, backdrop),
+                        AccentPalette.contrast(palette.accentText, backdrop) >= 4.5);
+            }
+        }
+        assertEquals(0, AccentPalette.snapHue(0));
+        assertEquals(0, AccentPalette.snapHue(358));
+        assertEquals(355, AccentPalette.snapHue(357));
+        assertEquals(355, AccentPalette.snapHue(-5));
+        assertEquals(285, AccentPalette.snapHue(283));
+        assertEquals(285, AccentPalette.snapHue(287));
+        assertEquals(AccentPalette.DEFAULT_HUE, AccentPalette.snapHue(AccentPalette.DEFAULT_HUE));
+    }
+
     /**
      * Pure black reaches a view only through the theme attributes (attrs_mobile.xml): a layout or
      * drawable that names the page colours' @color tokens directly would stay dark grey.
@@ -212,6 +302,62 @@ public class MobileThemeTest {
                 "@color/mobile_color_(surface|card|field|background_scrim|navigation_bar|comment_parent)\\b"
                         + "|android:(background|endColor|startColor|centerColor)=\"@color/mobile_color_background\""
                         + "|<solid android:color=\"@color/mobile_color_background\"");
+        assertEquals("use ?attr/newtubeColor* instead", "", findDirectColourRefs(direct));
+    }
+
+    /** Accent fills are theme attributes so the generated overlay changes every screen's accent. */
+    @Test
+    public void layoutsReadTheAccentThroughTheTheme() throws java.io.IOException {
+        java.util.regex.Pattern direct = java.util.regex.Pattern.compile(
+                "@color/mobile_color_(primary|primary_dark|primary_text|on_primary|progress|progress_tail)\\b");
+        assertEquals("use ?attr/newtubeColor* or colorPrimary* instead", "", findDirectColourRefs(direct));
+    }
+
+    private static void assertDefaultAccent(boolean night) {
+        Context context = themed(R.style.Theme_NewTube);
+        AccentPalette palette = AccentPalette.of(AccentPalette.DEFAULT_HUE, night);
+        assertEquals(AccentPalette.DEFAULT_HUE, attrInt(context, R.attr.newtubeAccentHue));
+        assertEquals(palette.accent, ThemeMode.color(context, R.attr.newtubeColorAccent));
+        assertEquals(palette.onAccent, ThemeMode.color(context, R.attr.newtubeColorOnAccent));
+        assertEquals(palette.accentText, ThemeMode.color(context, R.attr.newtubeColorAccentText));
+        assertEquals(palette.progress, ThemeMode.color(context, R.attr.newtubeColorProgress));
+        assertEquals(palette.progressTail, ThemeMode.color(context, R.attr.newtubeColorProgressTail));
+        assertEquals(palette.accent, ThemeMode.color(context, R.attr.colorPrimary));
+        assertEquals(palette.accentDark, ThemeMode.color(context, R.attr.colorPrimaryDark));
+        assertEquals(palette.onAccent, ThemeMode.color(context, R.attr.colorOnPrimary));
+    }
+
+    private static void assertGeneratedAccentOverlays(boolean night) {
+        Resources resources = RuntimeEnvironment.getApplication().getResources();
+        TypedArray overlays = resources.obtainTypedArray(R.array.newtube_accent_overlays);
+        try {
+            assertEquals(360 / AccentPalette.HUE_STEP, overlays.length());
+            for (int i = 0; i < overlays.length(); i++) {
+                int hue = i * AccentPalette.HUE_STEP;
+                int style = overlays.getResourceId(i, 0);
+                assertTrue("overlay " + i, style != 0);
+                Context context = themed(R.style.Theme_NewTube);
+                context.getTheme().applyStyle(style, true);
+                AccentPalette palette = AccentPalette.of(hue, night);
+                String label = "hue=" + hue + " night=" + night;
+                assertEquals(label, hue, attrInt(context, R.attr.newtubeAccentHue));
+                assertEquals(label, palette.accent, ThemeMode.color(context, R.attr.newtubeColorAccent));
+                assertEquals(label, palette.onAccent, ThemeMode.color(context, R.attr.newtubeColorOnAccent));
+                assertEquals(label, palette.accentText,
+                        ThemeMode.color(context, R.attr.newtubeColorAccentText));
+                assertEquals(label, palette.progress, ThemeMode.color(context, R.attr.newtubeColorProgress));
+                assertEquals(label, palette.progressTail,
+                        ThemeMode.color(context, R.attr.newtubeColorProgressTail));
+                assertEquals(label, palette.accent, ThemeMode.color(context, R.attr.colorPrimary));
+                assertEquals(label, palette.onAccent, ThemeMode.color(context, R.attr.colorOnPrimary));
+                assertEquals(label, palette.accentDark, ThemeMode.color(context, R.attr.colorPrimaryDark));
+            }
+        } finally {
+            overlays.recycle();
+        }
+    }
+
+    private static String findDirectColourRefs(java.util.regex.Pattern direct) throws java.io.IOException {
         java.io.File res = new java.io.File("src/stmobile/res");
         assertTrue("run from the module directory: " + res.getAbsolutePath(), res.isDirectory());
         StringBuilder offenders = new StringBuilder();
@@ -228,7 +374,16 @@ public class MobileThemeTest {
                 }
             }
         }
-        assertEquals("use ?attr/newtubeColor* instead", "", offenders.toString());
+        return offenders.toString();
+    }
+
+    private static int attrInt(Context context, int attr) {
+        android.util.TypedValue value = new android.util.TypedValue();
+        assertTrue("missing attr " + attr, context.getTheme().resolveAttribute(attr, value, true));
+        assertTrue("attr " + attr + " type=" + value.type,
+                value.type == android.util.TypedValue.TYPE_INT_DEC
+                        || value.type == android.util.TypedValue.TYPE_INT_HEX);
+        return value.data;
     }
 
     private static int cardColor(Context context) {

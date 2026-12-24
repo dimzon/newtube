@@ -23,6 +23,7 @@ import com.liskovsoft.smartyoutubetv2.common.utils.ClickbaitRemover;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 import com.newtube.mobile.CardMenuMigration;
+import com.newtube.mobile.ui.common.AccentPickerDialog;
 import com.newtube.mobile.ui.common.FontMode;
 import com.newtube.mobile.ui.common.MobileSnackbar;
 import com.newtube.mobile.ui.common.ThemeMode;
@@ -65,6 +66,9 @@ final class AppPages {
                 context.getString(R.string.mobile_theme_pure_black_summary),
                 ThemeMode::isPureBlack, on -> ThemeMode.setPureBlack(context, on))
                 .enabledWhen(() -> ThemeMode.get() != ThemeMode.LIGHT));
+        rows.add(SettingsRow.action(context.getString(R.string.mobile_settings_accent),
+                context.getString(R.string.mobile_settings_accent_summary, ThemeMode.getAccentHue()),
+                page -> AccentPickerDialog.show(page.requireActivity(), page::rebuild)));
 
         LanguageSettingsPresenter language = LanguageSettingsPresenter.instance(context);
         rows.add(SettingsRow.fromRadio(language.createLanguageCategory(),
