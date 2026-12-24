@@ -45,6 +45,7 @@ public final class VotTokenDialog {
         // below for users who already have a token from another VOT client.
         MaterialButton login = new MaterialButton(activity);
         login.setText(R.string.vot_yandex_login);
+        login.setTextColor(android.graphics.Color.WHITE);
         login.setAllCaps(false);
         LinearLayout.LayoutParams loginLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
