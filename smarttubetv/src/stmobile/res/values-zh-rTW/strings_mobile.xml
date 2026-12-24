@@ -147,11 +147,11 @@
     <string name="mobile_signin_title">登入</string>
     <string name="mobile_signin_lead">連結您的 Google 帳戶，取得您的訂閱、播放清單與觀看紀錄。</string>
     <string name="mobile_signin_step1_title">點按「使用 Google 繼續」</string>
-    <string name="mobile_signin_step1_caption">Google 的登入頁面會直接在這裡開啟。</string>
+    <string name="mobile_signin_step1_caption">Google 的登入頁面會在瀏覽器中開啟。</string>
     <string name="mobile_signin_step2_title">選擇您的帳戶並允許存取</string>
     <string name="mobile_signin_step2_caption">頁面可能會提到電視或其他裝置 — 這是正常的：NewTube 會以與電視相同的方式登入，因此您的密碼不會經過應用程式。</string>
     <string name="mobile_signin_step3_title">回到 NewTube</string>
-    <string name="mobile_signin_step3_caption">登入會自動完成 — 您不需要做其他事情。</string>
+    <string name="mobile_signin_step3_caption">回到 NewTube 後，登入就會完成。</string>
     <string name="mobile_signin_code_label">Google 會顯示這組代碼 — 請確認是否相符：</string>
     <string name="mobile_signin_copy_hint">點按代碼即可複製</string>
     <string name="mobile_signin_code_copied">已將代碼複製到剪貼簿</string>
@@ -159,7 +159,7 @@
     <string name="mobile_signin_manual_hint">按鈕沒有反應？請在任何瀏覽器開啟此網址並輸入代碼：</string>
     <string name="mobile_signin_notification">正在透過 Google 登入…</string>
     <string name="mobile_signin_waiting_title">正在等待 Google…</string>
-    <string name="mobile_signin_waiting_caption">請在 Google 頁面完成操作：選擇您的帳戶並允許存取。您會在這裡自動登入。</string>
+    <string name="mobile_signin_waiting_caption">請在 Google 頁面完成操作：選擇您的帳戶並允許存取。接著回到 NewTube — 登入會在這裡完成。</string>
     <string name="mobile_signin_reopen_button">重新開啟登入頁面</string>
     <string name="mobile_signin_success">您已登入！</string>
     <string name="mobile_signin_error">無法完成登入。請檢查連線後再試一次 — 您會取得新的代碼。</string>

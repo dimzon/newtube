@@ -44,7 +44,6 @@ import android.view.WindowManager;
 import android.view.inputmethod.BaseInputConnection;
 
 import androidx.annotation.NonNull;
-import androidx.browser.customtabs.CustomTabsClient;
 import androidx.browser.customtabs.CustomTabsIntent;
 import androidx.core.app.NotificationCompat;
 import androidx.core.content.ContextCompat;
@@ -500,26 +499,18 @@ public class Utils {
     }
 
     /**
-     * Like {@link #openLinkExt} but pins the Custom Tab to an actual BROWSER package, so a
-     * verified app-link handler (the YouTube app claims youtube.com) cannot intercept the URL
-     * into its own task. The device-code sign-in flow needs this: the approval page must live
-     * in OUR task for the success auto-return (CLEAR_TOP self-relaunch) to dismiss it and bring
-     * the user straight back. Falls back to the normal resolution when no Custom-Tabs-capable
-     * browser exists.
+     * Opens a link in the system's default browser as its own task (plain ACTION_VIEW with
+     * NEW_TASK, no Custom Tab and no package pinning), so sign-in approval happens in the browser,
+     * not inside this app's task. Returns false when no browser could be launched.
      */
-    public static void openLinkInBrowserTab(Context context, String url) {
+    public static boolean openLinkInExternalBrowser(Context context, String url) {
         try {
-            String browserPackage = CustomTabsClient.getPackageName(context, null);
-            if (browserPackage == null) {
-                openLinkExt(context, url);
-                return;
-            }
-
-            CustomTabsIntent customTabsIntent = new CustomTabsIntent.Builder().build();
-            customTabsIntent.intent.setPackage(browserPackage);
-            customTabsIntent.launchUrl(context, Uri.parse(url));
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(intent);
+            return true;
         } catch (Exception e) {
-            openLinkExt(context, url);
+            return false;
         }
     }
 

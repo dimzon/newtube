@@ -159,11 +159,11 @@
     <string name="mobile_signin_title">تسجيل الدخول</string>
     <string name="mobile_signin_lead">اربط حساب Google للحصول على اشتراكاتك وقوائم التشغيل وسجلّك.</string>
     <string name="mobile_signin_step1_title">اضغط على «المتابعة باستخدام Google»</string>
-    <string name="mobile_signin_step1_caption">تُفتح صفحة تسجيل الدخول من Google هنا مباشرةً.</string>
+    <string name="mobile_signin_step1_caption">تُفتح صفحة تسجيل الدخول من Google في المتصفح.</string>
     <string name="mobile_signin_step2_title">اختر حسابك واسمح بالوصول</string>
     <string name="mobile_signin_step2_caption">قد تذكر الصفحة تلفازًا أو جهازًا آخر — هذا طبيعي: يسجّل NewTube الدخول بالطريقة نفسها التي يسجّل بها التلفاز، لذا لا تصل كلمة المرور إلى التطبيق أبدًا.</string>
     <string name="mobile_signin_step3_title">عُد إلى NewTube</string>
-    <string name="mobile_signin_step3_caption">يكتمل تسجيل الدخول من تلقاء نفسه — لا شيء آخر عليك فعله.</string>
+    <string name="mobile_signin_step3_caption">يكتمل تسجيل الدخول عند عودتك إلى NewTube.</string>
     <string name="mobile_signin_code_label">سيعرض Google هذا الرمز — تحقق من تطابقه:</string>
     <string name="mobile_signin_copy_hint">اضغط على الرمز لنسخه</string>
     <string name="mobile_signin_code_copied">تم نسخ الرمز إلى الحافظة</string>
@@ -171,7 +171,7 @@
     <string name="mobile_signin_manual_hint">الزر لا يعمل؟ افتح هذا العنوان في أي متصفح وأدخل الرمز:</string>
     <string name="mobile_signin_notification">جارٍ تسجيل الدخول باستخدام Google…</string>
     <string name="mobile_signin_waiting_title">بانتظار Google…</string>
-    <string name="mobile_signin_waiting_caption">أكمل الإجراء في صفحة Google: اختر حسابك واسمح بالوصول. سيتم تسجيل دخولك هنا تلقائيًا.</string>
+    <string name="mobile_signin_waiting_caption">أكمل الإجراء في صفحة Google: اختر حسابك واسمح بالوصول. ثم عُد إلى NewTube — سيتم تسجيل دخولك هنا.</string>
     <string name="mobile_signin_reopen_button">إعادة فتح صفحة تسجيل الدخول</string>
     <string name="mobile_signin_success">تم تسجيل دخولك!</string>
     <string name="mobile_signin_error">تعذّر إكمال تسجيل الدخول. تحقق من اتصالك وحاول مرة أخرى — ستحصل على رمز جديد.</string>

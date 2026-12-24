@@ -19,20 +19,17 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
 
 /**
  * Short-lived foreground service that keeps the sign-in token poll alive while the user is away
- * approving the device code in the browser Custom Tab (or wherever the hand-off ended).
+ * approving the device code in the external browser.
  *
- * <p>Why it exists: the moment another activity fully covers the app, Android puts the process in
- * the cached tier and suspends its network (verified on the Pixel: the 3-second poll produced
- * nothing for 40+ s behind the tab, then succeeded within 1 s of the tab closing). Without
- * network the poll cannot observe the approval, so the success auto-return
- * ({@link MobileSignInActivity#showSuccess}) never fires while the tab is up - the exact moment
- * it is for. A foreground service exempts the process from freezing/network suspension, so the
- * poll lands behind the tab and the CLEAR_TOP relaunch pops the user straight back.
+ * <p>Why it exists: the moment another task fully covers the app, Android may put the process in
+ * the cached tier and suspend its network, which stalls the 3-second poll until the user returns.
+ * A foreground service exempts the process from freezing/network suspension where the platform
+ * honours it; if the OEM still suspends it, the poll catches up when the user returns to the app.
  *
- * <p>Lifecycle: started when the user opens the approval page, stopped on success/error/screen
- * exit. Declared {@code shortService} (API 34+ semantics: ~3 min budget, then {@link #onTimeout})
- * - the dance is far shorter; on timeout we just stop and sign-in falls back to completing on
- * the user's return, the pre-service behavior.
+ * <p>The ongoing notification's PendingIntent brings the sign-in screen back to the front, so
+ * the user has a one-tap way back from the browser. Lifecycle: started before launching the
+ * browser, stopped on success/error/screen exit. Declared {@code shortService} (API 34+ semantics:
+ * ~3 min budget, then {@link #onTimeout}) - on timeout we just stop and sign-in finishes on return.
  */
 public class MobileSignInKeepaliveService extends Service {
     private static final String CHANNEL_ID = "newtube_signin";
@@ -43,7 +40,7 @@ public class MobileSignInKeepaliveService extends Service {
             ContextCompat.startForegroundService(
                     context, new Intent(context, MobileSignInKeepaliveService.class));
         } catch (Exception e) {
-            // Not being allowed to start (weird OEM state) only costs the auto-return nicety.
+            // Not being allowed to start (weird OEM state) only costs the background-poll keepalive.
         }
     }
 

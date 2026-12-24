@@ -3,7 +3,6 @@ package com.newtube.mobile.ui.signin;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
-import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.View;
@@ -42,17 +41,14 @@ import com.newtube.mobile.ui.common.MobileActivity;
  * <ul>
  *   <li>{@code LOADING}: spinner until the first code arrives ({@link #showCode}).</li>
  *   <li>{@code READY}: steps + code row + "Continue with Google" (opens the code-prefilled
- *       {@code https://accounts.google.com/device?user_code=<code>} page via {@link Utils#openLinkExt} -
- *       a Custom Tab in OUR OWN task, unless the installed YouTube app intercepts the link
- *       into its own task with a native approval sheet).</li>
+ *       {@code https://accounts.google.com/device?user_code=<code>} page in the system's
+ *       default browser (its own task, outside this app).</li>
  *   <li>{@code WAITING}: entered when the user opens the approval page - spinner, the code to
- *       match, and a re-open button for a dismissed tab.</li>
- *   <li>{@code SUCCESS}: the 3-second token poll landed. {@link #showSuccess()} relaunches this
- *       activity {@code CLEAR_TOP|SINGLE_TOP}, which pops the Custom Tab sitting above it in the
- *       same task (the standard OAuth auto-return trick; allowed from the background because this
- *       activity is in the foreground task's back stack - silently blocked in the YouTube-app
- *       path, where the presenter's toast is the feedback and the user returns manually). Shows
- *       the checkmark briefly once resumed, then finishes.</li>
+ *       match, and a re-open button for a dismissed browser.</li>
+ *   <li>{@code SUCCESS}: the 3-second token poll landed. Shows the checkmark; when the user is
+ *       back in the app (or already here) it lingers briefly and finishes to Browse. No background
+ *       self-relaunch: the browser task stays untouched and the user returns via Back/Recents or
+ *       the sign-in notification.</li>
  *   <li>{@code ERROR}: human-readable headline + raw-detail line + "Try again" minting a FRESH
  *       code (a failed sign-in is never resumed - the old code may be expired anyway).</li>
  * </ul>
@@ -150,13 +146,6 @@ public class MobileSignInActivity extends MobileActivity implements SignInView {
         super.onPause();
     }
 
-    @Override
-    protected void onNewIntent(Intent intent) {
-        // CLEAR_TOP|SINGLE_TOP self-relaunch from showSuccess() lands here after popping the
-        // Custom Tab - the success state is already rendered, nothing to do.
-        super.onNewIntent(intent);
-    }
-
     /**
      * NEWTUBE(theme): not recreated for a theme change - that would stop the keep-alive and mint a
      * new device code while Google may still be approving the old one (the tab covers us then).
@@ -223,18 +212,6 @@ public class MobileSignInActivity extends MobileActivity implements SignInView {
 
             MobileSignInKeepaliveService.stop(this);
             applyState(State.SUCCESS);
-
-            // Pop the Custom Tab sitting above us in this task and bring the checkmark forward.
-            // In the YouTube-app interception path this start is silently blocked (other task is
-            // foreground) - the presenter's "signed in" toast covers that; the user returning
-            // manually still lands on this success state.
-            try {
-                Intent intent = new Intent(this, MobileSignInActivity.class);
-                intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-                startActivity(intent);
-            } catch (Exception e) {
-                // Not fatal: worst case the user returns manually.
-            }
 
             if (mResumed) {
                 scheduleFinish();
@@ -308,24 +285,25 @@ public class MobileSignInActivity extends MobileActivity implements SignInView {
     }
 
     private void openSignInUrl() {
-        // Prefer the full URL (code pre-filled). Custom Tab / system browser, like the TV
-        // "Login from browser" action does with the full URL.
+        // Prefer the full URL (code pre-filled). Open it in the normal external browser, like
+        // the TV "Login from browser" action does with the full URL.
         String url = !TextUtils.isEmpty(mFullSignInUrl) ? mFullSignInUrl : mSignInUrl;
         if (TextUtils.isEmpty(url)) {
             return;
         }
 
-        // Browser-pinned tab: an unpinned ACTION_VIEW lets the installed YouTube app (verified
-        // youtube.com app-link) hijack the approval into ITS task, stranding the user there and
-        // defeating the success auto-return. Pinning keeps the page in our task.
-        Utils.openLinkInBrowserTab(this, url);
-
-        // Keep the token poll's network alive while the tab covers us (cached apps get their
-        // network suspended, which would stall the poll - and the auto-return - until return).
+        // Keep the token poll's network alive while the user approves in the browser. Start the
+        // service before leaving: Android 12+ may reject a background FGS start once the browser
+        // covers us. The ongoing notification's tap returns directly to the sign-in screen.
         MobileSignInKeepaliveService.start(this);
 
+        if (!Utils.openLinkInExternalBrowser(this, url)) {
+            MobileSignInKeepaliveService.stop(this);
+            return;
+        }
+
         // The approval hand-off started - swap the steps for the waiting state (the poll
-        // completes the flow; the button there re-opens a dismissed tab).
+        // completes the flow; the button there re-opens the sign-in page in the browser).
         if (mState == State.READY) {
             applyState(State.WAITING);
         }

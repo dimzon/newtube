@@ -30,11 +30,11 @@
     <string name="mobile_signin_title">Iniciar sesión</string>
     <string name="mobile_signin_lead">Conecta tu cuenta de Google para ver tus suscripciones, listas e historial.</string>
     <string name="mobile_signin_step1_title">Toca “Continuar con Google”</string>
-    <string name="mobile_signin_step1_caption">La página de Google se abre aquí mismo.</string>
+    <string name="mobile_signin_step1_caption">La página de Google se abre en tu navegador.</string>
     <string name="mobile_signin_step2_title">Elige tu cuenta y permite el acceso</string>
     <string name="mobile_signin_step2_caption">La página puede mencionar una TV u otro dispositivo — es normal: NewTube inicia sesión igual que una TV, así tu contraseña nunca pasa por la app.</string>
     <string name="mobile_signin_step3_title">Vuelve a NewTube</string>
-    <string name="mobile_signin_step3_caption">La sesión se completa sola — no hay que hacer nada más.</string>
+    <string name="mobile_signin_step3_caption">La sesión se completa cuando vuelves a NewTube.</string>
     <string name="mobile_signin_code_label">Google mostrará este código — comprueba que coincide:</string>
     <string name="mobile_signin_copy_hint">Toca el código para copiarlo</string>
     <string name="mobile_signin_code_copied">Código copiado al portapapeles</string>
@@ -42,7 +42,7 @@
     <string name="mobile_signin_manual_hint">¿No funciona el botón? Abre esta dirección en cualquier navegador e introduce el código:</string>
     <string name="mobile_signin_notification">Iniciando sesión con Google…</string>
     <string name="mobile_signin_waiting_title">Esperando a Google…</string>
-    <string name="mobile_signin_waiting_caption">Termina en la página de Google: elige tu cuenta y permite el acceso. La sesión se iniciará aquí automáticamente.</string>
+    <string name="mobile_signin_waiting_caption">Termina en la página de Google: elige tu cuenta y permite el acceso. Luego vuelve a NewTube — la sesión se completará aquí.</string>
     <string name="mobile_signin_reopen_button">Volver a abrir la página</string>
     <string name="mobile_signin_success">¡Sesión iniciada!</string>
     <string name="mobile_signin_error">No se pudo completar el inicio de sesión. Comprueba tu conexión y vuelve a intentarlo — recibirás un código nuevo.</string>

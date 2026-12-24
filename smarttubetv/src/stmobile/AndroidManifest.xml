@@ -258,8 +258,9 @@
 
         <!--
           Sign-in keep-alive (shortService): keeps the device-code token poll's network alive
-          while the browser Custom Tab covers the app, so the success auto-return can fire
-          behind the tab. Started on approval hand-off, stopped on success/error/exit.
+          while the user approves in the external browser; its ongoing notification brings the
+          sign-in screen back to the front. Started before launching the browser, stopped on
+          success/error/exit. If the OEM suspends it, the poll catches up on return.
         -->
         <service
             android:name="com.newtube.mobile.ui.signin.MobileSignInKeepaliveService"

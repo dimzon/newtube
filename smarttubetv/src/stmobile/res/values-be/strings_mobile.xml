@@ -133,11 +133,11 @@
     <string name="mobile_signin_title">Увайсці</string>
     <string name="mobile_signin_lead">Падключыце ўліковы запіс Google, каб карыстацца сваімі падпіскамі, плэйлістамі і гісторыяй.</string>
     <string name="mobile_signin_step1_title">Націсніце «Працягнуць з Google»</string>
-    <string name="mobile_signin_step1_caption">Тут жа адкрыецца старонка ўваходу Google.</string>
+    <string name="mobile_signin_step1_caption">Старонка ўваходу Google адкрыецца ў браўзеры.</string>
     <string name="mobile_signin_step2_title">Выберыце ўліковы запіс і дазвольце доступ</string>
     <string name="mobile_signin_step2_caption">На старонцы можа згадвацца тэлевізар або іншая прылада — гэта нармальна: NewTube выконвае ўваход гэтак жа, як тэлевізар, таму ваш пароль ніколі не трапляе ў праграму.</string>
     <string name="mobile_signin_step3_title">Вярніцеся ў NewTube</string>
-    <string name="mobile_signin_step3_caption">Уваход завершыцца аўтаматычна — больш нічога рабіць не трэба.</string>
+    <string name="mobile_signin_step3_caption">Уваход завершыцца, калі вы вернецеся ў NewTube.</string>
     <string name="mobile_signin_code_label">Google пакажа гэты код — праверце, што ён супадае:</string>
     <string name="mobile_signin_copy_hint">Націсніце на код, каб скапіраваць яго</string>
     <string name="mobile_signin_code_copied">Код скапіраваны ў буфер абмену</string>
@@ -145,7 +145,7 @@
     <string name="mobile_signin_manual_hint">Кнопка не працуе? Адкрыйце гэты адрас у любым браўзеры і ўвядзіце код:</string>
     <string name="mobile_signin_notification">Уваход праз Google\u2026</string>
     <string name="mobile_signin_waiting_title">Чакаем Google\u2026</string>
-    <string name="mobile_signin_waiting_caption">Завяршыце ўваход на старонцы Google: выберыце ўліковы запіс і дазвольце доступ. Тут вы ўвойдзеце аўтаматычна.</string>
+    <string name="mobile_signin_waiting_caption">Завяршыце ўваход на старонцы Google: выберыце ўліковы запіс і дазвольце доступ. Затым верніцеся ў NewTube — уваход завершыцца тут.</string>
     <string name="mobile_signin_reopen_button">Зноў адкрыць старонку ўваходу</string>
     <string name="mobile_signin_success">Вы ўвайшлі!</string>
     <string name="mobile_signin_error">Не ўдалося завяршыць уваход. Праверце падключэнне і паспрабуйце яшчэ раз — вы атрымаеце новы код.</string>
