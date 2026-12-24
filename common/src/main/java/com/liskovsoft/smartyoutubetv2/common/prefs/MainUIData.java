@@ -585,6 +585,7 @@ public class MainUIData extends DataChangeBase {
         mCardPreviewType = CARD_PREVIEW_DISABLED;
         mIsUnlocalizedTitlesEnabled = false;
         mUiTweaks = UI_TWEAK_DEFAULT;
+        mSchema = 1;
     }
 
     public void persistNow() {

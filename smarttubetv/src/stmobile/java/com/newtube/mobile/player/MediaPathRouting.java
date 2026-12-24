@@ -21,9 +21,12 @@ import java.net.Proxy;
 import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
@@ -339,14 +342,17 @@ final class MediaPathRouting {
                 return;
             }
             CacheDatabase cache = CacheDatabase.instance(context);
+            Map<String, String> values = new HashMap<>();
+            Set<String> removals = new HashSet<>();
             if (snapshot == null) {
-                cache.removeValue(KEY_VERDICTS);
+                removals.add(KEY_VERDICTS);
             } else {
-                cache.putValue(KEY_VERDICTS, snapshot);
+                values.put(KEY_VERDICTS, snapshot);
             }
             if (lastOff != null) {
-                cache.putValue(KEY_LAST_OFF, lastOff);
+                values.put(KEY_LAST_OFF, lastOff);
             }
+            cache.putValues(values, removals);
         }
 
         @Nullable

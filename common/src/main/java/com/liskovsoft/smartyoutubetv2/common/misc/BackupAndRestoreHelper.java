@@ -183,13 +183,11 @@ public class BackupAndRestoreHelper implements OnResult {
         backupDir.mkdirs();
 
         if (ZipHelper2.hasRootDir(tempZip, "userdata")) {
-            // Current layout: zip root is "userdata/" -> <external>/data/<pkg>/Backup/userdata/
+            // Zip root is "userdata/" -> <external>/data/<pkg>/Backup/userdata/
             ZipHelper2.unzip(tempZip, backupDir);
-        } else if (ZipHelper2.hasRootDir(tempZip, "data")) {
-            // Previous layout: zip root was "data/"; unpacked into the app's media folder.
-            ZipHelper2.unzip(tempZip, FileHelpers.getExternalMediaDirectory(mContext));
         } else {
-            ZipHelper2.unzip(tempZip, backupDir);
+            // Old layouts are intentionally not migrated; leave no half-restored backup.
+            FileHelpers.delete(backupDir);
         }
 
         // Delete the temporary ZIP

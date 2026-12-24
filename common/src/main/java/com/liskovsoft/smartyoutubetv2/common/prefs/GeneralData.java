@@ -706,6 +706,7 @@ public class GeneralData {
         mGDriveBackupFreqDays = -1;
         mLocalDriveBackupFreqDays = 1;
         mIsRemapSToSpeedToggleEnabled = true;
+        mSchema = 1;
     }
 
     public void persistNow() {

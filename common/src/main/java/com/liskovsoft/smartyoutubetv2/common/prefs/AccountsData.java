@@ -9,6 +9,7 @@ import com.google.gson.annotations.Expose;
 import com.google.gson.annotations.SerializedName;
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.sharedutils.mylogger.Log;
+import com.liskovsoft.sharedutils.storage.SecureAccounts;
 import com.liskovsoft.sharedutils.storage.SecureJson;
 import com.liskovsoft.sharedutils.storage.StoragePaths;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
@@ -21,8 +22,6 @@ import java.util.Map;
 @Keep
 public class AccountsData implements AccountChangeListener {
     private static final String TAG = AccountsData.class.getSimpleName();
-    private static final String SETTINGS_FILE = "accounts.json";
-    private static final String SECTION = "passwords";
     @SuppressLint("StaticFieldLeak")
     private static AccountsData sInstance;
     private final File mFile;
@@ -54,7 +53,7 @@ public class AccountsData implements AccountChangeListener {
     }
 
     private AccountsData(Context context) {
-        mFile = StoragePaths.secureFile(context, SETTINGS_FILE);
+        mFile = StoragePaths.secureFile(context, SecureAccounts.FILE_NAME);
         MediaServiceManager.instance().addAccountListener(this);
         restoreState();
     }
@@ -126,7 +125,7 @@ public class AccountsData implements AccountChangeListener {
         loadDefaults();
 
         try {
-            SecureJson.readSectionInto(mFile, SECTION, this);
+            SecureJson.readSectionInto(mFile, SecureAccounts.SECTION_PASSWORDS, this);
         } catch (Exception | LinkageError e) {
             Log.e(TAG, "restoreState: cannot parse stored data, using defaults: %s", e);
             loadDefaults();
@@ -143,7 +142,7 @@ public class AccountsData implements AccountChangeListener {
     }
 
     private void persistState() {
-        SecureJson.writeSection(mFile, SECTION, this);
+        SecureJson.writeSection(mFile, SecureAccounts.SECTION_PASSWORDS, this);
     }
 
     private String getAccountName() {

@@ -44,9 +44,9 @@ public final class PlaybackIdentityPrefsStore implements PlaybackIdentityBook.St
     public void save(@Nullable String snapshot) {
         CacheDatabase db = CacheDatabase.instance(mContext);
         if (snapshot == null) {
-            db.removeValue(mKey);
+            db.removeValueAsync(mKey);
         } else {
-            db.putValue(mKey, snapshot);
+            db.putValueAsync(mKey, snapshot);
         }
     }
 }

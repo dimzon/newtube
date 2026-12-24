@@ -121,6 +121,19 @@ public class JsonPrefsRoundTripTest {
     }
 
     @Test
+    public void playerDataBrokenJsonResetsBufferFlags() {
+        JsonStore.write(StoragePaths.settingsFile(mContext, "player.json"),
+                "{\"bufferDefaultAligned\":true,\"bufferDefaultAlignedV2\":true,\"bufferUserChosen\":true, broken");
+
+        PlayerData data = PlayerData.instance(mContext);
+
+        assertFalse(data.isBufferDefaultAligned());
+        assertFalse(data.isBufferDefaultAlignedV2());
+        assertFalse(data.isBufferUserChosen());
+        assertEquals(PlayerData.BUFFER_MEDIUM, data.getVideoBufferType());
+    }
+
+    @Test
     public void sponsorBlockDataRoundTrip() {
         SponsorBlockData data = SponsorBlockData.instance(mContext);
         data.setSponsorBlockEnabled(false);

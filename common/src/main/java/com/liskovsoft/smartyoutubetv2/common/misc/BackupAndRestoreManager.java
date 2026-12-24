@@ -143,12 +143,19 @@ public class BackupAndRestoreManager implements MotherActivity.OnPermissions {
             return;
         }
 
+        Thread worker = new Thread(() -> backupDataInt(currentBackup), "BackupData");
+        worker.setDaemon(true);
+        worker.start();
+    }
+
+    private void backupDataInt(File currentBackup) {
         if (hasAccessOnlyToAppFolders()) {
             flushPrefsAndCloseDatabases();
             try {
                 mHelper.exportAppMediaFolder();
             } finally {
                 DatabaseRegistry.reopenAll();
+                DatabaseRegistry.endExclusiveAccess();
             }
         } else {
             backupToDir(currentBackup);
@@ -174,15 +181,24 @@ public class BackupAndRestoreManager implements MotherActivity.OnPermissions {
             }
         } finally {
             DatabaseRegistry.reopenAll();
+            DatabaseRegistry.endExclusiveAccess();
         }
     }
 
     private void flushPrefsAndCloseDatabases() {
         Utils.persistDataSync(mContext);
+        DatabaseRegistry.flushDeferredWrites();
+        DatabaseRegistry.beginExclusiveAccess();
         DatabaseRegistry.closeAll();
     }
 
     private void restoreData(String backupName) {
+        Thread worker = new Thread(() -> restoreDataInt(backupName), "RestoreData");
+        worker.setDaemon(true);
+        worker.start();
+    }
+
+    private void restoreDataInt(String backupName) {
         Log.d(TAG, "App just updated. Restoring data...");
 
         File currentBackup = getBackupCheck(backupName);
@@ -191,13 +207,15 @@ public class BackupAndRestoreManager implements MotherActivity.OnPermissions {
 
         if (userDataBackupDir == null || FileHelpers.isEmpty(userDataBackupDir)) {
             Log.d(TAG, "Oops. Backup folder is empty.");
-            MessageHelpers.showLongMessage(mContext, "Oops. Backup folder is empty.");
+            new Handler(mContext.getMainLooper()).post(() ->
+                    MessageHelpers.showLongMessage(mContext, "Oops. Backup folder is empty."));
             return;
         }
 
         File userDataDir = StoragePaths.userDataDir(mContext);
-        DatabaseRegistry.closeAll();
+        DatabaseRegistry.beginExclusiveAccess();
         try {
+            DatabaseRegistry.closeAll();
             if (userDataDir.isDirectory()) {
                 // remove old data
                 FileHelpers.delete(userDataDir);
@@ -205,13 +223,15 @@ public class BackupAndRestoreManager implements MotherActivity.OnPermissions {
             FileHelpers.copy(userDataBackupDir, userDataDir);
         } finally {
             DatabaseRegistry.reopenAll();
+            DatabaseRegistry.endExclusiveAccess();
         }
 
-        MessageHelpers.showMessage(mContext, R.string.msg_done);
-
-        // NOTE: Don't restart the app, just kill. The reboot will broke the files.
-        // To apply settings we need to kill the app
-        new Handler(mContext.getMainLooper()).postDelayed(() -> Runtime.getRuntime().exit(0), 1_000);
+        new Handler(mContext.getMainLooper()).post(() -> {
+            MessageHelpers.showMessage(mContext, R.string.msg_done);
+            // NOTE: Don't restart the app, just kill. The reboot will broke the files.
+            // To apply settings we need to kill the app
+            new Handler(mContext.getMainLooper()).postDelayed(() -> Runtime.getRuntime().exit(0), 1_000);
+        });
     }
 
     private void verifyStoragePermissionsAndReturn() {

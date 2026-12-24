@@ -11,6 +11,7 @@ import com.google.gson.annotations.Expose;
 import com.google.gson.annotations.SerializedName;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.storage.JsonStore;
+import com.liskovsoft.sharedutils.storage.SecureAccounts;
 import com.liskovsoft.sharedutils.storage.SecureJson;
 import com.liskovsoft.sharedutils.storage.StoragePaths;
 
@@ -27,8 +28,6 @@ import java.io.File;
 @Keep
 public class VotData {
     private static final String SETTINGS_FILE = "vot.json";
-    private static final String SECURE_FILE = "accounts.json";
-    private static final String SECURE_SECTION = "vot";
     private static final String TAG = VotData.class.getSimpleName();
     private static final int DEFAULT_ORIGINAL_VOLUME_PERCENT = 5;
     private static final int DEFAULT_TRANSLATION_VOLUME_PERCENT = 100;
@@ -59,7 +58,7 @@ public class VotData {
     private VotData(Context context) {
         Context app = context.getApplicationContext();
         mFile = StoragePaths.settingsFile(app, SETTINGS_FILE);
-        mSecureFile = StoragePaths.secureFile(app, SECURE_FILE);
+        mSecureFile = StoragePaths.secureFile(app, SecureAccounts.FILE_NAME);
         restoreSettings();
         restoreToken();
     }
@@ -238,7 +237,7 @@ public class VotData {
 
     private void restoreToken() {
         try {
-            TokenState restored = SecureJson.readSectionInto(mSecureFile, SECURE_SECTION, new TokenState());
+            TokenState restored = SecureJson.readSectionInto(mSecureFile, SecureAccounts.SECTION_VOT, new TokenState());
             if (restored != null) {
                 mToken.accessToken = restored.accessToken;
                 mToken.accountId = restored.accountId;
@@ -263,7 +262,7 @@ public class VotData {
     }
 
     private synchronized void persistToken() {
-        SecureJson.writeSection(mSecureFile, SECURE_SECTION, mToken);
+        SecureJson.writeSection(mSecureFile, SecureAccounts.SECTION_VOT, mToken);
     }
 
     private static String normalizeToken(String token) {

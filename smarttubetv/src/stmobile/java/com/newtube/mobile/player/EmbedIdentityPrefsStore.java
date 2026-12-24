@@ -35,9 +35,9 @@ public final class EmbedIdentityPrefsStore implements EmbedIdentityPersistence.S
     public void save(@Nullable String snapshot) {
         CacheDatabase db = CacheDatabase.instance(mContext);
         if (snapshot == null) {
-            db.removeValue(KEY);
+            db.removeValueAsync(KEY);
         } else {
-            db.putValue(KEY, snapshot);
+            db.putValueAsync(KEY, snapshot);
         }
     }
 }

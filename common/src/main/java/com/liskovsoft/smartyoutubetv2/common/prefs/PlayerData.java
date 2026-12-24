@@ -929,6 +929,10 @@ public class PlayerData extends DataChangeBase implements PlayerConstants {
         mLastAudioLanguages = new ArrayList<>();
         mIsVideoFlipEnabled = false;
         mIsAudioDelayEnabled = false;
+        mSchema = 1;
+        mBufferDefaultAligned = false;
+        mBufferDefaultAlignedV2 = false;
+        mBufferUserChosen = false;
     }
 
     public void persistNow() {

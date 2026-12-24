@@ -896,6 +896,7 @@ public class MobileMainApplication extends MainApplication {
         // its /player + JS parse never race the launch-critical /browse chain; init() restores
         // the persisted warm flag and arms a 15s fallback for offline/deep-link launches. See
         // SessionWarmup for the locking/caching guarantees. TV never calls this.
+        com.newtube.mobile.player.Media3SourceFactory.warmUp(this);
         if (!offlineBenchmark) SessionWarmup.init(this);
 
         // FEED SNAPSHOTS (mobile-only): the grids repaint their last-known content instantly
@@ -1040,8 +1041,8 @@ public class MobileMainApplication extends MainApplication {
         super.onTrimMemory(level);
 
         if (level == TRIM_MEMORY_UI_HIDDEN) {
-            // Best-effort flush for Android Auto Backup: synchronous JSON writes + WAL checkpoint.
-            com.liskovsoft.smartyoutubetv2.common.utils.Utils.persistDataSync(this);
+            // Best-effort flush for Android Auto Backup off the main thread: JSON writes + WAL checkpoint.
+            com.liskovsoft.smartyoutubetv2.common.utils.Utils.persistDataAsync(this);
         }
         if (level >= TRIM_MEMORY_RUNNING_LOW) {
             if (level != TRIM_MEMORY_UI_HIDDEN) {

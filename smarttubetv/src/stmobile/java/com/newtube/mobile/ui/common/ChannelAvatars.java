@@ -477,9 +477,17 @@ public final class ChannelAvatars {
             context = sAppContext;
         }
         long startMs = SystemClock.uptimeMillis();
-        CacheDatabase db = CacheDatabase.instance(context);
-        List<String[]> avatars = db.loadChannelAvatars();
-        List<String[]> videos = db.loadVideoChannels();
+        List<String[]> avatars;
+        List<String[]> videos;
+        try {
+            CacheDatabase db = CacheDatabase.instance(context);
+            avatars = db.loadChannelAvatars();
+            videos = db.loadVideoChannels();
+        } catch (RuntimeException e) {
+            Log.d(TAG, "Avatar cache read failed: %s", e.getMessage());
+            avatars = new ArrayList<>();
+            videos = new ArrayList<>();
+        }
         synchronized (ChannelAvatars.class) {
             for (String[] fields : avatars) {
                 if (fields == null || fields[0] == null || sAvatars.containsKey(fields[0])) {
@@ -530,7 +538,11 @@ public final class ChannelAvatars {
             }
         }
         if (context != null) {
-            CacheDatabase.instance(context).replaceChannelAvatars(avatars, videos);
+            try {
+                CacheDatabase.instance(context).replaceChannelAvatars(avatars, videos);
+            } catch (RuntimeException e) {
+                Log.d(TAG, "Avatar cache write failed: %s", e.getMessage());
+            }
         }
     }
 }

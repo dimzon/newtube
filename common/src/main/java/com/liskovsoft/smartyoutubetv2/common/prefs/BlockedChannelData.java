@@ -8,6 +8,8 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.sharedutils.mylogger.Log;
+import com.liskovsoft.sharedutils.storage.DatabaseRegistry;
 import com.liskovsoft.sharedutils.storage.LibraryDatabase;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
@@ -15,12 +17,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class BlockedChannelData {
+    private static final String TAG = BlockedChannelData.class.getSimpleName();
     private static final String BLOCKED_CHANNEL_DATA = "blocked_channel_data";
     @SuppressLint("StaticFieldLeak")
     private static BlockedChannelData sInstance;
     private final LibraryDatabase mDatabase;
     private List<Channel> mChannels;
-    private final Runnable mPersistStateInt = this::persistStateInt;
+    private final Runnable mPersistStateInt = this::persistStateAsync;
     private final List<BlockedChannelListener> mListeners = new ArrayList<>();
 
     private static class Channel {
@@ -47,7 +50,7 @@ public class BlockedChannelData {
                 }
 
                 if (channelId != null && channel.channelId != null) {
-                    return Helpers.equals(channel, channel.channelId);
+                    return Helpers.equals(channelId, channel.channelId);
                 }
             }
 
@@ -165,19 +168,32 @@ public class BlockedChannelData {
     }
 
     public void persistNowSync() {
-        persistStateInt();
+        saveRows(snapshotRows());
     }
 
     private void persistState() {
         Utils.postDelayed(mPersistStateInt, 10_000);
     }
 
-    private synchronized void persistStateInt() {
+    private void persistStateAsync() {
+        final List<String[]> rows = snapshotRows();
+        DatabaseRegistry.executeDeferredWrite(() -> saveRows(rows));
+    }
+
+    private synchronized List<String[]> snapshotRows() {
         List<String[]> rows = new ArrayList<>(mChannels.size());
         for (Channel channel : mChannels) {
             rows.add(new String[]{channel.channelId, channel.channelName});
         }
-        mDatabase.replaceBlockedChannels(rows);
+        return rows;
+    }
+
+    private void saveRows(List<String[]> rows) {
+        try {
+            mDatabase.replaceBlockedChannels(rows);
+        } catch (RuntimeException e) {
+            Log.e(TAG, "saveRows: cannot save blocked channels: %s", e);
+        }
     }
 
     public void addListener(BlockedChannelListener listener) {

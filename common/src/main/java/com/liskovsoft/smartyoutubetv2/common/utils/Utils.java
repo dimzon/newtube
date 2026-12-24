@@ -84,6 +84,8 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class Utils {
     public static final String[] KNOWN_PACKAGES = {
@@ -101,6 +103,11 @@ public class Utils {
     private static final int GLOBAL_VOLUME_TYPE = AudioManager.STREAM_MUSIC;
     private static final String GLOBAL_VOLUME_SERVICE = Context.AUDIO_SERVICE;
     public static final Handler sHandler = new Handler(Looper.getMainLooper());
+    private static final ExecutorService sPersistExecutor = Executors.newSingleThreadExecutor(r -> {
+        Thread thread = new Thread(r, "NewTubePersist");
+        thread.setDaemon(true);
+        return thread;
+    });
     public static final float[] SPEED_LIST_LONG =
             new float[]{0.25f, 0.5f, 0.75f, 0.80f, 0.85f, 0.90f, 0.95f, 1.0f, 1.05f, 1.1f, 1.15f, 1.2f, 1.25f, 1.3f, 1.4f, 1.5f, 1.75f, 2f, 2.25f, 2.5f, 2.75f, 3.0f, 3.25f, 3.5f, 3.75f, 4.0f};
     public static final float[] SPEED_LIST_EXTRA_LONG = Helpers.range(0.05f, 4f, 0.05f);
@@ -1177,6 +1184,19 @@ public class Utils {
             action.run();
         } catch (Exception | LinkageError e) {
             Log.w(TAG, "flush %s failed: %s", name, e);
+        }
+    }
+
+    /** Same as {@link #persistDataSync(Context)} but off the caller (main) thread. */
+    public static void persistDataAsync(Context context) {
+        if (context == null) {
+            return;
+        }
+        final Context app = context.getApplicationContext();
+        try {
+            sPersistExecutor.execute(() -> persistDataSync(app));
+        } catch (Exception | LinkageError e) {
+            Log.w(TAG, "persistDataAsync failed: %s", e);
         }
     }
 }

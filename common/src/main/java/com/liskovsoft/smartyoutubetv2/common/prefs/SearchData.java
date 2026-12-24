@@ -211,6 +211,7 @@ public class SearchData {
         mIsPopularSearchesDisabled = false;
         mIsKeyboardFixEnabled = false;
         mIsTypingCorrectionDisabled = false;
+        mSchema = 1;
     }
 
     private void persistData() {

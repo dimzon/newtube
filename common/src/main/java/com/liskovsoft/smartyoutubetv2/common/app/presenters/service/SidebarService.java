@@ -367,6 +367,7 @@ public class SidebarService {
         mPinnedItems = new ArrayList<>();
         mBootSectionId = MediaGroup.TYPE_HOME;
         mIsSettingsSectionEnabled = true;
+        mSchema = 1;
     }
 
     public void persistState() {

@@ -1,5 +1,7 @@
 package com.newtube.mobile.casting.castv2;
 
+import android.app.Application;
+
 import org.json.JSONObject;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -17,7 +19,10 @@ import static org.junit.Assert.assertNull;
  * Robolectric supplies the real org.json (the unit-test android.jar stubs it).
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 34) // newest SDK that runs on Java 17
+// Plain Application on purpose: the real MobileMainApplication.onCreate starts background
+// SQLite work (SessionWarmup, bandwidth seed load), which races Robolectric's per-sandbox
+// native runtime loader against the next test class. These tests only parse JSON.
+@Config(sdk = 34, manifest = Config.NONE, application = Application.class) // newest SDK that runs on Java 17
 // The app depends on conscrypt-android (Cronet path), whose JNI-only classes shadow Robolectric's
 // JVM conscrypt and crash environment setup with UnsatisfiedLinkError - these tests do no crypto.
 @ConscryptMode(ConscryptMode.Mode.OFF)

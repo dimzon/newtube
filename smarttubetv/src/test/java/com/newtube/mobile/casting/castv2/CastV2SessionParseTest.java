@@ -1,5 +1,7 @@
 package com.newtube.mobile.casting.castv2;
 
+import android.app.Application;
+
 import org.json.JSONObject;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -16,7 +18,10 @@ import static org.junit.Assert.assertNull;
  * sessionId/transportId out of a status broadcast (which may list several apps, or none).
  */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 34) // newest SDK that runs on Java 17
+// Plain Application on purpose: the real MobileMainApplication.onCreate starts background
+// SQLite work (SessionWarmup, bandwidth seed load), which races Robolectric's per-sandbox
+// native runtime loader against the next test class. These tests only parse JSON.
+@Config(sdk = 34, manifest = Config.NONE, application = Application.class) // newest SDK that runs on Java 17
 // conscrypt-android on the app classpath breaks Robolectric's crypto setup; not needed here.
 @ConscryptMode(ConscryptMode.Mode.OFF)
 public class CastV2SessionParseTest {

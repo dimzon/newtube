@@ -60,10 +60,26 @@ public final class SessionWarmup {
      * Call once from Application.onCreate: restores the persisted warm flag (isWarm feeds the
      * player's first-run hint, which may be consulted before any feed paints) and arms the
      * launch fallback. Does NOT fire the warmup fetch — that waits for the first feed paint.
+     * The flag is read off the main thread so startup never does disk I/O.
      */
-    public static synchronized void init(Context context) {
-        Context appContext = context.getApplicationContext();
-        sGate.restore("1".equals(CacheDatabase.instance(appContext).getValue(KEY_SETUP_DONE)));
+    public static void init(Context context) {
+        final Context appContext = context.getApplicationContext();
+        Thread reader = new Thread(() -> {
+            boolean warm = false;
+            try {
+                warm = "1".equals(CacheDatabase.instance(appContext).getValue(KEY_SETUP_DONE));
+            } catch (Exception e) {
+                // Worst case the one-time hint shows once more.
+            }
+            final boolean restoredWarm = warm;
+            sHandler.post(() -> onWarmFlagRestored(appContext, restoredWarm));
+        }, "SessionWarmupRestore");
+        reader.setDaemon(true);
+        reader.start();
+    }
+
+    private static synchronized void onWarmFlagRestored(Context appContext, boolean warm) {
+        sGate.restore(warm);
         if (!sGate.tryScheduleFallback()) {
             return;
         }
@@ -149,7 +165,7 @@ public final class SessionWarmup {
             return;
         }
         try {
-            CacheDatabase.instance(context.getApplicationContext()).putValue(KEY_SETUP_DONE, "1");
+            CacheDatabase.instance(context.getApplicationContext()).putValueAsync(KEY_SETUP_DONE, "1");
         } catch (Exception e) {
             // Worst case the hint shows once more next launch.
         }

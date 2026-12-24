@@ -741,6 +741,7 @@ public class PlayerTweaksData {
         mIsAudioTimeStretchingEnabled = true;
         mIsQueueRespectsPlaybackMode = false;
         mIsReturnYouTubeDislikeEnabled = false;
+        mSchema = 1;
     }
 
     public void persistNow() {

@@ -1,8 +1,59 @@
 # Аудит хранилищ данных
 
-Дата: 2026-12-23 (актуализировано после удаления ТВ-кода).
+Дата: 2026-12-25 (актуальное состояние после миграции на JSON/SQLite).
+Разделы §0–§4 — аудит от 2026-12-23 до миграции; оставлены как история и для описания
+найденных проблем. Актуальная раскладка хранилищ описана ниже.
 
 См. также `docs/STORAGE-MODEL.md` — предлагаемая модель данных (`VideoRef`/`VideoCard`/`WatchState`) до выбора SQLite/MapDB/JSON.
+
+## Актуальное состояние (после миграции)
+
+Миграция на JSON/SQLite выполнена. Старые хранилища (`files/app_prefs`,
+`files/global_prefs`, `files/yt_service_prefs`, `databases/video_history.db`,
+`feed_snapshots`, `*.tsv`, `shared_prefs`) больше не читаются; миграция старых данных не
+выполняется.
+
+- `files/userdata/settings/*.json` — пользовательские настройки: `GeneralData`,
+  `PlayerData`, `PlayerTweaksData`, `MainUIData`, `SearchData`, `SponsorBlockData`,
+  `DataSaverBase`/`DeArrowData`, `SidebarService`, `GlobalPreferences` (`global.json`),
+  `MediaServiceData` (`media_service.json`), `VotData` (`vot.json`), `CastPrefs`,
+  `SabrSourcePreference`, `FontMode`, `ThemeMode`, `PlayerGesturePrefs`.
+  Формат — Gson с `@Expose`/`@SerializedName`/`@Keep`, запись атомарная (`.tmp` → rename),
+  битый/несовместимый JSON сбрасывается в значения по умолчанию.
+- `files/userdata/db/*.db` — SQLite пользовательских данных: `library.db`
+  (`LibraryDatabase`: поисковые теги, заблокированные каналы, группы каналов и плейлистов;
+  name-only блокировки хранятся под синтетическим ключом `name-only:<имя>` и читаются как
+  `channelId = null`) и `video_history.db` (`VideoStateDatabase`). Все базы создаются через
+  `SqliteStore` и регистрируются в `DatabaseRegistry`; при смене версии схема
+  пересоздаётся без миграций.
+- `files/secure/accounts.json` — единственный файл секретов. Конверт
+  `{schema, is_encrypted, data:{passwords, youtubeAccounts, oauth2Accounts, authToken, vot}}`.
+  `SecureJson` пишет атомарно и зеркалит успешную запись в `accounts.json.bak`; при битом
+  основном файле чтение и следующая запись идут из `.bak` (main восстанавливается), битые
+  копии сохраняются как `*.corrupt`. Если биты обе копии — создаётся свежий пустой конверт,
+  приложение остаётся работоспособным (пользователь перелогинивается). Пока файл хранится
+  в открытом виде (`is_encrypted: false`), шифрование не реализовано.
+- `files/downloads/` — `registry.db` и файлы загрузок; в бэкап не входят.
+- `cacheDir/cache.db` — `CacheDatabase` (снапшоты лент, аватары каналов, KV: флаг прогрева,
+  seed-оценки битрейта, вердикты `MediaPathRouting`, snapshot'ы bot-wall/identity).
+  Ошибки SQLite логируются и не роняют приложение; записи KV с главного потока вынесены
+  в общий фоновый writer (`putValueAsync`/`putLongValueAsync`/`removeValueAsync`), парные
+  изменения `MediaPathRouting` применяются одной транзакцией.
+- Ручной бэкап/восстановление (`BackupAndRestoreManager` / `BackupAndRestoreHelper`):
+  копируется только `files/userdata/`, корень zip — `userdata/`. `files/secure`,
+  `files/downloads`, кэши и `shared_prefs` исключены. Перед копированием сбрасываются
+  отложенные записи (`DatabaseRegistry.flushDeferredWrites`), базы закрываются под
+  эксклюзивным gate (`beginExclusiveAccess` → `closeAll`), после — `reopenAll` →
+  `endExclusiveAccess`. Бэкап и восстановление выполняются в фоновом потоке. Старые
+  zip-раскладки (`data/`, произвольный корень) намеренно не восстанавливаются.
+- Android Auto Backup (`backup_rules.xml`, `data_extraction_rules.xml`) описывает ту же
+  раскладку `files/userdata/`.
+
+Основные фоновые пути: `SessionWarmup.init` читает флаг прогрева в фоновом потоке и пишет
+его через async KV; `Media3SourceFactory.warmUp` подгружает seed-оценки битрейта в фоне;
+`BlockedChannelData` и группы каналов/плейлистов пишут в SQLite через
+`DatabaseRegistry.executeDeferredWrite`; `Utils.persistDataAsync` используется в
+`onTrimMemory(UI_HIDDEN)` вместо синхронного flush на главном потоке.
 
 ## 0. Что изменилось после удаления ТВ-кода
 

@@ -46,6 +46,9 @@ import com.newtube.mobile.ui.common.CacheDatabase;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.net.NoRouteToHostException;
 import java.net.SocketTimeoutException;
 import java.net.UnknownHostException;
@@ -181,20 +184,60 @@ public class Media3SourceFactory {
 
     /** Process-wide meter (replaces {@code DefaultBandwidthMeter.getSingletonInstance}), seeded once. */
     private static StartupBandwidthMeter sBandwidthMeter;
+    private static final Map<String, Long> sCachedLongs = new ConcurrentHashMap<>();
+    private static final AtomicBoolean sSeedsLoading = new AtomicBoolean();
+    private static volatile boolean sSeedsLoaded;
     private static long sLastEstimateSaveMs;
     private static int sLastEstimateNetwork = C.NETWORK_TYPE_UNKNOWN;
 
+    /**
+     * Preloads the persisted seeds off the main thread (called from Application.onCreate).
+     * Until this finishes the meter simply starts without a stored seed.
+     */
+    public static void warmUp(Context context) {
+        if (sSeedsLoaded || !sSeedsLoading.compareAndSet(false, true)) {
+            return;
+        }
+        Context app = context.getApplicationContext();
+        Thread thread = new Thread(() -> {
+            try {
+                CacheDatabase cache = CacheDatabase.instance(app);
+                for (int type : SEEDED_NETWORK_TYPES) {
+                    putCachedIfAbsent(bitrateKey(type), cache.getLongValue(bitrateKey(type), 0));
+                    putCachedIfAbsent(KEY_BITRATE_TIME_PREFIX + type,
+                            cache.getLongValue(KEY_BITRATE_TIME_PREFIX + type, 0));
+                }
+            } finally {
+                sSeedsLoaded = true;
+                sSeedsLoading.set(false);
+            }
+        }, "BandwidthSeedLoad");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    private static void putCachedIfAbsent(String key, long value) {
+        if (value != 0) {
+            sCachedLongs.putIfAbsent(key, value);
+        }
+    }
+
+    private static long getCachedLong(String key) {
+        Long value = sCachedLongs.get(key);
+        return value != null ? value : 0;
+    }
+
     private static synchronized StartupBandwidthMeter getOrCreateBandwidthMeter(Context context) {
         if (sBandwidthMeter == null) {
+            warmUp(context);
             DefaultBandwidthMeter.Builder builder = new DefaultBandwidthMeter.Builder(context)
                     .setResetOnNetworkTypeChange(true);
-            CacheDatabase cache = CacheDatabase.instance(context);
             int currentType = currentNetworkType(context);
 
             int seededTypes = 0;
             long currentSeed = 0;
             for (int networkType : SEEDED_NETWORK_TYPES) {
-                long saved = cache.getLongValue(bitrateKey(networkType), 0);
+                long saved = getCachedLong(bitrateKey(networkType));
                 if (isValidBitrate(saved)) {
                     builder.setInitialBitrateEstimate(networkType, saved);
                     seededTypes++;
@@ -214,8 +257,8 @@ public class Media3SourceFactory {
             boolean forceStale = "stale".equals(startupProp);
             sBandwidthMeter = new StartupBandwidthMeter(builder.build(),
                     type -> StartupBandwidthMeter.seedFor(
-                            cache.getLongValue(bitrateKey(type), 0),
-                            forceStale ? 0 : cache.getLongValue(KEY_BITRATE_TIME_PREFIX + type, 0),
+                            getCachedLong(bitrateKey(type)),
+                            forceStale ? 0 : getCachedLong(KEY_BITRATE_TIME_PREFIX + type),
                             System.currentTimeMillis()),
                     (type, bitrate) -> saveMeasuredEstimate(context, type, bitrate), currentType,
                     startupPolicy, androidx.media3.common.util.Clock.DEFAULT);
@@ -239,9 +282,14 @@ public class Media3SourceFactory {
         if (networkType == sLastEstimateNetwork && now - sLastEstimateSaveMs < 5_000) return;
         sLastEstimateSaveMs = now;
         sLastEstimateNetwork = networkType;
+        long savedAtMs = System.currentTimeMillis();
+        String estimateKey = bitrateKey(networkType);
+        String timeKey = KEY_BITRATE_TIME_PREFIX + networkType;
+        sCachedLongs.put(estimateKey, estimate);
+        sCachedLongs.put(timeKey, savedAtMs);
         CacheDatabase cache = CacheDatabase.instance(context);
-        cache.putLongValue(bitrateKey(networkType), estimate);
-        cache.putLongValue(KEY_BITRATE_TIME_PREFIX + networkType, System.currentTimeMillis());
+        cache.putLongValueAsync(estimateKey, estimate);
+        cache.putLongValueAsync(timeKey, savedAtMs);
         NetPath.log(NetPath.context() + " abr-persist network=" + networkTypeName(networkType)
                 + " estimate=" + estimate + " measured=y");
     }

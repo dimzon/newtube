@@ -320,6 +320,7 @@ public class SponsorBlockData {
         mIsDontSkipSegmentAgainEnabled = false;
         mIsPaidContentNotificationEnabled = false;
         mIgnoredDurationMs = 5_000;
+        mSchema = 1;
     }
 
     private synchronized void persistState() {
