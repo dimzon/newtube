@@ -44,6 +44,7 @@ final class SabrProtocol {
         boolean bound;
         long endUs;
         long knownDurationUs;
+        long endSegmentNumber = -1;
         int backoffMs;
         ByteString cookie = ByteString.EMPTY;
         final List<BufferedRange> buffered = new ArrayList<>();
@@ -58,6 +59,7 @@ final class SabrProtocol {
             result.initialized = initialized;
             result.bound = bound;
             result.backoffMs = backoffMs;
+            result.endSegmentNumber = endSegmentNumber;
             result.cookie = cookie;
             result.buffered.addAll(buffered);
             result.contexts.putAll(contexts);
@@ -170,10 +172,12 @@ final class SabrProtocol {
         long mediaBytes;
         int completedSegments;
         int completedInitializations;
+        long lastCompletedSequence = -1;
         boolean cleanEof;
         private final InputStream raw;
         private final SabrStreamInfo info;
         private final SabrStreamInfo.Track track;
+        private final boolean skipInitSegments;
         private final UMPDecoder decoder = new UMPDecoder(MAX_RESPONSE_BYTES);
         private final Map<Long, Header> headers = new HashMap<>();
         private final byte[] singleByte = new byte[1];
@@ -182,6 +186,17 @@ final class SabrProtocol {
         private Header current;
 
         ResponseInput(InputStream input, SabrStreamInfo info, SabrStreamInfo.Track track, State state) {
+            this(input, info, track, state, false);
+        }
+
+        /**
+         * NEWTUBE(vot): {@code skipInitSegments} drops the track's own initialization segment from
+         * this response. A download pump that concatenates responses into one container needs the
+         * init segment only once; playback keeps it on every response for the extractor.
+         */
+        ResponseInput(InputStream input, SabrStreamInfo info, SabrStreamInfo.Track track, State state,
+                      boolean skipInitSegments) {
+            this.skipInitSegments = skipInitSegments;
             this.info = info;
             this.track = track;
             result = state.copy();
@@ -263,6 +278,9 @@ final class SabrProtocol {
                             && metadata.getEndTimeMs() <= info.durationUs / 1000 + 2000) {
                         result.knownDurationUs = Math.min(info.durationUs, metadata.getEndTimeMs() * 1000);
                     }
+                    if (metadata.hasEndSegmentNumber() && metadata.getEndSegmentNumber() > 0) {
+                        result.endSegmentNumber = metadata.getEndSegmentNumber();
+                    }
                     break;
                 }
                 case UMPPartId.MEDIA_HEADER: {
@@ -296,6 +314,13 @@ final class SabrProtocol {
                         part.skip();
                         break;
                     }
+                    if (header.own && skipInitSegments && header.metadata.getIsInitSeg()) {
+                        // Count the skipped init bytes so MEDIA_END's length check still passes,
+                        // but do not hand them to the caller (the container already has one init).
+                        header.received += part.toStream().available();
+                        part.skip();
+                        break;
+                    }
                     current = header;
                     payload = part.toStream();
                     break;
@@ -316,6 +341,10 @@ final class SabrProtocol {
                         if (!result.initialized) throw new SabrException("media_before_initialization");
                         addCompletedRange(header.metadata);
                         completedSegments++;
+                        if (header.metadata.hasSequenceNumber()) {
+                            lastCompletedSequence = Math.max(lastCompletedSequence,
+                                    header.metadata.getSequenceNumber());
+                        }
                     }
                     break;
                 }

@@ -290,6 +290,6 @@
     <string name="mobile_settings_voice_translation">Галасавы пераклад (Яндекс)</string>
     <string name="mobile_settings_voice_translation_summary">Галасавы пераклад Яндекса: аўтапераклад, гучнасці, жывыя галасы</string>
     <string name="mobile_settings_vot_lively">Жывыя галасы</string>
-    <string name="mobile_settings_vot_lively_summary">Больш натуральныя галасы Яндекса. Працуюць без уваходу; OAuth-токен можа іх палепшыць</string>
+    <string name="mobile_settings_vot_lively_summary">Больш натуральныя галасы Яндекса. Патрэбны OAuth-токен Яндекса ніжэй; без яго выкарыстоўваецца звычайны голас</string>
     <string name="mobile_settings_vot_note">Выкарыстоўваецца неафіцыйны сэрвіс відэаперакладу Яндекса. Спасылка на відэа, назва і, калі Яндекс папросіць, аўдыя перадаюцца Яндексу. Праект не звязаны з Яндексам.</string>
 </resources>

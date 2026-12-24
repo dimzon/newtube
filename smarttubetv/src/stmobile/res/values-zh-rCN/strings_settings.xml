@@ -296,6 +296,6 @@
     <string name="mobile_settings_voice_translation">语音翻译 (Yandex)</string>
     <string name="mobile_settings_voice_translation_summary">Yandex 语音翻译：自动翻译、音量、实时语音</string>
     <string name="mobile_settings_vot_lively">实时语音</string>
-    <string name="mobile_settings_vot_lively_summary">更自然的 Yandex 声音。无需登录即可使用；OAuth 令牌可进一步提升</string>
+    <string name="mobile_settings_vot_lively_summary">更自然的 Yandex 语音。需要下方填写 Yandex OAuth 令牌；否则使用标准语音</string>
     <string name="mobile_settings_vot_note">使用 Yandex 的非官方视频翻译服务。视频链接、标题以及 Yandex 要求时的音频会发送给 Yandex。与 Yandex 无关。</string>
 </resources>

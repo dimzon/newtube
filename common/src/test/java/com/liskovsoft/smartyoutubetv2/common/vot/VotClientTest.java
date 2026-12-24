@@ -129,6 +129,50 @@ public class VotClientTest {
     }
 
     @Test
+    public void genericLivelyFailureFallsBackToStandardVoice() throws Exception {
+        AtomicInteger translateCalls = new AtomicInteger();
+        try (VotTestServer server = new VotTestServer(request -> {
+            if (request.path.equals("/session/create")) {
+                return VotTestServer.Response.ok(SESSION);
+            }
+            int call = translateCalls.incrementAndGet();
+            if (call == 1) {
+                return VotTestServer.Response.ok(VotTestWire.translationResponse(
+                        null, VotTranslationResponse.STATUS_FAILED, 0, null,
+                        "Возникла ошибка при переводе, попробуйте позже", false));
+            }
+            return VotTestServer.Response.ok(VotTestWire.translationResponse(
+                    "https://cdn.example/standard.mp3", VotTranslationResponse.STATUS_FINISHED,
+                    0, null, null, false));
+        })) {
+            List<VotProgress> events = server.client().observeTranslation(request(true, "token", null))
+                    .test().await().assertComplete().assertNoErrors().values();
+            assertEquals(1, events.size());
+            assertEquals(VotProgress.TYPE_READY, events.get(0).type);
+            assertEquals(2, server.requests("POST", "/video-translation/translate").size());
+        }
+    }
+
+    @Test
+    public void livelyAuthFailureIsTerminal() throws Exception {
+        try (VotTestServer server = new VotTestServer(request -> {
+            if (request.path.equals("/session/create")) {
+                return VotTestServer.Response.ok(SESSION);
+            }
+            return VotTestServer.Response.ok(VotTestWire.translationResponse(
+                    null, VotTranslationResponse.STATUS_FAILED, 0, null,
+                    "OAuth token rejected", false));
+        })) {
+            List<VotProgress> events = server.client().observeTranslation(request(true, "token", null))
+                    .test().await().assertComplete().assertNoErrors().values();
+            assertEquals(1, events.size());
+            assertEquals(VotProgress.TYPE_FAILED, events.get(0).type);
+            assertEquals(VotErrorKind.AUTH, events.get(0).errorKind);
+            assertEquals(1, server.requests("POST", "/video-translation/translate").size());
+        }
+    }
+
+    @Test
     public void audioRequestedUsesServerFallbackAndContinuesPolling() throws Exception {
         AtomicInteger translateCalls = new AtomicInteger();
         try (VotTestServer server = new VotTestServer(request -> {

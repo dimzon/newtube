@@ -297,6 +297,6 @@
     <string name="mobile_settings_voice_translation">Traducción de voz (Yandex)</string>
     <string name="mobile_settings_voice_translation_summary">Traducción de voz de Yandex: automática, volúmenes, voz en vivo</string>
     <string name="mobile_settings_vot_lively">Voces en vivo</string>
-    <string name="mobile_settings_vot_lively_summary">Voces de Yandex más naturales. Funcionan sin iniciar sesión; un token OAuth puede mejorarlas</string>
+    <string name="mobile_settings_vot_lively_summary">Voces de Yandex más naturales. Requiere un token OAuth de Yandex abajo; sin él se usa la voz estándar</string>
     <string name="mobile_settings_vot_note">Usa el servicio no oficial de traducción de vídeo de Yandex. El enlace, el título y, cuando Yandex lo pide, el audio del vídeo se envían a Yandex. Sin relación con Yandex.</string>
 </resources>

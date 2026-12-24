@@ -7,6 +7,8 @@ import androidx.annotation.Nullable;
 /**
  * Logging seam of the VOT client. The phone controller installs a sink that forwards to the
  * app logger; unit tests leave it empty so no Android runtime is needed.
+ *
+ * <p>Signatures mirror {@code android.util.Log}: tag first, then printf-style message and args.</p>
  */
 public final class VotLog {
     public interface Sink {
@@ -23,28 +25,29 @@ public final class VotLog {
         sSink = sink;
     }
 
-    static void d(String message, Object... args) {
-        log("D", message, args);
+    static void d(String tag, String message, Object... args) {
+        log("D", tag, message, args);
     }
 
-    static void i(String message, Object... args) {
-        log("I", message, args);
+    static void i(String tag, String message, Object... args) {
+        log("I", tag, message, args);
     }
 
-    static void w(String message, Object... args) {
-        log("W", message, args);
+    static void w(String tag, String message, Object... args) {
+        log("W", tag, message, args);
     }
 
-    static void e(String message, Object... args) {
-        log("E", message, args);
+    static void e(String tag, String message, Object... args) {
+        log("E", tag, message, args);
     }
 
-    private static void log(String level, String message, Object... args) {
+    private static void log(String level, String tag, String message, Object... args) {
         Sink sink = sSink;
         if (sink == null) {
             return;
         }
-        sink.log(level, format(message, args));
+        String prefix = tag != null && !tag.isEmpty() ? tag + ": " : "";
+        sink.log(level, prefix + format(message, args));
     }
 
     private static String format(String message, Object... args) {

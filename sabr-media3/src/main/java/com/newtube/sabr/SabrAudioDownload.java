@@ -28,7 +28,8 @@ public final class SabrAudioDownload {
 
     private static final int MAX_REQUESTS = 400;
     private static final int MAX_IDLE_ATTEMPTS = 10;
-    private static final long END_TOLERANCE_US = 150_000;
+    private static final long END_TOLERANCE_US = 1_500_000;
+    private static final long STALL_EOF_TOLERANCE_US = 3_000_000;
 
     private SabrAudioDownload() {
     }
@@ -147,6 +148,7 @@ public final class SabrAudioDownload {
         private int mRequestNumber = 1;
         private int mIdleAttempts;
         private int mRequests;
+        private boolean mInitWritten;
         private boolean mEof;
         private volatile boolean mClosed;
 
@@ -179,7 +181,7 @@ public final class SabrAudioDownload {
             }
             while (true) {
                 checkActive();
-                if (mState.endUs + END_TOLERANCE_US >= mInfo.durationUs) {
+                if (mState.endUs + END_TOLERANCE_US >= mState.knownDurationUs) {
                     mEof = true;
                     return false;
                 }
@@ -193,6 +195,7 @@ public final class SabrAudioDownload {
                         mState.endUs, 2_000_000L, 1f);
                 DataSource source = mTransport.createDataSource();
                 long rn = mRequestNumber++;
+                boolean skipInit = mInitWritten;
                 mRequests++;
                 DataSpec spec = new DataSpec.Builder()
                         .setUri(SabrMediaSource.numberedUri(mInfo.endpoint, rn))
@@ -217,7 +220,7 @@ public final class SabrAudioDownload {
                         throw new IOException("Unexpected SABR response type");
                     }
                     InputStream raw = new SourceInputStream(source);
-                    mResponse = new SabrProtocol.ResponseInput(raw, mInfo, mTrack, mState);
+                    mResponse = new SabrProtocol.ResponseInput(raw, mInfo, mTrack, mState, skipInit);
                     mResponseSource = source;
                     return true;
                 } catch (IOException | RuntimeException e) {
@@ -270,6 +273,9 @@ public final class SabrAudioDownload {
                     count = mResponse.read(data, offset, length);
                 } catch (IOException | RuntimeException e) {
                     closeResponse();
+                    if (e instanceof SabrException) {
+                        throw new IOException("SABR stream failed: " + e.getMessage(), e);
+                    }
                     throw new IOException("SABR stream failed: " + e.getClass().getSimpleName(), e);
                 }
                 if (count > 0) {
@@ -280,20 +286,39 @@ public final class SabrAudioDownload {
                 }
                 boolean clean = mResponse.cleanEof;
                 int segments = mResponse.completedSegments;
+                long lastSequence = mResponse.lastCompletedSequence;
                 mState = mResponse.result;
                 boolean initChanged = (!mBeforeDeclared && mState.declared)
                         || (!mBeforeInitialized && mState.initialized);
                 boolean advanced = mState.endUs > mBeforeEndUs;
+                boolean reachedEnd = lastSequence >= 0 && mState.endSegmentNumber > 0
+                        && lastSequence >= mState.endSegmentNumber;
                 closeResponse();
                 if (!clean) {
                     throw new IOException("SABR response incomplete");
                 }
-                if (segments > 0 || initChanged || advanced) {
+                if (reachedEnd) {
+                    mEof = true;
+                    continue;
+                }
+                if (initChanged || advanced) {
+                    if (initChanged) {
+                        mInitWritten = true;
+                    }
                     mIdleAttempts = 0;
                     if (mState.backoffMs > 0) {
                         sleepMs(Math.min(mState.backoffMs, 2000));
                     }
                     continue;
+                }
+                if (segments > 0) {
+                    // Media repeated without moving the end position: the track is over (some
+                    // audio tracks are a little shorter than the video) or stalled.
+                    if (mState.endUs + STALL_EOF_TOLERANCE_US >= mState.knownDurationUs) {
+                        mEof = true;
+                        continue;
+                    }
+                    throw new IOException("SABR audio stopped advancing");
                 }
                 // The server paced the delivery (control-only UMP response): retry shortly.
                 mIdleAttempts++;

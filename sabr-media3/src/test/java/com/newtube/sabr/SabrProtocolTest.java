@@ -302,6 +302,40 @@ public class SabrProtocolTest {
         assertFalse(discard.result.contexts.containsKey(8));
     }
 
+    @Test public void formatInitializationRecordsKnownDurationAndEndSegment() throws Exception {
+        byte[] metadata = part(UMPPartId.FORMAT_INITIALIZATION_METADATA,
+                FormatInitializationMetadata.newBuilder().setVideoId(VIDEO)
+                        .setFormatId(track.identity).setEndTimeMs(5_000)
+                        .setEndSegmentNumber(5).build().toByteArray());
+        SabrProtocol.ResponseInput response = read(metadata, state());
+        assertTrue(response.result.declared);
+        assertEquals(5_000_000, response.result.knownDurationUs);
+        assertEquals(5, response.result.endSegmentNumber);
+    }
+
+    @Test public void completedMediaReportsItsLastSequenceNumber() throws Exception {
+        SabrProtocol.ResponseInput response = read(concat(declaration(track),
+                segment(track, 1, true, 0, 0, new byte[]{1}),
+                segment(track, 2, false, 0, 2000, new byte[]{2})), state());
+        assertEquals(2, response.lastCompletedSequence);
+        assertEquals(track.identity, response.result.buffered.get(0).getFormatId());
+    }
+
+    @Test public void repeatedInitSegmentCanBeDroppedForConcatenatedDownloads() throws Exception {
+        byte[] wire = concat(declaration(track),
+                segment(track, 1, true, 0, 0, new byte[]{10, 20}),
+                segment(track, 2, false, 0, 2000, new byte[]{30}));
+        SabrProtocol.ResponseInput response = new SabrProtocol.ResponseInput(
+                new ByteArrayInputStream(wire), info, track, state(), true);
+        assertArrayEquals(new byte[]{30}, drain(response));
+        assertTrue(response.cleanEof);
+        assertTrue(response.result.initialized);
+        assertEquals(1, response.completedInitializations);
+        assertEquals(1, response.completedSegments);
+        assertEquals(2, response.lastCompletedSequence);
+        assertEquals(2_000_000, response.result.endUs);
+    }
+
     @Test public void unknownPartIsNotSilentlyConvertedToEndOfStream() { fails("unsupported_part", part(119, new byte[0])); }
 
     @Test public void requestNumberingPreservesAllOtherEncodedQueryBytes() {

@@ -9,6 +9,30 @@ Phone-only: the TV flavors, vendored ExoPlayer fork and Leanback modules were
 deleted. Playback uses Media3 1.10.1 with embedded Cronet and an OkHttp fallback.
 Toolchain: AGP 9.2.1 / Gradle 9.6.1 / compileSdk 37 / targetSdk 37 / minSdk 24.
 
+## Yandex voice translation + comment translation (VOT) (2026-12-24)
+
+Ported the MIT SmartTube VOT integration (Gannibal13/mikhkz) in full to the phone
+flavour in six sprints (`4f87d2b9` → latest): protocol client in `common/vot/`,
+`VotData` prefs + audio track helper + gain processor + second Media3 player,
+phone controller with overlay translate button / auto-translate / prefer YouTube
+Russian auto-dub / gear state row / expanded mix sheet / OAuth token dialog /
+Settings → Playback → Voice translation page, streaming original-audio source
+for Yandex `AUDIO_REQUESTED` (SABR audio track or direct adaptive URL → chunked
+PUT, no temp files), and background translation of foreign comments in the
+phone comments panel. Error taxonomy, real ETA, adaptive ducking and the
+streaming upload are NewTube additions. Architecture, protocol notes and the
+test matrix: [VOT.md](VOT.md).
+
+Verified on `192.168.1.24:5555` (X3, Android 9) with a debug build: translate
+tap → Yandex session/translate → second AudioTrack + green icon + ducking; pause
+/ resume / stop and cleanup restore the original track and clear all app audio;
+lively generic failure falls back to standard and plays; mix sheet expands;
+Settings rows, token dialog and comments panel (English comments shown in
+Russian) work. Open: the final ready step of a full `AUDIO_REQUESTED` upload was
+not re-run live because Yandex then returned its generic failure message for
+anonymous translation requests (the earlier run streamed and uploaded multiple
+SABR chunks acked 200). Network-loss tests deferred.
+
 ## Quality start: vertical 1080p, startup chunks replaced (2026-10-19, branch fix/quality-start, Pixel)
 
 Reports: Auto takes too long to reach full quality; a 1080p default is "not obeyed". Fixed:

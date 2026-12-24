@@ -111,13 +111,14 @@ public class VotHttp {
     @Nullable
     private byte[] execute(String path, String method, RequestBody requestBody, Map<String, String> headers,
                            int timeoutSeconds) throws IOException {
+        String contentType = requestBody.contentType() != null
+                ? requestBody.contentType().toString() : "application/x-protobuf";
         Request.Builder builder = new Request.Builder()
                 .url(mBaseUrl + path)
                 .method(method, requestBody)
                 .header("Accept", "application/x-protobuf")
                 .header("Accept-Language", "en")
-                .header("Content-Type", "PUT".equals(method) && requestBody.contentType() == JSON
-                        ? "application/json" : "application/x-protobuf")
+                .header("Content-Type", contentType)
                 .header("User-Agent", VotConfig.USER_AGENT)
                 .header("Pragma", "no-cache")
                 .header("Cache-Control", "no-cache");

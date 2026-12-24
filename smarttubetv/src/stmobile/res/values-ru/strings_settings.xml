@@ -305,6 +305,6 @@
     <string name="mobile_settings_voice_translation">Голосовой перевод (Яндекс)</string>
     <string name="mobile_settings_voice_translation_summary">Голосовой перевод Яндекса: автоперевод, громкости, живые голоса</string>
     <string name="mobile_settings_vot_lively">Живые голоса</string>
-    <string name="mobile_settings_vot_lively_summary">Более естественные голоса Яндекса. Работают без входа; OAuth-токен может их улучшить</string>
+    <string name="mobile_settings_vot_lively_summary">Более естественные голоса Яндекса. Требуется OAuth-токен Яндекса ниже; без него используется обычный голос</string>
     <string name="mobile_settings_vot_note">Используется неофициальный сервис видеоперевода Яндекса. Ссылка на видео, название и, если Яндекс попросит, аудио передаются Яндексу. Проект не связан с Яндексом.</string>
 </resources>

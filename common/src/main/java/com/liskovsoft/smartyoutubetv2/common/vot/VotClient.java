@@ -168,11 +168,13 @@ public class VotClient {
                 VotTranslationResponse response = requestTranslation();
                 boolean allowAudioFallback = true;
                 while (true) {
+                    logResponse(response);
                     if (isInactive()) {
                         return;
                     }
-                    if (mLively && isLivelyVoiceUnavailable(response)) {
-                        VotLog.w(TAG, "lively voice unavailable; retrying with standard voice");
+                    if (mLively && shouldFallbackFromLively(response)) {
+                        VotLog.w(TAG, "lively voice unavailable (%s); retrying with standard voice",
+                                response.message);
                         mLively = false;
                         response = requestTranslation();
                         continue;
@@ -243,6 +245,18 @@ public class VotClient {
                     mEmitter.onComplete();
                 }
             }
+        }
+
+        private static void logResponse(VotTranslationResponse response) {
+            if (response == null) {
+                VotLog.w(TAG, "translate response: null");
+                return;
+            }
+            VotLog.d(TAG, "translate response: status=%s remaining=%s hasUrl=%s lively=%s id=%s msg=%s",
+                    response.status, response.remainingTimeSec,
+                    response.url != null && !response.url.isEmpty(), response.isLivelyVoice,
+                    response.translationId != null && !response.translationId.isEmpty(),
+                    response.message);
         }
 
         private VotTranslationResponse requestTranslation() throws IOException, VotException {
@@ -415,8 +429,13 @@ public class VotClient {
                 throw new VotException("fail-audio-js: empty response", VotErrorKind.PROTOCOL);
             }
             int status = parseJsonStatus(new String(raw, java.nio.charset.StandardCharsets.UTF_8));
-            if (status != -1 && status != 1) {
-                throw new VotException("fail-audio-js failed", VotErrorKind.PROTOCOL);
+            if (status != 1) {
+                String body = new String(raw, java.nio.charset.StandardCharsets.UTF_8);
+                if (body.length() > 80) {
+                    body = body.substring(0, 80);
+                }
+                throw new VotException("fail-audio-js failed: status=" + status + " body=" + body,
+                        VotErrorKind.PROTOCOL);
             }
         }
 
@@ -516,16 +535,21 @@ public class VotClient {
         }
     }
 
-    private static boolean isLivelyVoiceUnavailable(VotTranslationResponse response) {
+    /**
+     * A failed live-voice request retries once with the standard voice. Auth/token refusals are
+     * terminal (the standard voice would fail the same way); any other reason (unavailable live
+     * voices, generic server failure, rate limit of the live engine) falls back to standard.
+     */
+    private static boolean shouldFallbackFromLively(VotTranslationResponse response) {
         if (response == null || response.status != VotTranslationResponse.STATUS_FAILED) {
             return false;
         }
         if (response.message == null) {
-            return false;
+            return true;
         }
         String message = response.message.toLowerCase(Locale.ROOT);
-        return message.contains("обычная озвучка") || message.contains("standard voice")
-                || message.contains("regular dubbing");
+        return !(message.contains("auth") || message.contains("token")
+                || message.contains("авториз") || message.contains("токен"));
     }
 
     private static VotErrorKind classifyFailureMessage(String message) {
