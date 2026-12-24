@@ -31,20 +31,21 @@ screen in `ui/settings/`: a new setting is a row there (design and per-row audit
 ```
 ANDROID_HOME=<sdk> ./gradlew :smarttubetv:assembleStmobileDebug   # verification builds
 ANDROID_HOME=<sdk> ./gradlew :smarttubetv:assembleStmobileRelease # distribution
-# -> smarttubetv/build/outputs/apk/stmobile/<type>/NewTube_<ver>_<abi>.apk
+# -> smarttubetv/build/outputs/renamed_apks/stmobileDebug/NewTube_<ver>.apk
+# -> smarttubetv/build/outputs/renamed_apks/stmobileRelease/NewTube_<ver>.apk
 ```
-On an x86_64 emulator add `-PemulatorAbi` (native Cronet/J2V8; without it every
-CPU-bound timing runs through ARM translation — see HANDOFF §29).
+Single architecture-independent APK: no native libs, no ABI splits, no `-PemulatorAbi` flag
+(emulators run the same APK).
 Use DEBUG builds for on-device verification — the NetPath per-chunk/cronet/
 request logging is debug-gated. `minifyEnabled` is off (the live-DASH parser
 and pref plumbing rely on reflection over media3 internals — do not enable R8
 without auditing `LiveDashManifestParser` + `Helpers.setField` call sites).
 
 ## Hard-won rules (violating these has already cost debugging days)
-- **No migrations before a release**: before proposing or writing any data migration / backward-compatibility code, check whether the app has actually been released and whether a migration is needed at all. While nothing is released, old storage formats and schemas can be changed or dropped freely; do not propose migration code unless the user asks.
+- **Backward compatibility / migrations: ASK FIRST — NEVER add on your own.** If you are tempted to add any backward-compatibility path, fallback for "older versions/releases", legacy format/asset reader/writer, or data migration, STOP and explicitly ask the user first. Never add it without discussing it with the user and getting explicit approval, even if it looks harmless or small. Check whether the app has actually been released; while nothing is released, old storage formats and schemas can be changed or dropped freely. Do not invent "old releases" or legacy assets from docs/history.
 - **Every OkHttp client starts at `OkHttpFactory`** (`SharedModules/sharedutils/.../okhttp/OkHttpFactory.java`):
   roots via `newBuilder(Profile)` (`SHARED` runs `OkHttpCommons.setupBuilder`; `MEDIA`, `PROBE`,
-  `LOUNGE`, `PROXY_TEST` stay stock-TLS/stock-timeout so their isolation is preserved),
+  `LOUNGE`, `TEST` stay stock-TLS/stock-timeout so their isolation is preserved),
   derivatives via `derive(base)` (copies pool/proxy/TLS/interceptors). Register global
   hooks/interceptors via `addHook`/`addInterceptor`/`addNetworkInterceptor`; never call
   `new OkHttpClient.Builder()` outside the factory or move profile-isolation config onto `SHARED`.

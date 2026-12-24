@@ -17,18 +17,19 @@ git clone --recurse-submodules https://github.com/dimzon/newtube.git
 # Signed distribution build (needs the private keystore.properties)
 ./gradlew :smarttubetv:assembleStmobileRelease
 
-# Output, per ABI plus universal:
-#   smarttubetv/build/outputs/renamed_apks/stmobileDebug/
-#   smarttubetv/build/outputs/renamed_apks/stmobileRelease/
+# Output (one architecture-independent APK):
+#   smarttubetv/build/outputs/renamed_apks/stmobileDebug/NewTube_<version>.apk
+#   smarttubetv/build/outputs/renamed_apks/stmobileRelease/NewTube_<version>.apk
 ```
 
 Install on a connected device, always naming the device:
 
 ```bash
-adb -s DEVICE_SERIAL install -r smarttubetv/build/outputs/renamed_apks/stmobileDebug/NewTube_<version>_universal.apk
+adb -s DEVICE_SERIAL install -r smarttubetv/build/outputs/renamed_apks/stmobileDebug/NewTube_<version>.apk
 ```
 
-No native JS/media libraries are bundled; emulators do not need `-PemulatorAbi`.
+No native JS/media libraries are bundled, so there are no per-ABI splits and emulators do not
+need a special build flag.
 
 Without the private signing key, debug builds use a separate `.debug` application ID, so
 they install next to a release build. Never uninstall a daily-driver install to work

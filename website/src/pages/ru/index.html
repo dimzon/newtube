@@ -1,0 +1,146 @@
+<!--meta {
+  "title": "ТрубаДурь — клиент YouTube, который просто работает!",
+  "og_title": "ТрубаДурь — клиент YouTube, который просто работает!",
+  "description": "ТрубаДурь — неофициальный форк оригинального NewTube от @aleixrodriala, построенного на SmartTube от @yuliskov: открытый клиент YouTube для Android, который просто работает — быстро открывается, сразу играет, держится на плохой сети и продуман до последнего свайпа.",
+  "jsonld": true
+} -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
+        <div class="hero-text">
+          <p class="kicker">Неофициальный · открытый код · Android 7+</p>
+          <h1 id="hero-title">ТрубаДурь — клиент YouTube, который просто работает!</h1>
+          <p class="lead">Неофициальный форк оригинального <a href="https://github.com/aleixrodriala/newtube">NewTube</a> от <a href="https://github.com/aleixrodriala">@aleixrodriala</a>, построенного на <a href="https://github.com/yuliskov/SmartTube">SmartTube</a> от <a href="https://github.com/yuliskov">@yuliskov</a>: быстро открывается, сразу играет и продуман до последнего свайпа.</p>
+          <div class="get">
+            <a class="btn" href="{{apk_url}}">
+              <svg class="i" aria-hidden="true"><use href="#i-down"/></svg>Скачать APK<span class="btn-size">{{apk_size}}</span>
+            </a>
+            <p class="get-meta"><span class="rl">{{release_line}}</span>Бесплатно · MIT · без Google Play</p>
+            <p class="get-more">
+              <a href="{{download_href}}">Помощь с установкой и контрольные суммы</a>
+              <a href="{{trust_href}}">Это безопасно?</a>
+            </p>
+          </div>
+        </div>
+        <figure class="hero-phone">
+          <picture>
+            <source media="(prefers-color-scheme: dark)" srcset="/assets/screens/watch-360.webp 360w, /assets/screens/watch-720.webp 720w" sizes="(min-width: 900px) 330px, 260px">
+            <img src="/assets/screens/light-720.webp" srcset="/assets/screens/light-360.webp 360w, /assets/screens/light-720.webp 720w" sizes="(min-width: 900px) 330px, 260px" width="720" height="1616" alt="Страница просмотра ТрубаДурь: играет Sintel, главы на полосе перемотки, строка комментариев и «Далее»" fetchpriority="high">
+          </picture>
+        </figure>
+      </div>
+    </section>
+
+    <section class="speed" id="speed" aria-labelledby="speed-title">
+      <div class="wrap">
+        <h2 id="speed-title">Скорость там, где её чувствуешь.</h2>
+        <p class="section-lead">Замерено на реальном телефоне: от касания до картинки. На мобильном интернете первый кадр следующего видео появляется через 0,53 с — почти как по Wi-Fi.</p>
+        <ul class="stats">
+          <li><p class="stat"><span class="n">0,24</span> с</p><p class="stat-label">от значка до первого экрана</p></li>
+          <li><p class="stat"><span class="n">0,50</span> с</p><p class="stat-label">от нажатия на похожее видео до первого кадра</p></li>
+          <li><p class="stat"><span class="n">0,66</span> с</p><p class="stat-label">от перехода по ссылке до первого кадра</p></li>
+          <li><p class="stat"><span class="n">0,37</span> с</p><p class="stat-label">чтобы вернуться к недосмотренному видео с того же места</p></li>
+        </ul>
+        <p class="quiet">Медианы по Wi-Fi, если не указано иное, на Pixel 9 в сентябре 2026 года на релизных сборках того времени: небольшие выборки, один телефон, один оператор. <a href="{{trust_href}}#speed">Мобильные данные и полная таблица</a></p>
+      </div>
+    </section>
+
+
+    <section class="demo" id="features" aria-labelledby="demo-title">
+      <div class="wrap">
+        <h2 id="demo-title">Каждая деталь продумана.</h2>
+        <div class="demo-grid" data-demo>
+          <div class="device">
+            <video data-demo-video src="/assets/video/demo.mp4" poster="/assets/video/demo-poster.webp" width="540" height="1212" muted loop playsinline preload="none"
+                   aria-label="Короткий ролик о ТрубаДурь: поиск, канал, страница просмотра, комментарии, перемотка, сохранение офлайн, мини-плеер, воспроизведение вне приложения и сохранённые видео"></video>
+            <button class="play" type="button" data-demo-toggle aria-pressed="false">Воспроизвести</button>
+          </div>
+          <ol class="chapters">
+            <li><button type="button" data-start="0" data-end="4.62">
+              <span class="ts">0:00</span><span class="ch">Поиск</span>
+              <span class="cd">Найдите канал, плейлист или видео. Shorts не попадают ни в одну ленту.</span>
+              <span class="ch-bar" aria-hidden="true"><i></i></span></button></li>
+            <li><button type="button" data-start="4.62" data-end="11.08">
+              <span class="ts">0:04</span><span class="ch">Каналы</span>
+              <span class="cd">Разделы канала — по вкладке на каждый.</span>
+              <span class="ch-bar" aria-hidden="true"><i></i></span></button></li>
+            <li><button type="button" data-start="11.08" data-end="15.54">
+              <span class="ts">0:11</span><span class="ch">Просмотр</span>
+              <span class="cd">Видео раскрывается из карточки, по которой вы нажали; главы — на полосе перемотки.</span>
+              <span class="ch-bar" aria-hidden="true"><i></i></span></button></li>
+            <li><button type="button" data-start="15.54" data-end="19.24">
+              <span class="ts">0:15</span><span class="ch">Комментарии</span>
+              <span class="cd">Открываются под видео, пока оно продолжается. После входа можно писать и отвечать.</span>
+              <span class="ch-bar" aria-hidden="true"><i></i></span></button></li>
+            <li><button type="button" data-start="19.24" data-end="25.61">
+              <span class="ts">0:19</span><span class="ch">Перемотка</span>
+              <span class="cd">Точка идёт за пальцем, а название главы — за ней.</span>
+              <span class="ch-bar" aria-hidden="true"><i></i></span></button></li>
+            <li><button type="button" data-start="25.61" data-end="29.47">
+              <span class="ts">0:25</span><span class="ch">Сохранить офлайн</span>
+              <span class="cd">Выберите качество до 1080p или только звук.</span>
+              <span class="ch-bar" aria-hidden="true"><i></i></span></button></li>
+            <li><button type="button" data-start="29.47" data-end="35.7">
+              <span class="ts">0:29</span><span class="ch">Мини-плеер</span>
+              <span class="cd">Назад сворачивает видео в мини-плеер, чтобы можно было дальше листать.</span>
+              <span class="ch-bar" aria-hidden="true"><i></i></span></button></li>
+            <li><button type="button" data-start="35.7" data-end="40.39">
+              <span class="ts">0:35</span><span class="ch">Продолжает играть</span>
+              <span class="cd">Выйдите из приложения — видео играет дальше, управление в уведомлении.</span>
+              <span class="ch-bar" aria-hidden="true"><i></i></span></button></li>
+            <li><button type="button" data-start="40.39" data-end="43.83">
+              <span class="ts">0:40</span><span class="ch">Сохранённые</span>
+              <span class="cd">Сохранённые видео ждут на своей вкладке и играют в том же плеере.</span>
+              <span class="ch-bar" aria-hidden="true"><i></i></span></button></li>
+          </ol>
+        </div>
+        <ul class="also" aria-label="Что ещё умеет ТрубаДурь">
+          <li>Играет с выключенным экраном</li>
+          <li>Сохраняет видео офлайн до 1080p или только звук</li>
+          <li>Картинка в картинке</li>
+          <li>Главы и дублированные аудиодорожки</li>
+          <li>Субтитры, в том числе автоперевод</li>
+          <li>До 4K, если позволяют видео и телефон</li>
+          <li>SponsorBlock</li>
+          <li>DeArrow и оценки дизлайков, если включить</li>
+          <li>Трансляция на SmartTube на телевизоре</li>
+          <li>Светлая и тёмная темы</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="signin" id="account" aria-labelledby="signin-title">
+      <div class="wrap signin-grid">
+        <div>
+          <h2 id="signin-title">Аккаунт — по коду.</h2>
+          <p>ТрубаДурь входит в аккаунт так же, как телевизор: показывает короткий код, вы подтверждаете его на странице Google, и появляются подписки, история и плейлисты. Пароль не попадает в приложение, а Google Play Services, microG и root не нужны.</p>
+          <p class="quiet">Вход необязателен. <a href="{{faq_href}}#sign-in">Как он работает</a></p>
+        </div>
+        <p class="code" aria-hidden="true"><span>LQJ</span><span>ZRQ</span><span>CBVV</span></p>
+      </div>
+    </section>
+
+    <section class="trust-sum" aria-labelledby="trust-title">
+      <div class="wrap">
+        <h2 id="trust-title">Проверьте сами.</h2>
+        <ul class="facts">
+          <li><h3>Открытый код</h3><p>Код ТрубаДурь лежит на GitHub под лицензией MIT, как и SmartTube, а каждый релиз снабжён тегом.</p></li>
+          <li><h3>Сборка на виду</h3><p>GitHub Actions собирает и подписывает каждый релиз прямо из тега, с аттестацией сборки для APK.</p></li>
+          <li><h3>Без телеметрии</h3><p>Ни аналитики, ни отправки отчётов о падениях, ни рекламных SDK. Разработчику ничего не отправляется.</p></li>
+        </ul>
+        <p class="more"><a href="{{trust_href}}">Как проверить всё это <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+      </div>
+    </section>
+
+    <section class="end" aria-labelledby="end-title">
+      <div class="wrap">
+        <img class="end-icon" src="/assets/icon.webp" width="76" height="76" alt="">
+        <h2 id="end-title">Попробуйте на своём телефоне.</h2>
+        <div class="get">
+          <a class="btn" href="{{apk_url}}">
+            <svg class="i" aria-hidden="true"><use href="#i-down"/></svg>Скачать APK<span class="btn-size">{{apk_size}}</span>
+          </a>
+          <p class="get-meta"><span class="rl">{{release_line}}</span>Бесплатно · MIT · без Google Play</p>
+          <p class="get-more"><a href="{{download_href}}">Obtainium, обновления и контрольные суммы</a></p>
+        </div>
+      </div>
+    </section>

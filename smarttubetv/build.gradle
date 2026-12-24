@@ -30,9 +30,9 @@ abstract class CopyRenamedApks extends DefaultTask {
     @Internal
     abstract Property<BuiltArtifactsLoader> getBuiltArtifactsLoader()
 
-    /** Goes between the version and the ABI: "" normally, "fdroid_" for -Pfdroid builds. */
+    /** Added to the APK name after the version: "" normally, "_fdroid" for -Pfdroid builds. */
     @Input
-    abstract Property<String> getNameTag()
+    abstract Property<String> getNameSuffix()
 
     @TaskAction
     void copyApks() {
@@ -46,9 +46,8 @@ abstract class CopyRenamedApks extends DefaultTask {
         }
 
         builtArtifacts.elements.each { artifact ->
-            def abi = artifact.filters.find { it.filterType.toString() == 'ABI' }?.identifier ?: 'universal'
             def version = artifact.versionName ?: 'unknown'
-            def outputFile = new File(outputDirectory, "NewTube_${version}_${nameTag.get()}${abi}.apk")
+            def outputFile = new File(outputDirectory, "NewTube_${version}${nameSuffix.get()}.apk")
             Files.copy(new File(artifact.outputFile).toPath(), outputFile.toPath(), StandardCopyOption.REPLACE_EXISTING)
         }
     }
@@ -160,7 +159,6 @@ android {
 
     compileSdk = project.ext.compileSdkVersion
     testOptions.unitTests.includeAndroidResources = true
-    ndkVersion = "21.0.6113669" // reduce size of the *.so files (stripping debug symbols)
     
     defaultConfig {
         // values linked with applicationId: searchable.searchSuggestAuthority, searchable.searchSuggestIntentData, VideoContract.CONTENT_AUTHORITY
@@ -180,28 +178,8 @@ android {
         // its inclusion policy forbids self-updates that aren't an explicit opt-in.
         buildConfigField "boolean", "IN_APP_UPDATES", project.hasProperty('fdroid') ? "false" : "true"
 
-        // The content of Universal apk
-        ndk {
-            abiFilters 'armeabi-v7a', 'arm64-v8a'
-            // -PemulatorAbi adds native x86_64 libs so an x86_64 AVD runs Cronet/J2V8 natively
-            // instead of through ARM translation (which inflates JS-solve and CPU timings ~10x).
-            if (project.hasProperty('emulatorAbi')) {
-                abiFilters 'x86_64'
-            }
-        }
-    }
-
-    // https://stackoverflow.com/questions/37382057/android-apk-how-to-exclude-a-so-file-from-a-3rd-party-dependency-using-gradle
-    // armeabi-v7a backward compatible with arm64-v8a, x86 -> x86_64 etc
-    splits {
-        abi {
-            enable = true
-            reset()
-            // Note, Android could soon start warning users when they run 32-bit apps
-            //include 'x86', 'x86_64', 'armeabi-v7a', 'arm64-v8a' //select ABIs to build APKs for
-            include 'armeabi-v7a', 'arm64-v8a', 'x86' // v7a main build, x86 for WSL, v8a for Pixel Tablet (no 32 bit support)
-            universalApk = true //generate an additional APK that contains all the ABIs
-        }
+        // Single architecture-independent APK: the app has no native libraries, so there are
+        // no per-ABI splits or abiFilters to maintain.
     }
 
     signingConfigs {
@@ -273,17 +251,6 @@ android {
         benchmark.assets.srcDir 'src/debug/assets'
     }
 
-    packagingOptions {
-        // openvpn module fix: More than one file was found with OS independent path 'META-INF/com.android.tools/proguard/coroutines.pro'
-        //exclude 'META-INF/com.android.tools/proguard/coroutines.pro'
-        // Not working!
-        // exclude '**/SearchOrbView.class'
-
-        // Remove unneeded arches from universal apk here because 'splits' cannot do this
-        // exclude "lib/x86_64/**"
-        // exclude "lib/armeabi/**"
-    }
-
     lint {
         abortOnError = true
         // media3 player APIs are @UnstableApi; release runs lintVital with abortOnError, so the
@@ -334,9 +301,9 @@ androidComponents {
         def copyTask = tasks.register("copyRenamedApksFor${variant.name.capitalize()}", CopyRenamedApks) {
             output.set(layout.buildDirectory.dir("outputs/renamed_apks/${variant.name}"))
             builtArtifactsLoader.set(variant.artifacts.getBuiltArtifactsLoader())
-            // A -Pfdroid build is a different APK (updater off, Maven J2V8): its files must not
-            // overwrite the regular release files when both are built in one checkout.
-            nameTag.set(project.hasProperty('fdroid') ? 'fdroid_' : '')
+            // A -Pfdroid build is a different APK (updater off, Maven J2V8): its file must not
+            // overwrite the regular release file when both are built in one checkout.
+            nameSuffix.set(project.hasProperty('fdroid') ? '_fdroid' : '')
         }
         variant.artifacts.use(copyTask).wiredWith { it.input }.toListenTo(SingleArtifact.APK.INSTANCE)
     }

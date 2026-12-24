@@ -1,0 +1,75 @@
+<!--meta {
+  "title": "Скачать ТрубаДурь для Android",
+  "description": "Скачайте APK ТрубаДурь для Android 7.0 или новее с системным Android System WebView: какой файл выбрать, как установить, как работают обновления и как проверить файл."
+} -->
+    <section class="page-head">
+      <div class="wrap">
+        <p class="kicker">Android 7.0 или новее · бесплатно · MIT</p>
+        <h1>Скачать ТрубаДурь.</h1>
+        <p class="lead">ТрубаДурь распространяется одним APK на GitHub, не через Google Play. Нужен Android 7.0 или новее и рабочий системный Android System WebView.</p>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="pick-title">
+      <div class="wrap">
+        <h2 id="pick-title" class="visually-hidden">Выберите файл</h2>
+        <div class="apk-main">
+          <div>
+            <p class="apk-for">Поддерживаемый Android-смартфон или планшет (Android 7.0 или новее + системный WebView)</p>
+            <p class="apk-name"><code>{{apk_name}}</code></p>
+          </div>
+          <a class="btn" href="{{apk_url}}">
+            <svg class="i" aria-hidden="true"><use href="#i-down"/></svg>Скачать APK<span class="btn-size">{{apk_size}}</span>
+          </a>
+        </div>
+        <p class="get-meta">Один APK для всех архитектур: в ТрубаДурь нет нативных библиотек, поэтому не нужно выбирать ARM, x86 или «universal».</p>
+        <p class="get-meta">Нужен системный Android System WebView: приложение использует его для PoToken/BotGuard. Без WebView или со старым/сломанным WebView воспроизведение не гарантируется.</p>
+        <p class="get-meta"><span class="rl">{{release_line}}</span><a href="https://github.com/dimzon/newtube/releases">Все релизы, контрольные суммы и заметки к выпускам</a></p>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="install-title">
+      <div class="wrap two">
+        <h2 id="install-title">Установка</h2>
+        <div class="prose">
+          <ol class="steps">
+            <li>Скачайте файл на телефон и откройте его.</li>
+            <li>Если Android спросит, разрешите браузеру или файловому менеджеру устанавливать приложения из неизвестных источников, затем нажмите <strong>Установить</strong>.</li>
+            <li>Откройте ТрубаДурь. Вход в аккаунт необязателен; <a href="{{faq_href}}#sign-in">как он работает</a>.</li>
+          </ol>
+          <p>У ТрубаДурь собственное имя пакета <code>io.github.dimzon.arc</code>, поэтому она ставится рядом с приложением YouTube и SmartTube, и ни одно из них не может обновить другие.</p>
+          <p>Google Play Protect может предложить проверить приложение — как и любое приложение не из Google Play. На смартфонах Samsung функция «Автоблокировка» (<em>Настройки › Безопасность и конфиденциальность › Автоблокировка</em>), пока она включена, разрешает установку только из Galaxy Store и Google Play.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="updates-title">
+      <div class="wrap two">
+        <h2 id="updates-title">Обновления</h2>
+        <div class="prose">
+          <p><strong>В приложении.</strong> Откройте «Настройки → О приложении → Проверить обновление»: ТрубаДурь проверит GitHub Releases и предложит новую версию. Android установит её поверх старой, сохранив аккаунт и настройки.</p>
+          <p><strong>Через Obtainium.</strong> В <a href="https://obtainium.imranr.dev">Obtainium</a> выберите <em>Add app</em> и вставьте:</p>
+          <div class="copy">
+            <code id="repo-url">https://github.com/dimzon/newtube</code>
+            <button class="copy-btn" type="button" data-copy="repo-url" hidden><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>Копировать</span></button>
+          </div>
+          <p><strong>Вручную.</strong> Установите более новый APK поверх старого. Все релизы подписаны одним ключом.</p>
+          <p class="quiet">ТрубаДурь нет ни в F-Droid, ни в Google Play.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="check-title">
+      <div class="wrap two">
+        <h2 id="check-title">Проверка файла</h2>
+        <div class="prose">
+          <p>APK собирается GitHub Actions из исходников тега и подписывается одним и тем же ключом. SHA-256 сертификата:</p>
+          <div class="copy">
+            <code id="cert-sha" class="hash">65:60:c4:77:73:72:38:08:3f:df:12:9b:66:f4:9f:6f:1d:3d:f3:b7:c3:a1:a9:71:50:ef:30:00:bd:06:c3:fb</code>
+            <button class="copy-btn" type="button" data-copy="cert-sha" hidden><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>Копировать</span></button>
+          </div>
+          <p><a href="{{trust_href}}#build">Как проверить подпись, сборку и контрольную сумму</a></p>
+        </div>
+      </div>
+      <p class="visually-hidden" role="status" aria-live="polite" data-copy-status></p>
+    </section>

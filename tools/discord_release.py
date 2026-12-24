@@ -32,7 +32,7 @@ def description(release):
     tag = release["tagName"]
     news = whats_new(release["body"])
     tail = (f"**Download:** [{tag} on GitHub]({release['url']}). Most phones want "
-            f"`NewTube_{tag.lstrip('v')}_arm64-v8a.apk`. Already have NewTube? "
+            f"`NewTube_{tag.lstrip('v')}.apk`. Already have NewTube? "
             "It updates from inside the app, in the You tab.")
     room = MAX_DESCRIPTION - len(tail) - 2
     if len(news) > room:

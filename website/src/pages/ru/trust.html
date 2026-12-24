@@ -1,0 +1,113 @@
+<!--meta {
+  "title": "ТрубаДурь — это безопасно? Доверие и проверка",
+  "description": "Кто делает ТрубаДурь, как собираются и подписываются её APK, что приложение и куда отправляет и как всё это проверить самостоятельно."
+} -->
+    <section class="page-head">
+      <div class="wrap">
+        <p class="kicker">Безопасность</p>
+        <h1>Это безопасно? Проверьте сами.</h1>
+        <p class="lead">Вы ставите ТрубаДурь не из Google Play, поэтому должны иметь возможность проверить то, что устанавливаете. Каждое утверждение на этой странице указывает на то, что можно проверить.</p>
+      </div>
+    </section>
+
+    <section class="block" id="who" aria-labelledby="who-title">
+      <div class="wrap two">
+        <h2 id="who-title">Кто это делает</h2>
+        <div class="prose">
+          <p>ТрубаДурь — проект одного человека: <a href="https://github.com/dimzon">@dimzon</a> поддерживает его и пользуется им каждый день. Проект построен на <a href="https://github.com/yuliskov/SmartTube">SmartTube</a> от <a href="https://github.com/yuliskov">@yuliskov</a> и его участников. Это независимый и неофициальный проект: он не связан с Google, YouTube или разработчиком SmartTube.</p>
+          <p id="ai"><strong>Сделано с помощью ИИ.</strong> Большая часть собственного кода ТрубаДурь (интерфейс телефона, плеер и сетевая часть) написана с помощью ИИ-помощников Claude и Codex, и это указано в коммитах. Владелец проекта направляет и проверяет работу. В каждом <a href="https://github.com/dimzon/newtube/tree/main/docs/releases">описании релиза</a> перечислено, что проверялось на реальном телефоне, что проверено только автотестами и что остаётся открытым.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="build" aria-labelledby="build-title">
+      <div class="wrap two">
+        <h2 id="build-title">Как она собирается и подписывается</h2>
+        <div class="prose">
+          <p><a href="https://github.com/dimzon/newtube/blob/main/.github/workflows/release.yml">Workflow релиза</a> собирает и подписывает APK на серверах GitHub из исходников тега. После сборки ключ удаляется с машины сборки, любой APK с другим сертификатом отклоняется, а файлы прикрепляются к черновику релиза, который владелец публикует вручную. Сборки пока не воспроизводимые.</p>
+          <p>APK подписан тем же ключом (<code>CN=Litube, OU=Litube, O=dimzon</code>). SHA-256 сертификата:</p>
+          <div class="copy">
+            <code id="cert-sha" class="hash">65:60:c4:77:73:72:38:08:3f:df:12:9b:66:f4:9f:6f:1d:3d:f3:b7:c3:a1:a9:71:50:ef:30:00:bd:06:c3:fb</code>
+            <button class="copy-btn" type="button" data-copy="cert-sha" hidden><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg><span>Копировать</span></button>
+          </div>
+          <dl class="checks">
+            <dt>Подпись</dt><dd><code>apksigner verify --print-certs &lt;file&gt;.apk</code></dd>
+            <dt>Где собрано</dt><dd><code>gh attestation verify &lt;file&gt;.apk -R dimzon/newtube</code></dd>
+            <dt>Сам файл</dt><dd>Сравните SHA-256 с <code>SHA256SUMS</code> на странице релиза.</dd>
+          </dl>
+        </div>
+      </div>
+      <p class="visually-hidden" role="status" aria-live="polite" data-copy-status></p>
+    </section>
+
+    <section class="block" id="virustotal" aria-labelledby="vt-title">
+      <div class="wrap two">
+        <h2 id="vt-title">VirusTotal</h2>
+        <div class="prose">
+          <p>Когда релиз опубликован, <a href="https://github.com/dimzon/newtube/blob/main/.github/workflows/virustotal_scan.yml">workflow</a> загружает APK на VirusTotal и добавляет в заметки к релизу результаты со ссылками на отчёты.</p>
+          <p class="quiet">Чистая проверка означает, что ни один антивирус не распознал файл как вредоносный. Это не аудит безопасности.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="data" aria-labelledby="data-title">
+      <div class="wrap two">
+        <h2 id="data-title">Что приложение отправляет и куда</h2>
+        <div class="prose">
+          <div class="table-scroll">
+            <table class="flows">
+              <thead><tr><th scope="col">Сервис</th><th scope="col">Что получает</th><th scope="col">Когда</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">YouTube и Google</th><td>Ваши запросы видео, поиска и аккаунта</td><td>Всегда; аккаунт — только если вы вошли</td></tr>
+                <tr><th scope="row">SponsorBlock</th><td>ID видео, которое вы открываете</td><td>Включён по умолчанию; его можно выключить</td></tr>
+                <tr><th scope="row">DeArrow</th><td>ID видео, чтобы получить более понятные названия и обложки</td><td>Только если включить</td></tr>
+                <tr><th scope="row">Return YouTube Dislike</th><td>ID видео, которое вы открываете</td><td>Только если включить оценки дизлайков</td></tr>
+                <tr><th scope="row">GitHub</th><td>Проверку новой версии</td><td>Проверка обновлений</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Разработчику ничего не отправляется. В приложении нет аналитики, отчётов о падениях и рекламных SDK: в его <a href="https://github.com/dimzon/newtube/blob/main/smarttubetv/build.gradle">зависимостях</a> их нет, а в коде APK нет классов Firebase, Crashlytics, Sentry, ACRA, Google Play Services и рекламных сетей. Подробности — в <a href="https://github.com/dimzon/newtube/blob/main/PRIVACY.md">политике конфиденциальности</a>.</p>
+          <p>Если вы входите в аккаунт, токен входа хранится на телефоне и не отправляется разработчику. Он не попадает в резервные копии Android, перенос между телефонами и «Резервное копирование и восстановление» самого приложения, поэтому восстановленный телефон начинает без аккаунта. Отозвать доступ можно в любой момент на <a href="https://myaccount.google.com/security">myaccount.google.com/security</a> в разделе <em>Сторонние приложения и сервисы с доступом к аккаунту</em>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="updater" aria-labelledby="updater-title">
+      <div class="wrap two">
+        <h2 id="updater-title">Как апдейтер проверяет обновление</h2>
+        <div class="prose">
+          <p>Он запрашивает последний релиз ТрубаДурь через GitHub API (<code>releases/latest</code>) по HTTPS и скачивает APK из того же релиза. Перед тем как предложить файл, он <a href="https://github.com/dimzon/SharedModules/blob/master/appupdatechecker2/src/main/java/com/liskovsoft/appupdatechecker2/AppUpdateChecker.java">проверяет</a>, что это полный Android-пакет ТрубаДурь объявленной версии. Затем файл передаётся системному установщику Android, который отклонит обновление, подписанное другим ключом, чем установленное приложение.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="source" aria-labelledby="source-title">
+      <div class="wrap two">
+        <h2 id="source-title">Исходный код</h2>
+        <div class="prose">
+          <p>Код ТрубаДурь открыт под <a href="https://github.com/dimzon/newtube/blob/main/LICENSE">лицензией MIT</a>, как и SmartTube: <a href="https://github.com/dimzon/newtube">приложение</a> и форки модулей SmartTube <a href="https://github.com/dimzon/MediaServiceCore">MediaServiceCore</a> и <a href="https://github.com/dimzon/SharedModules">SharedModules</a>. Используемые библиотеки сохраняют свои лицензии — они перечислены в <a href="https://github.com/dimzon/newtube/blob/main/THIRD_PARTY_NOTICES.md">THIRD_PARTY_NOTICES.md</a>. Каждый релиз помечен тегом, поэтому можно прочитать точный исходный код, из которого он собран.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="speed" aria-labelledby="speed-title">
+      <div class="wrap two">
+        <h2 id="speed-title">Насколько быстро — по замерам</h2>
+        <div class="prose">
+          <p>Медианы на Pixel 9, замерены 25 и 26 сентября 2026 года на релизных сборках того времени, по 2–8 запусков на ячейку: небольшие выборки, один телефон, один оператор, а замеры на мобильных данных проводились в разные дни. Более поздние версии так не перепроверялись, а открытие приложения с заглушками загрузки появилось уже после этих замеров. Методика и полная таблица — в <a href="https://github.com/dimzon/newtube/blob/main/docs/mobile-port/STATUS.md">STATUS.md</a>.</p>
+          <div class="table-scroll">
+            <table class="nums">
+              <thead><tr><th scope="col"><span class="visually-hidden">Действие</span></th><th scope="col">Wi-Fi</th><th scope="col">Мобильные данные</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Открыть приложение → первый экран</th><td>0,24 с</td><td>0,24 с</td></tr>
+                <tr><th scope="row">Открыть приложение → Home полностью отрисован</th><td>1,35 с</td><td>1,56 с</td></tr>
+                <tr><th scope="row">Нажать похожее видео → первый кадр</th><td>0,50 с</td><td>0,53 с</td></tr>
+                <tr><th scope="row">Нажать похожее видео → видна картинка</th><td>0,66 с</td><td>0,73 с</td></tr>
+                <tr><th scope="row">Вернуться к недосмотренному видео → картинка</th><td>0,37 с</td><td><span aria-label="не измерялось">–</span></td></tr>
+                <tr><th scope="row">Перейти по ссылке → первый кадр</th><td>0,66 с</td><td>0,84 с</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>

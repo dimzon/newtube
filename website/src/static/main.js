@@ -10,8 +10,6 @@
 (function () {
   "use strict";
 
-  var LANG = (document.documentElement.lang || "en").slice(0, 2);
-
   /* ---------- 3. Old anchors ---------- */
   (function forwardOldAnchors() {
     var path = location.pathname.replace(/index\.html$/, "");
@@ -46,7 +44,7 @@
     var buttons = root.querySelectorAll(".chapters button");
     if (!video || !buttons.length) return;
 
-    var words = LANG === "es" ? { play: "Reproducir", pause: "Pausa" } : { play: "Play", pause: "Pause" };
+    var words = { play: "Воспроизвести", pause: "Пауза" };
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var saveData = navigator.connection && navigator.connection.saveData;
     var autoplay = !reduce && !saveData;
@@ -127,8 +125,7 @@
     if (!navigator.clipboard || !window.isSecureContext) return;
     var status = document.querySelector("[data-copy-status]");
     var buttons = document.querySelectorAll("[data-copy]");
-    var words = LANG === "es" ? { copy: "Copiar", done: "Copiado", said: "Copiado al portapapeles." }
-                              : { copy: "Copy", done: "Copied", said: "Copied to the clipboard." };
+    var words = { copy: "Копировать", done: "Скопировано", said: "Скопировано в буфер обмена." };
     for (var i = 0; i < buttons.length; i++) {
       (function (btn) {
         var target = document.getElementById(btn.getAttribute("data-copy"));
@@ -164,7 +161,7 @@
     var list = document.querySelector(".stats");
     if (!list || !("IntersectionObserver" in window) || !window.requestAnimationFrame) return;
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    var sep = LANG === "es" ? "," : ".";
+    var sep = ",";
     var stats = [].map.call(list.querySelectorAll(".stat .n"), function (el) {
       return { el: el, box: el.parentNode, end: parseFloat(el.textContent.replace(",", ".")), text: el.textContent };
     }).filter(function (s) { return s.end > 0; });

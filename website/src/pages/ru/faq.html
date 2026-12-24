@@ -1,0 +1,143 @@
+<!--meta {
+  "title": "Вопросы о ТрубаДурь: неофициальный клиент YouTube для Android",
+  "description": "Ответы о ТрубаДурь — неофициальном клиенте YouTube для Android на базе SmartTube: вход по коду, какой APK выбрать, обновления, Google Play Services, сохранение офлайн, трансляция на телевизор и отличия от NewPipe, LibreTube и ReVanced.",
+  "faqld": true
+} -->
+    <section class="page-head">
+      <div class="wrap">
+        <p class="kicker">Вопросы и ответы</p>
+        <h1>Вопросы и ответы.</h1>
+        <p class="lead">Чего-то не хватает? Спросите на <a href="https://github.com/dimzon/newtube/issues">GitHub</a>.</p>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="faq-about">
+      <div class="wrap two">
+        <h2 id="faq-about">О ТрубаДурь</h2>
+        <div class="faq">
+          <details id="official">
+            <summary>ТрубаДурь официальная?</summary>
+            <div><p>Нет. ТрубаДурь — независимый неофициальный форк оригинального <a href="https://github.com/aleixrodriala/newtube">NewTube</a> от <a href="https://github.com/aleixrodriala">@aleixrodriala</a>, который был телефонным форком <a href="https://github.com/yuliskov/SmartTube">SmartTube</a> от <a href="https://github.com/yuliskov">@yuliskov</a>. Проект не связан с Google LLC, YouTube, разработчиком SmartTube или автором оригинального NewTube, не финансируется, не авторизован и не одобрен ими; открытый код SmartTube (MIT) и оригинального NewTube указан в благодарностях.</p></div>
+          </details>
+          <details id="smarttube-on-phones">
+            <summary>Можно ли установить SmartTube на телефон?</summary>
+            <div><p>SmartTube создан для Android TV и ТВ-приставок. В его README сказано, что он не предназначен для смартфонов и поддержка там не предоставляется: «There will not be a phone version». ТрубаДурь — неофициальный телефонный клиент на движке SmartTube: тот же вход в аккаунт и те же интеграции SponsorBlock и DeArrow, но с сенсорным интерфейсом, собственным плеером и сохранением видео офлайн. Если у вас есть Android TV, поставьте на него <a href="https://github.com/yuliskov/SmartTube">SmartTube</a>.</p></div>
+          </details>
+          <details id="compare">
+            <summary>Чем она отличается от NewPipe, LibreTube или ReVanced?</summary>
+            <div><p>Все они хорошие приложения, и выбор зависит от того, что вам нужно. NewPipe — самостоятельный открытый клиент YouTube, а не наш предок: ТрубаДурь — форк оригинального NewTube (от @aleixrodriala), который вырос из SmartTube. NewPipe и LibreTube не входят в аккаунт Google и хранят подписки на телефоне или на сервере Piped. ReVanced патчит официальное приложение, и ему нужен GmsCore, если нет root. ТрубаДурь построена на SmartTube, поэтому использует ваш настоящий аккаунт без всего этого.</p></div>
+          </details>
+          <details id="smartertube">
+            <summary>Есть ли ещё один телефонный клиент на базе SmartTube?</summary>
+            <div><p>Да. <a href="https://github.com/CodeSculptor/SmarterTube">SmarterTube</a> — ещё один независимый телефонный форк SmartTube, с ним стоит сравнить. Это отдельные проекты. Одно из отличий на момент проверки в сентябре 2026 года: ТрубаДурь умеет сохранять видео офлайн.</p></div>
+          </details>
+          <details id="ai">
+            <summary>Приложение сделано с помощью ИИ?</summary>
+            <div><p>Да, в большой степени. ТрубаДурь — проект одного человека, и большая часть её собственного кода (интерфейс телефона, плеер и сетевая часть) написана с помощью ИИ-помощников Claude и Codex; это указано в коммитах. Владелец направляет и проверяет работу и пользуется приложением каждый день. В каждом <a href="https://github.com/dimzon/newtube/tree/main/docs/releases">описании релиза</a> перечислено, что проверялось на реальном телефоне, что только автотестами и что остаётся открытым. В основе лежит движок SmartTube, который @yuliskov и его участники писали несколько лет.</p></div>
+          </details>
+          <details id="donations">
+            <summary>Почему нет донатов?</summary>
+            <div><p>ТрубаДурь не принимает донаты. Основную работу сделал SmartTube, поэтому, если хотите отблагодарить, <a href="https://github.com/yuliskov/SmartTube#donation">поддержите SmartTube</a>.</p></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="faq-install">
+      <div class="wrap two">
+        <h2 id="faq-install">Установка и обновления</h2>
+        <div class="faq">
+          <details id="which-apk">
+            <summary>Какой APK выбрать?</summary>
+            <div><p>APK один для всех поддерживаемых Android-смартфонов и планшетов: в ТрубаДурь нет нативных библиотек, поэтому один и тот же файл работает на ARM, ARM64 и x86 (включая эмуляторы). Архитектуру выбирать не нужно. Нужны Android 7.0 или новее и рабочий системный <strong>Android System WebView</strong>; файл — на <a href="{{download_href}}">странице загрузки</a>.</p></div>
+          </details>
+          <details id="gms">
+            <summary>Нужны ли Google Play Services, microG, root или ReVanced?</summary>
+            <div><p>Нет. ТрубаДурь не является патченым приложением YouTube. Она входит в аккаунт по коду, как телевизор, поэтому Google Play Services или их замена не нужны, а в APK нет библиотек Google Play Services.</p></div>
+          </details>
+          <details id="updates">
+            <summary>Как работают обновления?</summary>
+            <div><p>Вручную: «Настройки → О приложении → Проверить обновление». ТрубаДурь проверит GitHub Releases, покажет список изменений и по вашему нажатию скачает новую версию; установщик Android поставит её поверх старой, сохранив аккаунт и настройки. Также можно добавить <code>https://github.com/dimzon/newtube</code> в <a href="https://obtainium.imranr.dev">Obtainium</a> или самостоятельно установить новый APK поверх старого.</p></div>
+          </details>
+          <details id="safe">
+            <summary>Это безопасно? Кто подписывает APK?</summary>
+            <div><p>APK ТрубаДурь подписан одним ключом, который принадлежит владельцу проекта <a href="https://github.com/dimzon">@dimzon</a>. APK собирает и подписывает GitHub Actions из исходников тега, и у каждого файла есть аттестация сборки. В каждом релизе опубликованы контрольная сумма SHA-256 и отчёт VirusTotal. В приложении нет аналитики, отчётов о падениях и рекламных SDK. Как всё это проверить — на <a href="{{trust_href}}">странице безопасности</a>.</p></div>
+          </details>
+          <details id="verification">
+            <summary>Заблокирует ли проверка разработчиков Google установку ТрубаДурь?</summary>
+            <div><p>Пока нет, по словам Google. Требование, вступившее в силу 30 сентября 2026 года, касается приложений, устанавливаемых из участвующих магазинов (например, Google Play), в некоторых регионах и на сертифицированных Android-устройствах. В <a href="https://developer.android.com/developer-verification/guides/faq">FAQ Google</a> сказано, что если пользователи устанавливают приложение напрямую (sideload), «these new verification requirements won't apply to your app yet» — эти новые требования пока к вашему приложению не применяются. ТрубаДурь ставится с GitHub, то есть напрямую. Google планирует глобальное внедрение в 2027 году с «расширенным сценарием»: разовая настройка, которая позволяет устанавливать приложения от непроверенных разработчиков после подтверждения рисков. Что ТрубаДурь будет делать в 2027 году, ещё не решено.</p></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="faq-account">
+      <div class="wrap two">
+        <h2 id="faq-account">Аккаунт</h2>
+        <div class="faq">
+          <details id="sign-in">
+            <summary>Как войти в аккаунт?</summary>
+            <div>
+              <ol class="steps">
+                <li>Откройте вкладку <strong>Вы</strong> и нажмите на строку аккаунта. ТрубаДурь покажет короткий код.</li>
+                <li>Нажмите <strong>Продолжить с Google</strong>. Откроется страница Google: выберите аккаунт и разрешите доступ. Там может упоминаться телевизор — вход устроен так же, как на ТВ.</li>
+                <li>Вернитесь в приложение. Вход завершится сам.</li>
+              </ol>
+              <p>Пароль вводится только на странице Google, никогда в ТрубаДурь, а вход необязателен. Токен входа хранится на телефоне и не отправляется разработчику. Он не попадает в резервные копии Android, перенос между телефонами и «Резервное копирование и восстановление» самого приложения. Отозвать доступ можно в любой момент на <a href="https://myaccount.google.com/security">myaccount.google.com/security</a> в разделе <em>Сторонние приложения и сервисы с доступом к аккаунту</em>.</p>
+            </div>
+          </details>
+          <details id="accounts">
+            <summary>Можно ли использовать несколько аккаунтов?</summary>
+            <div><p>Да. ТрубаДурь хранит несколько аккаунтов с переключателем или позволяет обойтись без них: когда аккаунт уже есть, нажатие на строку аккаунта открывает переключатель, где можно добавить ещё один. Без входа YouTube всё равно персонализирует Home по тому, что вы смотрите на этом телефоне.</p></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="faq-using">
+      <div class="wrap two">
+        <h2 id="faq-using">Использование</h2>
+        <div class="faq">
+          <details id="offline">
+            <summary>Можно ли сохранять видео офлайн?</summary>
+            <div><p>Да. Выберите качество до 1080p или оставьте только звук. Сохранённые видео играют в том же плеере без подключения и появляются в галерее. Субтитры вместе с ними не сохраняются, прямые эфиры и премьеры сохранить нельзя, а плейлист нельзя сохранить целиком. Сохраняйте только то, что разрешают закон и условия платформы.</p></div>
+          </details>
+          <details id="background">
+            <summary>Продолжает ли видео играть с выключенным экраном?</summary>
+            <div><p>Да. Оно играет в фоне с управлением с экрана блокировки и гарнитуры, а также в картинке в картинке на Android 8 и новее. Смахните видео вниз — оно продолжит играть в мини-плеере, пока вы листаете.</p></div>
+          </details>
+          <details id="cast">
+            <summary>Можно ли смотреть на телевизоре?</summary>
+            <div><p>Сопрягите ТрубаДурь со SmartTube на телевизоре по коду пульта. Также можно отправить видео сразу на Chromecast с телефона (в этом режиме не работают прямые эфиры и субтитры) или открыть собственное приложение YouTube на телевизоре.</p></div>
+          </details>
+          <details id="webview">
+            <summary>Нужен ли WebView?</summary>
+            <div><p>Да. ТрубаДурь не содержит собственного WebView и использует системный Android System WebView (Chromium WebView) для BotGuard/PoToken. Если WebView отсутствует, сильно устарел или сломан, часть запросов и воспроизведение видео могут не работать.</p></div>
+          </details>
+          <details id="shorts">
+            <summary>Есть ли Shorts?</summary>
+            <div><p>Нет. Shorts не появляются в Home, «Подписках», истории, поиске, на каналах, в плейлистах и в «Далее», а автовоспроизведение их пропускает. Ссылка на Shorts, которой с вами поделились, всё равно откроется в обычном плеере.</p></div>
+          </details>
+          <details id="languages">
+            <summary>Какие языки поддерживаются?</summary>
+            <div><p>В этом форке для интерфейса и настроек телефона оставлены английский, русский, украинский, белорусский, арабский, испанский, французский и китайский (упрощённый и традиционный). Переводы лежат в репозитории: см. <a href="https://github.com/dimzon/newtube/blob/main/TRANSLATING.md">TRANSLATING.md</a>.</p></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" aria-labelledby="faq-problems">
+      <div class="wrap two">
+        <h2 id="faq-problems">Проблемы</h2>
+        <div class="faq">
+          <details id="wont-play">
+            <summary>Видео не воспроизводится. Что делать?</summary>
+            <div><p>YouTube иногда отказывает видео или аккаунту. ТрубаДурь повторяет попытку через другие маршруты, но некоторые видео всё равно не запускаются: часть работает только в собственном приложении YouTube или после покупки — например, платные фильмы и часть музыки. Если видео не играет снова и снова, <a href="https://github.com/dimzon/newtube/issues/new/choose">откройте issue</a> со ссылкой на видео и версией ТрубаДурь.</p></div>
+          </details>
+          <details id="report">
+            <summary>Куда сообщить об ошибке или предложить функцию?</summary>
+            <div><p>В <a href="https://github.com/dimzon/newtube/issues">GitHub Issues</a>.</p></div>
+          </details>
+        </div>
+      </div>
+    </section>

@@ -1,27 +1,27 @@
 #!/usr/bin/env python3
-"""Builds the NewTube site for GitHub Pages (dimzon.github.io/newtube). Standard library only, so it runs anywhere Python 3.9+ does.
+"""Builds the Russian ТрубаДурь site for GitHub Pages (dimzon.github.io/newtube). Standard library only, so it runs anywhere Python 3.9+ does.
 
     python3 website/build.py              # writes website/_site/
     python3 website/build.py --out DIR    # writes DIR instead
     python3 website/build.py --serve      # builds, then serves _site/ on http://localhost:8000/
     python3 website/build.py --offline    # no GitHub API call: release links fall back to releases/latest
 
-The latest release (version, date, a direct link and size for each APK) and the star count are read
+The latest release (version, date, a direct link and size for the APK) and the star count are read
 from the GitHub API at build time and written into the pages, so the download buttons fetch the APK
 itself and the site makes no third-party requests. Set GITHUB_TOKEN to avoid the API's rate limit.
 CI passes --require-release, so a failed API call stops the deploy instead of shipping fallback links.
 
 Sources (all under website/src/):
-  pages/<lang>/<name>.html  page bodies. Each starts with a <!--meta {...}--> JSON block
-                            (title, description; optional og_title, and the flags "jsonld" for the
-                            app's SoftwareApplication data and "faqld" for FAQPage data built from
-                            the page's <details> questions) followed by the <main> content.
-  layout.html               the shared document: head, header and footer, with {{placeholders}}.
-  strings.json              per-language strings the layout and the build use.
-  static/                   copied as-is: CSS, JS, assets, CNAME, robots.txt, the Search Console file.
+  pages/ru/<name>.html     page bodies. Each starts with a <!--meta {...}--> JSON block
+                           (title, description; optional og_title, and the flags "jsonld" for the
+                           app's SoftwareApplication data and "faqld" for FAQPage data built from
+                           the page's <details> questions) followed by the <main> content.
+  layout.html              the shared document: head, header and footer, with {{placeholders}}.
+  strings.json             Russian strings the layout and the build use.
+  static/                  copied as-is: CSS, JS, assets, robots.txt, fonts.
 
-English lives at /, Spanish at /es/. Every page exists in both languages; the build
-fails if one is missing, so the language switch and the hreflang links never point at a 404.
+Russian lives at /, with /download/, /trust/ and /faq/. The build fails on a missing page, an
+unknown {{placeholder}} or a page without its meta block.
 """
 import argparse
 import html
@@ -38,15 +38,13 @@ ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
 SITE = "https://dimzon.github.io/newtube"
 BASE_PATH = "/newtube"
-LANGS = ("en", "es")
 PAGES = ("index", "download", "trust", "faq")
 REPO = "dimzon/newtube"
 RELEASES_URL = "https://github.com/%s/releases/latest" % REPO
-ABIS = ("arm64-v8a", "armeabi-v7a", "universal", "x86")
-MONTHS = {
-    "en": ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"),
-    "es": ("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sept", "oct", "nov", "dic"),
-}
+MONTHS = (
+    "января", "февраля", "марта", "апреля", "мая", "июня",
+    "июля", "августа", "сентября", "октября", "ноября", "декабря",
+)
 META_RE = re.compile(r"\A\s*<!--meta\s+(\{.*?\})\s*-->\s*", re.S)
 SLOT_RE = re.compile(r"\{\{\s*([a-zA-Z0-9_.]+)\s*\}\}")
 
@@ -66,47 +64,39 @@ def fetch_release():
     rel = next((r for r in github("/releases?per_page=10") if not r["draft"] and not r["prerelease"]), None)
     if rel is None:
         raise RuntimeError("no published release")
-    apks = {}
-    for a in rel["assets"]:
-        m = re.search(r"_(%s)\.apk$" % "|".join(map(re.escape, ABIS)), a["name"])
-        if m and a["browser_download_url"].startswith("https://github.com/%s/releases/download/" % REPO):
-            apks[m.group(1)] = {"url": a["browser_download_url"], "name": a["name"], "size": a["size"]}
-    if "arm64-v8a" not in apks:
-        raise RuntimeError("release %s has no arm64-v8a APK" % rel["tag_name"])
-    return {"tag": rel["tag_name"], "date": rel["published_at"], "apks": apks,
+    version = rel["tag_name"].lstrip("v")
+    assets = {a["name"]: a for a in rel["assets"]
+              if a["browser_download_url"].startswith("https://github.com/%s/releases/download/" % REPO)}
+    apk = assets.get("NewTube_%s.apk" % version)
+    if apk is None:
+        raise RuntimeError("release %s has no NewTube_%s.apk" % (rel["tag_name"], version))
+    return {"tag": rel["tag_name"], "date": rel["published_at"],
+            "apk": {"url": apk["browser_download_url"], "name": apk["name"], "size": apk["size"]},
             "stars": github("")["stargazers_count"]}
 
 
-def release_ctx(lang, rel):
+def release_ctx(rel):
     """Placeholders for the download buttons. Without release data every link is releases/latest
     and the version, size and star lines are left empty (the CSS hides empty ones)."""
     ctx = {"release_version": "", "release_date": "", "release_line": "", "stars": "",
-           "apk_url": RELEASES_URL, "apk_size": ""}
-    for abi in ABIS:
-        key = abi.replace("-", "_")
-        ctx["apk_url_" + key], ctx["apk_size_" + key] = RELEASES_URL, ""
-        ctx["apk_name_" + key] = "NewTube_&lt;version&gt;_%s.apk" % abi
+           "apk_url": RELEASES_URL, "apk_size": "",
+           "apk_name": "NewTube_&lt;version&gt;.apk"}
     if not rel:
         return ctx
     d = datetime.strptime(rel["date"][:10], "%Y-%m-%d")
     ctx["release_version"] = rel["tag"] if rel["tag"].startswith("v") else "v" + rel["tag"]
-    ctx["release_date"] = "%d %s %d" % (d.day, MONTHS[lang][d.month - 1], d.year)
+    ctx["release_date"] = "%d %s %d" % (d.day, MONTHS[d.month - 1], d.year)
     ctx["release_line"] = "%s · %s" % (ctx["release_version"], ctx["release_date"])
-    ctx["stars"] = "{:,}".format(rel["stars"]).replace(",", "." if lang == "es" else ",")
-    for abi, apk in rel["apks"].items():
-        key = abi.replace("-", "_")
-        ctx["apk_url_" + key] = html.escape(apk["url"])
-        ctx["apk_size_" + key] = "%d MB" % round(apk["size"] / 1e6)
-        ctx["apk_name_" + key] = html.escape(apk["name"])
-    ctx["apk_url"], ctx["apk_size"] = ctx["apk_url_arm64_v8a"], ctx["apk_size_arm64_v8a"]
+    ctx["stars"] = "{:,}".format(rel["stars"]).replace(",", " ")
+    apk = rel["apk"]
+    ctx["apk_url"] = html.escape(apk["url"])
+    ctx["apk_size"] = "%d МБ" % round(apk["size"] / 1e6)
+    ctx["apk_name"] = html.escape(apk["name"])
     return ctx
 
 
-def page_path(lang, page):
-    prefix = "" if lang == "en" else "/" + lang
-    if page == "index":
-        return prefix + "/"
-    return "%s/%s/" % (prefix, page)
+def page_path(page):
+    return "/" if page == "index" else "/%s/" % page
 
 
 def fill(template, ctx, where):
@@ -118,10 +108,10 @@ def fill(template, ctx, where):
     return SLOT_RE.sub(sub, template)
 
 
-def read_page(lang, name):
-    src = SRC / "pages" / lang / (name + ".html")
+def read_page(name):
+    src = SRC / "pages" / "ru" / (name + ".html")
     if not src.exists():
-        sys.exit("build.py: missing %s (every page needs every language)" % src.relative_to(ROOT))
+        sys.exit("build.py: missing %s" % src.relative_to(ROOT))
     text = src.read_text(encoding="utf-8")
     m = META_RE.match(text)
     if not m:
@@ -129,19 +119,19 @@ def read_page(lang, name):
     return json.loads(m.group(1)), text[m.end():]
 
 
-def json_ld(lang, strings):
+def json_ld(strings):
     data = {
         "@context": "https://schema.org",
         "@type": "SoftwareApplication",
-        "name": "NewTube",
-        "alternateName": "NewTube for Android",
+        "name": "ТрубаДурь",
+        "alternateName": "ТрубаДурь для Android",
         "description": strings["ld_description"],
-        "inLanguage": lang,
+        "inLanguage": "ru",
         "applicationCategory": "MultimediaApplication",
-        "applicationSubCategory": "YouTube client",
-        "operatingSystem": "Android 7.0 or newer",
-        "softwareRequirements": "Android 7.0 or newer; no Google Play Services needed",
-        "url": SITE + page_path(lang, "index"),
+        "applicationSubCategory": "Клиент YouTube",
+        "operatingSystem": "Android 7.0 или новее",
+        "softwareRequirements": "Android 7.0 или новее; Google Play Services не нужны",
+        "url": SITE + "/",
         "downloadUrl": "https://github.com/dimzon/newtube/releases/latest",
         "codeRepository": "https://github.com/dimzon/newtube",
         "image": SITE + "/assets/icon-512.png",
@@ -171,7 +161,7 @@ def plain(fragment):
     return re.sub(r"\s+", " ", html.unescape(text)).strip()
 
 
-def faq_ld(lang, body, where):
+def faq_ld(body, where):
     """FAQPage data made from the page's own <details> questions, so it can't drift from them.
     Google stopped showing FAQ rich results in May 2026; other readers of schema.org still use it."""
     items = [
@@ -180,78 +170,62 @@ def faq_ld(lang, body, where):
     ]
     if not items:
         sys.exit("build.py: %s asks for faqld but has no <details><summary>…</summary><div>…</div></details>" % where)
-    data = {"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": lang, "mainEntity": items}
+    data = {"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": "ru", "mainEntity": items}
     body = json.dumps(data, ensure_ascii=False, indent=2).replace("</", "<\\/")
     return '<script type="application/ld+json">\n%s\n  </script>' % body
 
 
 def build(out, rel):
     layout = (SRC / "layout.html").read_text(encoding="utf-8")
-    all_strings = json.loads((SRC / "strings.json").read_text(encoding="utf-8"))
+    t = json.loads((SRC / "strings.json").read_text(encoding="utf-8"))["ru"]
 
     if out.exists():
         shutil.rmtree(out)
     shutil.copytree(SRC / "static", out)
 
     sitemap = []
-    for lang in LANGS:
-        t = all_strings[lang]
-        other = "es" if lang == "en" else "en"
-        for name in PAGES + ("404",) if lang == "en" else PAGES:
-            if name == "404":
-                meta, body = read_page("en", "404")
-            else:
-                meta, body = read_page(lang, name)
-            path = "/404.html" if name == "404" else page_path(lang, name)
-            ctx = {"t." + k: v for k, v in t.items() if isinstance(v, str)}
-            ctx.update({
-                "lang": lang,
-                "title": html.escape(meta["title"]),
-                "description": html.escape(meta["description"]),
-                "canonical": SITE + path,
-                "robots": "noindex" if name == "404" else "index, follow, max-image-preview:large",
-                "alt_en": SITE + page_path("en", "index" if name == "404" else name),
-                "alt_es": SITE + page_path("es", "index" if name == "404" else name),
-                "og_locale": t["og_locale"],
-                "og_locale_alt": all_strings[other]["og_locale"],
-                "og_title": html.escape(meta.get("og_title", meta["title"])),
-                "og_image_alt": html.escape(t["og_image_alt"]),
-                "home_href": page_path(lang, "index"),
-                "download_href": page_path(lang, "download"),
-                "trust_href": page_path(lang, "trust"),
-                "faq_href": page_path(lang, "faq"),
-                "switch_href": page_path(other, "index" if name == "404" else name),
-                "switch_lang": other,
-                "switch_label": t["switch_label"],
-                "switch_title": html.escape(t["switch_title"]),
-                "page": name,
-            })
-            ctx.update(release_ctx(lang, rel))
-            for nav in ("download", "trust", "faq"):
-                ctx["cur_" + nav] = ' aria-current="page"' if nav == name else ""
-            where = "pages/%s/%s.html" % (lang, name)
-            ctx["body"] = fill(body, ctx, where)
-            ld = [json_ld(lang, t)] if meta.get("jsonld") else []
-            if meta.get("faqld"):
-                ld.append(faq_ld(lang, ctx["body"], where))
-            ctx["jsonld"] = "\n  ".join(ld)
-            doc = fill(layout, ctx, "layout.html")
-            target = out / ("404.html" if name == "404" else path.strip("/") + "/index.html" if path != "/" else "index.html")
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(doc, encoding="utf-8")
-            if name != "404":
-                sitemap.append(name)
+    for name in PAGES + ("404",):
+        meta, body = read_page(name)
+        path = "/404.html" if name == "404" else page_path(name)
+        ctx = {"t." + k: v for k, v in t.items() if isinstance(v, str)}
+        ctx.update({
+            "lang": "ru",
+            "title": html.escape(meta["title"]),
+            "description": html.escape(meta["description"]),
+            "canonical": SITE + path,
+            "robots": "noindex" if name == "404" else "index, follow, max-image-preview:large",
+            "og_locale": t["og_locale"],
+            "og_title": html.escape(meta.get("og_title", meta["title"])),
+            "og_image_alt": html.escape(t["og_image_alt"]),
+            "home_href": page_path("index"),
+            "download_href": page_path("download"),
+            "trust_href": page_path("trust"),
+            "faq_href": page_path("faq"),
+            "page": name,
+        })
+        ctx.update(release_ctx(rel))
+        for nav in ("download", "trust", "faq"):
+            ctx["cur_" + nav] = ' aria-current="page"' if nav == name else ""
+        where = "pages/ru/%s.html" % name
+        ctx["body"] = fill(body, ctx, where)
+        ld = [json_ld(t)] if meta.get("jsonld") else []
+        if meta.get("faqld"):
+            ld.append(faq_ld(ctx["body"], where))
+        ctx["jsonld"] = "\n  ".join(ld)
+        doc = fill(layout, ctx, "layout.html")
+        target = out / ("404.html" if name == "404" else "index.html" if name == "index" else "%s/index.html" % name)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(doc, encoding="utf-8")
+        if name != "404":
+            sitemap.append(name)
 
-    urls = []
-    for name in PAGES:
-        alts = "".join(
-            '\n    <xhtml:link rel="alternate" hreflang="%s" href="%s"/>' % (l, SITE + page_path(l, name)) for l in LANGS
-        ) + '\n    <xhtml:link rel="alternate" hreflang="x-default" href="%s"/>' % (SITE + page_path("en", name))
-        for lang in LANGS:
-            urls.append("  <url>\n    <loc>%s</loc>%s\n  </url>" % (SITE + page_path(lang, name), alts))
+    urls = [
+        "  <url>\n    <loc>%s</loc>\n  </url>" % (SITE + page_path(name))
+        for name in PAGES
+    ]
     (out / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + "\n".join(urls) + "\n</urlset>\n",
         encoding="utf-8",
     )
@@ -286,17 +260,34 @@ def main():
     if not args.offline:
         try:
             rel = fetch_release()
-            print("release %s, %d APKs, %s stars" % (rel["tag"], len(rel["apks"]), rel["stars"]))
+            print("release %s, %s, %s stars" % (rel["tag"], rel["apk"]["name"], rel["stars"]))
         except Exception as e:  # network, rate limit, no release yet
             if args.require_release:
                 sys.exit("build.py: could not read the latest release from GitHub: %s" % e)
             print("build.py: no release data (%s); links fall back to releases/latest" % e, file=sys.stderr)
     build(args.out.resolve(), rel)
     if args.serve:
-        import functools
         import http.server
-        handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(args.out.resolve()))
-        print("serving on http://localhost:8000/ (Ctrl+C to stop)")
+        import functools
+
+        class SiteHandler(http.server.SimpleHTTPRequestHandler):
+            def do_GET(self):
+                if self.path in ("/", ""):
+                    self.send_response(302)
+                    self.send_header("Location", BASE_PATH + "/")
+                    self.end_headers()
+                    return
+                if self.path == BASE_PATH:
+                    self.send_response(302)
+                    self.send_header("Location", BASE_PATH + "/")
+                    self.end_headers()
+                    return
+                if self.path.startswith(BASE_PATH + "/"):
+                    self.path = self.path[len(BASE_PATH):]
+                return super().do_GET()
+
+        handler = functools.partial(SiteHandler, directory=str(args.out.resolve()))
+        print("serving on http://localhost:8000/newtube/ (Ctrl+C to stop)")
         http.server.ThreadingHTTPServer(("127.0.0.1", 8000), handler).serve_forever()
 
 

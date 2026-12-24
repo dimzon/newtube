@@ -7,9 +7,6 @@
   <title>{{title}}</title>
   <meta name="description" content="{{description}}">
   <link rel="canonical" href="{{canonical}}">
-  <link rel="alternate" hreflang="en" href="{{alt_en}}">
-  <link rel="alternate" hreflang="es" href="{{alt_es}}">
-  <link rel="alternate" hreflang="x-default" href="{{alt_en}}">
   <meta name="robots" content="{{robots}}">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f4f5f6" media="(prefers-color-scheme: light)">
@@ -18,9 +15,8 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="NewTube">
+  <meta property="og:site_name" content="ТрубаДурь">
   <meta property="og:locale" content="{{og_locale}}">
-  <meta property="og:locale:alternate" content="{{og_locale_alt}}">
   <meta property="og:url" content="{{canonical}}">
   <meta property="og:title" content="{{og_title}}">
   <meta property="og:description" content="{{description}}">
@@ -31,6 +27,7 @@
   <meta name="twitter:card" content="summary_large_image">
 
   <link rel="preload" href="/assets/fonts/roboto-flex-display.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/roboto-flex-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css">
   <script src="/main.js" defer></script>
   {{jsonld}}
@@ -48,7 +45,7 @@
 
   <header class="site-header">
     <div class="wrap bar">
-      <a class="brand" href="{{home_href}}"><img src="/assets/icon.webp" width="28" height="28" alt=""><span>NewTube</span></a>
+      <a class="brand" href="{{home_href}}"><img src="/assets/icon.webp" width="28" height="28" alt=""><span>ТрубаДурь</span></a>
       <nav class="nav" aria-label="{{t.nav_label}}">
         <ul>
           <li><a href="{{download_href}}"{{cur_download}}>{{t.nav_download}}</a></li>
@@ -56,7 +53,6 @@
           <li><a href="{{faq_href}}"{{cur_faq}}>{{t.nav_faq}}</a></li>
         </ul>
       </nav>
-      <a class="lang" href="{{switch_href}}" hreflang="{{switch_lang}}" lang="{{switch_lang}}" title="{{switch_title}}">{{switch_label}}</a>
       <a class="gh" href="https://github.com/dimzon/newtube"><svg aria-hidden="true"><use href="#i-github"/></svg><span class="visually-hidden">{{t.github_label}}</span><span class="gh-stars" data-stars="{{stars}}"><svg class="i fill" aria-hidden="true"><use href="#i-star"/></svg>{{stars}}<span class="visually-hidden"> {{t.stars_label}}</span></span></a>
     </div>
   </header>
@@ -68,7 +64,7 @@
   <footer class="site-footer">
     <div class="wrap foot">
       <div class="foot-brand">
-        <a class="brand" href="{{home_href}}"><img src="/assets/icon.webp" width="28" height="28" alt=""><span>NewTube</span></a>
+        <a class="brand" href="{{home_href}}"><img src="/assets/icon.webp" width="28" height="28" alt=""><span>ТрубаДурь</span></a>
         <p>{{t.footer_tagline}}</p>
       </div>
       <nav aria-label="{{t.footer_nav_label}}">
@@ -81,7 +77,6 @@
           <li><a href="https://github.com/dimzon/newtube/blob/main/PRIVACY.md">{{t.footer_privacy}}</a></li>
           <li><a href="https://github.com/dimzon/newtube/issues">{{t.footer_issues}}</a></li>
           <li><a href="https://github.com/yuliskov/SmartTube">{{t.footer_smarttube}}</a></li>
-          <li><a href="{{switch_href}}" hreflang="{{switch_lang}}" lang="{{switch_lang}}">{{t.switch_name}}</a></li>
         </ul>
       </nav>
     </div>

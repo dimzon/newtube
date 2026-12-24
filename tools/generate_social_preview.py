@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Generate the GitHub social-preview card for NewTube / ТрубаДурь.
+"""Generate the social-preview card for NewTube / ТрубаДурь.
 
-Output: .github/assets/social-preview.png (1280x640, GitHub's recommended size).
+Outputs:
+  .github/assets/social-preview.png           (1280x640, GitHub's recommended size)
+  website/src/static/assets/og-image.jpg      (the same card for the site's og:image)
 The logo is drawn directly on the dark background (no icon tile/frame), much
 larger than inside the launcher icon, using the same source and minimum-circle
 centring as tools/generate_app_icons.py.
@@ -20,6 +22,7 @@ from PIL import Image, ImageDraw, ImageFont
 from generate_app_icons import ROOT, load_source, render_art
 
 OUTPUT = ROOT / ".github" / "assets" / "social-preview.png"
+WEBSITE_OUTPUT = ROOT / "website" / "src" / "static" / "assets" / "og-image.jpg"
 WIDTH, HEIGHT = 1280, 640
 
 TITLE = "ТрубаДурь"
@@ -143,10 +146,13 @@ def build() -> Image.Image:
 
 
 def main() -> None:
-    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     image = build()
+    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     image.save(OUTPUT, "PNG", optimize=True)
     print(f"wrote {OUTPUT.relative_to(ROOT)}: {WIDTH}x{HEIGHT}, {OUTPUT.stat().st_size} bytes")
+    WEBSITE_OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+    image.save(WEBSITE_OUTPUT, "JPEG", quality=92, optimize=True)
+    print(f"wrote {WEBSITE_OUTPUT.relative_to(ROOT)}: {WIDTH}x{HEIGHT}, {WEBSITE_OUTPUT.stat().st_size} bytes")
 
 
 if __name__ == "__main__":

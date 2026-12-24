@@ -1,309 +1,340 @@
 <div align="center">
 
-<img src=".github/assets/icon.webp" width="112" height="112" alt="NewTube icon">
+<img src=".github/assets/icon.webp" width="112" height="112" alt="Иконка ТрубаДурь">
 
-# NewTube
+# ТрубаДурь
 
-### Built on SmartTube. Made for your phone.
+### Клиент YouTube, который просто работает!
 
-**SmartTube for phones**, unofficial: a YouTube client for Android phones and tablets, built on
-[SmartTube](https://github.com/yuliskov/SmartTube) by [@yuliskov](https://github.com/yuliskov).<br>
-Sign in with a code, keep it playing in the background, save videos for offline,
-and cast to SmartTube on your TV.
+**Неофициальный форк оригинального [NewTube](https://github.com/aleixrodriala/newtube) от [@aleixrodriala](https://github.com/aleixrodriala),
+построенного на [SmartTube](https://github.com/yuliskov/SmartTube) от [@yuliskov](https://github.com/yuliskov) —
+клиент YouTube для Android-смартфонов и планшетов.**<br>
+Вход в аккаунт по коду, фоновое воспроизведение, сохранение видео офлайн и трансляция на
+SmartTube на телевизоре.
 
-[![Latest release](https://img.shields.io/github/v/release/dimzon/newtube?style=flat-square&label=release&color=1E2A78)](https://github.com/dimzon/newtube/releases/latest)
-[![Android 7.0+](https://img.shields.io/badge/Android-7.0%2B-1E2A78?style=flat-square)](#download)
-[![License: MIT](https://img.shields.io/badge/license-MIT-1E2A78?style=flat-square)](LICENSE)
-[![Built on SmartTube](https://img.shields.io/badge/built_on-SmartTube-1E2A78?style=flat-square)](https://github.com/yuliskov/SmartTube)
+[![Последний релиз](https://img.shields.io/github/v/release/dimzon/newtube?style=flat-square&label=release&color=1E2A78)](https://github.com/dimzon/newtube/releases/latest)
+[![Android 7.0+](https://img.shields.io/badge/Android-7.0%2B-1E2A78?style=flat-square)](#скачать)
+[![Лицензия: MIT](https://img.shields.io/badge/license-MIT-1E2A78?style=flat-square)](LICENSE)
+[![На базе SmartTube](https://img.shields.io/badge/built_on-SmartTube-1E2A78?style=flat-square)](https://github.com/yuliskov/SmartTube)
 
-**[Website](https://dimzon.github.io/newtube/) · [Download](#download) · [Features](#features) · [How sign-in works](#how-sign-in-works) · [FAQ](#faq) · [Translate](#translate) · [Credits](#built-on-smarttube)**
+**[Сайт](https://dimzon.github.io/newtube/) · [Скачать](#скачать) · [Возможности](#возможности) · [Как работает вход](#как-работает-вход) · [Вопросы](#вопросы) · [Переводы](#переводы) · [Благодарности](#на-базе-smarttube)**
 
 <br>
 
-<img src=".github/assets/hero.webp" width="100%" alt="Three NewTube screens: the sign-in code, the watch page playing Sintel, and the Downloads tab">
+<img src=".github/assets/hero.webp" width="100%" alt="Три экрана ТрубаДурь: код входа, страница просмотра с фильмом Sintel и вкладка «Загрузки»">
 
 </div>
 
 > [!NOTE]
-> **NewTube is SmartTube's work underneath.** The engine that talks to YouTube, the account
-> sign-in and the SponsorBlock, DeArrow and Return YouTube Dislike integrations all come from
-> [SmartTube](https://github.com/yuliskov/SmartTube). NewTube adds a touch interface, its own
-> player and offline saving. It is an independent project, not endorsed by SmartTube's developer.
-> NewTube takes no donations: if you find it useful, [support SmartTube](https://github.com/yuliskov/SmartTube#donation).
+> **ТрубаДурь — форк оригинального NewTube.** Оригинальный NewTube — телефонный форк SmartTube;
+> под ним — работа SmartTube от @yuliskov. Движок, который общается с YouTube, вход в аккаунт
+> и интеграции SponsorBlock, DeArrow и Return YouTube Dislike взяты из
+> [SmartTube](https://github.com/yuliskov/SmartTube). ТрубаДурь добавляет сенсорный интерфейс,
+> собственный плеер и сохранение видео офлайн. Это независимый проект, не одобренный
+> разработчиком SmartTube. ТрубаДурь не принимает донаты: если она оказалась полезной,
+> [поддержите SmartTube](https://github.com/yuliskov/SmartTube#donation).
 
-## Features
+## Возможности
 
 <table>
 <tr>
 <td width="50%" valign="top">
 
-#### Your account, in seconds
-Sign in once with a code and your subscriptions, history, playlists, Watch later and
-recommendations load from your account. It doesn't need microG, GmsCore, root or a patched app.
-Signing in is optional; signed out, YouTube still personalises Home from what you watch.
+#### Ваш аккаунт за секунды
+Войдите один раз по коду — и подписки, история, плейлисты, «Смотреть позже» и рекомендации
+загрузятся из вашего аккаунта. Не нужны microG, GmsCore, root или патченое приложение.
+Вход необязателен: без него YouTube всё равно персонализирует главную страницу по тому,
+что вы смотрите.
 
 </td>
 <td width="50%" valign="top">
 
-#### Keeps playing
-Background playback with the screen off, picture-in-picture, and a mini-player you can
-drag down while you keep browsing. Lock-screen and headset controls work too.
+#### Продолжает играть
+Фоновое воспроизведение с выключенным экраном, картинка в картинке и мини-плеер, который
+можно утянуть вниз и продолжать листать. Управление с экрана блокировки и гарнитуры тоже
+работает.
 
 </td>
 </tr>
 <tr>
 <td valign="top">
 
-#### Save for offline
-Pick a quality up to 1080p, or keep only the audio. Saved videos play in the same player
-with no connection, and they show up in your gallery.
+#### Сохранение офлайн
+Выберите качество до 1080p или оставьте только звук. Сохранённые видео играют в том же
+плеере без подключения к сети и появляются в галерее.
 
 </td>
 <td valign="top">
 
-#### Measured speed
-The first screen appears in about 0.24 s, and a related video shows its first frame about half
-a second after you tap it ([Pixel 9 medians](#how-fast)). The interface is plain Material Design,
-in light or dark.
+#### Скорость, которую видно
+Первый экран появляется примерно за 0,24 с, а похожее видео показывает первый кадр примерно
+через полсекунды после нажатия ([медианы на Pixel 9](#насколько-быстро)). Интерфейс —
+обычный Material Design, светлый или тёмный.
 
 </td>
 </tr>
 <tr>
 <td valign="top">
 
-#### Less noise
-**SponsorBlock** skips sponsor segments, **DeArrow** swaps clickbait titles and thumbnails,
-and **Return YouTube Dislike** shows estimated dislike counts. There are no Shorts.
+#### Меньше шума
+**SponsorBlock** пропускает спонсорские вставки, **DeArrow** заменяет кликбейтные названия и
+обложки, а **Return YouTube Dislike** показывает примерное число дизлайков. Shorts нет.
 
 </td>
 <td valign="top">
 
-#### Works with SmartTube on your TV
-Pair with SmartTube on the TV using its Remote control code. You can also play straight to a
-Chromecast from the phone (no live streams or subtitles in that mode), or use the TV's own
-YouTube app.
+#### Работает со SmartTube на телевизоре
+Сопрягите приложение со SmartTube на ТВ по коду его пульта. Можно также отправить видео сразу
+на Chromecast с телефона (в этом режиме не работают прямые эфиры и субтитры) или открыть
+собственное приложение YouTube на телевизоре.
 
 </td>
 </tr>
 </table>
 
 <details>
-<summary><b>Everything else</b></summary>
+<summary><b>Всё остальное</b></summary>
 
-- Up to 4K where the video and the phone allow (1080p by default), with codec choice
-- Subtitles, including auto-translated tracks, and caption style and size
-- Playback speed from 0.25x to 2x, plus finer steps
-- Playlists: Play all, Shuffle, Save to playlist, New playlist, a queue with "Playing from…"
-- Several accounts, with a switcher, or none at all
-- Picture-in-picture on Android 8 and later
-- Swipe gestures: up into fullscreen, down out of it, brightness and volume on the sides, sideways to seek
-- Settings in short pages, with a search
-- Read and write comments, live chat; chapters and dubbed audio tracks
-- Playback that waits out tunnels and dead zones and resumes where it stopped
-- English, Russian, Ukrainian, Belarusian, Arabic, Spanish, French and Chinese
+- До 4K там, где позволяют видео и телефон (по умолчанию до 1080p), с выбором кодека
+- Субтитры, включая автопереведённые дорожки; настройка стиля и размера
+- Скорость воспроизведения от 0.25x до 2x и более мелкие шаги
+- Плейлисты: «Воспроизвести все», «Перемешать», «Сохранить в плейлист», «Новый плейлист»,
+  очередь с «Воспроизведение из…»
+- Несколько аккаунтов с переключателем или ни одного
+- Картинка в картинке на Android 8 и новее
+- Свайпы: вверх — на весь экран, вниз — выйти из него, по бокам — яркость и громкость,
+  вбок — перемотка
+- Настройки на коротких страницах с поиском
+- Чтение и написание комментариев, чат трансляций, главы и дублированные аудиодорожки
+- Воспроизведение переживает туннели и мёртвые зоны и продолжает с того же места
+- Английский, русский, украинский, белорусский, арабский, испанский, французский и китайский
 
 </details>
 
 <p align="center">
-<img src=".github/assets/demo.webp" width="23%" alt="NewTube in motion: Blender Studio's channel, a video with chapters, the comments panel, a seek and the mini-player">
-<img src=".github/assets/screens/comments.webp" width="23%" alt="Comments panel under the video">
-<img src=".github/assets/screens/mini.webp" width="23%" alt="Mini-player over a channel page">
-<img src=".github/assets/screens/light.webp" width="23%" alt="The watch page in the light theme">
+<img src=".github/assets/demo.webp" width="23%" alt="ТрубаДурь в движении: канал Blender Studio, видео с главами, панель комментариев, перемотка и мини-плеер">
+<img src=".github/assets/screens/comments.webp" width="23%" alt="Панель комментариев под видео">
+<img src=".github/assets/screens/mini.webp" width="23%" alt="Мини-плеер поверх страницы канала">
+<img src=".github/assets/screens/light.webp" width="23%" alt="Страница просмотра в светлой теме">
 </p>
 
-## Download
+## Скачать
 
-<a href="https://github.com/dimzon/newtube/releases/latest"><img src="images/badge_github.png" height="64" alt="Get it on GitHub"></a>
+<a href="https://github.com/dimzon/newtube/releases/latest"><img src="images/badge_github.png" height="64" alt="Скачать на GitHub"></a>
 
-| Your device | File |
+| Ваше устройство | Файл |
 |:--|:--|
-| Almost every phone from the last ~8 years | `NewTube_<version>_arm64-v8a.apk` |
-| Older 32-bit phones | `NewTube_<version>_armeabi-v7a.apk` |
-| Not sure (any ARM phone) | `NewTube_<version>_universal.apk` (bigger) |
-| Older x86 devices and emulators | `NewTube_<version>_x86.apk` |
+| Поддерживаемый Android-смартфон или планшет (Android 7.0+ с системным WebView) | `NewTube_<version>.apk` |
 
-- **Requires Android 7.0 or newer.** NewTube has its own package name
-  (`io.github.dimzon.arc`), so it installs next to SmartTube or the YouTube app.
-- **Updates:** with [Obtainium](https://obtainium.imranr.dev), choose *Add app* and paste
-  `https://github.com/dimzon/newtube`, or install a newer APK over the old one. NewTube
-  also checks for new versions itself and offers them in the app.
-- **Verify what you install.** Every APK is signed with the same key. Its certificate SHA-256 is
+- **Один APK для всех архитектур.** В ТрубаДурь нет нативных библиотек, поэтому нет отдельных
+  сборок для ARM, x86 или «universal»: один и тот же файл ставится на 32- и 64-битные
+  телефоны, планшеты и эмуляторы.
+- **Нужен Android 7.0 или новее и системный Android System WebView.** Своего WebView в
+  приложении нет: системный Chromium WebView используется для PoToken/BotGuard. На прошивках
+  без WebView, а также со старым или сломанным WebView воспроизведение не гарантируется.
+- У ТрубаДурь собственное имя пакета (`io.github.dimzon.arc`), поэтому она ставится рядом со
+  SmartTube или приложением YouTube.
+- **Обновления:** в [Obtainium](https://obtainium.imranr.dev) выберите *Add app* и вставьте
+  `https://github.com/dimzon/newtube`, либо установите новый APK поверх старого. ТрубаДурь
+  также умеет проверять обновления сама по кнопке «Проверить обновление» в настройках.
+- **Проверьте, что ставите.** APK подписан тем же ключом, что и все релизы ТрубаДурь. SHA-256
+  сертификата:
   `65:60:c4:77:73:72:38:08:3f:df:12:9b:66:f4:9f:6f:1d:3d:f3:b7:c3:a1:a9:71:50:ef:30:00:bd:06:c3:fb`.
-  Check it with `apksigner verify --print-certs <file>.apk`. Each release also lists a SHA-256 for every file.
-  From 1.10.3 the APKs are built by GitHub Actions from the tagged source; check that with
-  `gh attestation verify <file>.apk -R dimzon/newtube`.
-  NewTube's key is not SmartTube's, so neither app can update the other.
-- **Distributed on GitHub**, not on Google Play.
+  Проверьте командой `apksigner verify --print-certs <file>.apk`. В каждом релизе также указан
+  SHA-256 для каждого файла. APK собираются GitHub Actions из исходников тега; это можно
+  проверить командой `gh attestation verify <file>.apk -R dimzon/newtube`.
+  Ключ ТрубаДурь не совпадает с ключом SmartTube, поэтому они не могут обновлять друг друга.
+- **Распространяется на GitHub**, а не в Google Play.
 
-## How sign-in works
+## Как работает вход
 
-1. Open the **You** tab, tap the account row, then **Sign in**. NewTube shows a short code.
-2. Tap **Continue with Google**. Google's own page opens: pick your account and allow access.
-   It may mention a TV, because NewTube signs in the same way a TV does.
-3. Come back. Sign-in finishes by itself.
+1. Откройте вкладку **Вы**, нажмите на строку аккаунта, затем **Войти**. ТрубаДурь покажет
+   короткий код.
+2. Нажмите **Продолжить с Google**. Откроется собственная страница Google: выберите аккаунт
+   и разрешите доступ. Там может упоминаться телевизор, потому что вход устроен так же, как
+   на ТВ.
+3. Вернитесь в приложение. Вход завершится сам.
 
-Your password is only ever typed into Google's page, never into NewTube. The login token is
-stored on your phone and never sent to the developer. You can revoke it at any time at
-[myaccount.google.com/security](https://myaccount.google.com/security), under
-*Your connections to third-party apps & services*.
+Пароль вводится только на странице Google, никогда в ТрубаДурь. Токен входа хранится на вашем
+телефоне и не отправляется разработчику. Отозвать его можно в любой момент на
+[myaccount.google.com/security](https://myaccount.google.com/security) в разделе
+*Сторонние приложения и сервисы с доступом к аккаунту*.
 
-## How fast
+## Насколько быстро
 
-Medians measured on a Pixel 9 on 25 and 26 September 2026, with release builds of the code that
-became 1.10.1, 2 to 8 runs per cell: small samples, one phone, one carrier, and the mobile-data runs
-were on different days. Later versions haven't been re-timed this way, and 1.12.0 changed how the
-app opens (Home shows loading placeholders first). The method and the full table are in
-[STATUS.md](docs/mobile-port/STATUS.md).
+Медианы замерены на Pixel 9 25 и 26 сентября 2026 года на релизных сборках того времени,
+по 2–8 запусков на ячейку: небольшие выборки, один телефон, один оператор, а замеры на
+мобильных данных проводились в разные дни. Более поздние версии так не перепроверялись,
+а открытие приложения с заглушками загрузки появилось уже после этих замеров. Методика и
+полная таблица — в [STATUS.md](docs/mobile-port/STATUS.md).
 
-| | Wi-Fi | Mobile data |
+| | Wi-Fi | Мобильные данные |
 |:--|--:|--:|
-| Open the app → first screen | 0.24 s | 0.24 s |
-| Open the app → Home fully painted | 1.35 s | 1.56 s |
-| Tap a related video → first frame | 0.50 s | 0.53 s |
-| Tap a related video → picture visible | 0.66 s | 0.73 s |
-| Reopen a half-watched video → picture | 0.37 s | – |
-| Tap a shared link → first frame | 0.66 s | 0.84 s |
+| Открыть приложение → первый экран | 0.24 с | 0.24 с |
+| Открыть приложение → главная полностью отрисована | 1.35 с | 1.56 с |
+| Нажать похожее видео → первый кадр | 0.50 с | 0.53 с |
+| Нажать похожее видео → видна картинка | 0.66 с | 0.73 с |
+| Вернуться к недосмотренному видео → картинка | 0.37 с | – |
+| Перейти по ссылке → первый кадр | 0.66 с | 0.84 с |
 
-## NewTube and SmartTube
+## ТрубаДурь и SmartTube
 
-|  | SmartTube | NewTube |
+| | SmartTube | ТрубаДурь |
 |:--|:--|:--|
-| Made for | Android TV and TV boxes | Phones and tablets |
-| Controls | TV remote (D-pad) | Touch and gestures |
-| Interface | Leanback | Material Design |
-| Engine | MediaServiceCore + SharedModules | Forks of the same modules |
-| Player | ExoPlayer | androidx Media3 |
-| Offline saving | No | Yes |
-| License | MIT | MIT |
+| Для чего | Android TV и ТВ-приставки | Смартфоны и планшеты |
+| Управление | Пульт (D-pad) | Касания и жесты |
+| Интерфейс | Leanback | Material Design |
+| Движок | MediaServiceCore + SharedModules | Их форки |
+| Плеер | ExoPlayer | androidx Media3 |
+| Сохранение офлайн | Нет | Да |
+| Лицензия | MIT | MIT |
 
-Have an Android TV? Get [SmartTube](https://github.com/yuliskov/SmartTube). It's excellent,
-and NewTube can cast to it.
+Есть Android TV? Поставьте на него [SmartTube](https://github.com/yuliskov/SmartTube) — он
+отличный, и ТрубаДурь умеет на него транслировать.
 
-## FAQ
+## Вопросы
 
 <details>
-<summary><b>Can SmartTube be installed on phones?</b></summary>
+<summary><b>Можно ли установить SmartTube на телефон?</b></summary>
 
-SmartTube is made for Android TV and TV boxes, and its README says "There will not be a phone
-version." NewTube is an unofficial phone client built on SmartTube's engine, with a touch interface,
-its own player and offline saving. It is an independent project, not endorsed by SmartTube's developer.
+SmartTube создан для Android TV и ТВ-приставок, а в его README сказано: «There will not be a
+phone version». ТрубаДурь — неофициальный телефонный клиент на движке SmartTube, с сенсорным
+интерфейсом, собственным плеером и сохранением офлайн. Это независимый проект, не одобренный
+разработчиком SmartTube.
 
 </details>
 
 <details>
-<summary><b>Do I need microG, GmsCore, root or ReVanced?</b></summary>
+<summary><b>Нужны ли microG, GmsCore, root или ReVanced?</b></summary>
 
-No. NewTube isn't a patched YouTube app. It signs in with a code the way a TV does, so it
-doesn't need Google Play Services or a stand-in for them.
-
-</details>
-
-<details>
-<summary><b>How is it different from NewPipe, LibreTube or ReVanced?</b></summary>
-
-They're all good apps, and which one fits depends on what you want. NewPipe and LibreTube
-don't sign in to a Google account; they keep subscriptions on your phone or on a Piped server.
-ReVanced patches the official app and needs GmsCore unless you're rooted.
-NewTube is built on SmartTube, so it uses your real account without any of that.
+Нет. ТрубаДурь не является патченым приложением YouTube. Она входит в аккаунт по коду, как
+телевизор, поэтому не нуждается в Google Play Services или их замене.
 
 </details>
 
 <details>
-<summary><b>Is there another SmartTube-based phone app?</b></summary>
+<summary><b>Чем она отличается от NewPipe, LibreTube или ReVanced?</b></summary>
 
-Yes. [SmarterTube](https://github.com/CodeSculptor/SmarterTube) is another independent phone
-fork of SmartTube, worth comparing. The two are separate projects. One difference today
-(September 2026): NewTube can save videos for offline.
-
-</details>
-
-<details>
-<summary><b>Is it safe? How do I know the APK is really NewTube?</b></summary>
-
-Up to 1.10.2 the APKs were built on the maintainer's computer. From 1.10.3 they're built by
-GitHub Actions from the tagged source, and each file has a build attestation you can check with
-`gh attestation verify <file>.apk -R dimzon/newtube`. The builds aren't reproducible yet. Check the signing
-certificate against the fingerprint under [Download](#download), and each file against the
-SHA-256 in its release notes. Every release is tagged, so you can read the exact source.
-The app has no analytics, no crash reporting and no ad SDKs, and the developer receives nothing.
-It talks to YouTube (which sees what you watch, as it would anywhere), to the community services
-you can switch off (SponsorBlock, DeArrow, Return YouTube Dislike), and to GitHub. Details are
-in [PRIVACY.md](PRIVACY.md). Every check, with links, is also on the website under
-[Trust and verification](https://dimzon.github.io/newtube/#trust).
+Все они хорошие приложения, и выбор зависит от того, что вам нужно. NewPipe — самостоятельный
+открытый клиент YouTube, а не наш предок: ТрубаДурь — форк оригинального NewTube
+([@aleixrodriala](https://github.com/aleixrodriala)), который, в свою очередь, вырос из
+SmartTube. NewPipe и LibreTube не входят в аккаунт Google и хранят подписки на телефоне или на
+сервере Piped.
+ReVanced патчит официальное приложение, и ему нужен GmsCore, если нет root. ТрубаДурь
+построена на SmartTube, поэтому использует настоящий аккаунт без всего этого.
 
 </details>
 
 <details>
-<summary><b>Was this made with AI?</b></summary>
+<summary><b>Есть ли ещё один телефонный клиент на базе SmartTube?</b></summary>
 
-Yes, in large part. NewTube is one person's project, and most of its own code (the phone
-interface, the player and the network work) was written with AI coding assistants (Claude and
-Codex); the commit trailers say so. The maintainer directs and reviews that work and uses the app
-daily. Each [release record](docs/releases/) lists what was checked on a real phone, what only in
-automated tests, and what is still open. The engine underneath is SmartTube's, written by
-@yuliskov and its contributors over several years.
+Да. [SmarterTube](https://github.com/CodeSculptor/SmarterTube) — ещё один независимый
+телефонный форк SmartTube, с ним стоит сравнить. Это отдельные проекты. Одно из отличий на
+момент проверки (сентябрь 2026 года): ТрубаДурь умеет сохранять видео офлайн.
 
 </details>
 
 <details>
-<summary><b>Why no donations?</b></summary>
+<summary><b>Это безопасно? Как понять, что APK действительно от ТрубаДурь?</b></summary>
 
-NewTube doesn't take donations. SmartTube did the heavy lifting, so if you want to give
-something back, [support SmartTube](https://github.com/yuliskov/SmartTube#donation).
+APK собирают GitHub Actions из исходников тега, и у каждого файла есть аттестация сборки,
+которую можно проверить командой `gh attestation verify <file>.apk -R dimzon/newtube`.
+Сборки пока не воспроизводимые.
+Сверьте сертификат подписи с отпечатком из раздела [Скачать](#скачать), а сам файл — с
+SHA-256 в заметках к релизу. Каждый релиз помечен тегом, поэтому можно прочитать точный
+исходный код. В приложении нет аналитики, отправки отчётов о падениях и рекламных SDK, и
+разработчик ничего не получает. Оно обращается к YouTube (который видит, что вы смотрите, как
+и везде), к необязательным сервисам, которые можно отключить (SponsorBlock, DeArrow, Return
+YouTube Dislike), и к GitHub. Подробности — в [PRIVACY.md](PRIVACY.md). Все проверки со
+ссылками также собраны на странице
+[Безопасность и проверка](https://dimzon.github.io/newtube/trust/).
 
 </details>
 
 <details>
-<summary><b>A video won't play. What now?</b></summary>
+<summary><b>Это сделано с помощью ИИ?</b></summary>
 
-YouTube sometimes refuses a video or an account. NewTube retries through other routes, but not
-every video comes back. If one keeps failing, [open an issue](https://github.com/dimzon/newtube/issues/new/choose)
-with the video link and your NewTube version.
+Да, в большой степени. ТрубаДурь — проект одного человека, и большая часть её собственного кода
+(интерфейс телефона, плеер и сетевая часть) написана с помощью ИИ-помощников Claude и Codex;
+это указано в коммитах. Владелец направляет и проверяет работу и пользуется приложением
+каждый день. В каждом [описании релиза](docs/releases/) перечислено, что проверялось на
+реальном телефоне, что только автотестами и что остаётся открытым. В основе лежит движок
+SmartTube, который @yuliskov и его участники писали несколько лет.
 
 </details>
 
-## Built on SmartTube
+<details>
+<summary><b>Почему нет донатов?</b></summary>
 
-| Project | By | Used for |
+ТрубаДурь не принимает донаты. Основную работу сделал SmartTube, поэтому, если хотите
+отблагодарить, [поддержите SmartTube](https://github.com/yuliskov/SmartTube#donation).
+
+</details>
+
+<details>
+<summary><b>Нужен ли WebView?</b></summary>
+
+Да. ТрубаДурь не несёт собственный WebView и использует системный **Android System WebView**
+(Chromium WebView) для BotGuard/PoToken. Если WebView отсутствует, сильно устарел или сломан,
+часть запросов и воспроизведение видео могут не работать.
+
+</details>
+
+<details>
+<summary><b>Видео не воспроизводится. Что делать?</b></summary>
+
+YouTube иногда отказывает видео или аккаунту. ТрубаДурь повторяет попытку через другие
+маршруты, но некоторые видео всё равно не запускаются. Если видео не играет снова и снова,
+[откройте issue](https://github.com/dimzon/newtube/issues/new/choose) со ссылкой на видео и
+версией ТрубаДурь.
+
+</details>
+
+## На базе SmartTube
+
+| Проект | Автор | Для чего используется |
 |:--|:--|:--|
-| [SmartTube](https://github.com/yuliskov/SmartTube) | [@yuliskov](https://github.com/yuliskov) and contributors | The engine, accounts and integrations: everything under the hood |
-| [SponsorBlock](https://sponsor.ajay.app) · [DeArrow](https://dearrow.ajay.app) | Ajay Ramachandran and contributors | Segment and title data (CC BY-NC-SA 4.0) |
-| [Return YouTube Dislike](https://returnyoutubedislike.com) | RYD contributors | Dislike counts |
-| [androidx Media3](https://developer.android.com/media/media3) | Google (Apache-2.0) | Playback |
+| [NewTube (оригинальный)](https://github.com/aleixrodriala/newtube) | [@aleixrodriala](https://github.com/aleixrodriala) | Наш непосредственный предок: телефонный форк SmartTube, с которого начата ТрубаДурь |
+| [SmartTube](https://github.com/yuliskov/SmartTube) | [@yuliskov](https://github.com/yuliskov) и участники | База оригинального NewTube: движок, аккаунты и интеграции — всё, что под капотом |
+| [SponsorBlock](https://sponsor.ajay.app) · [DeArrow](https://dearrow.ajay.app) | Ajay Ramachandran и участники | Данные о сегментах и названиях (CC BY-NC-SA 4.0) |
+| [Return YouTube Dislike](https://returnyoutubedislike.com) | Участники RYD | Оценки дизлайков |
+| [androidx Media3](https://developer.android.com/media/media3) | Google (Apache-2.0) | Воспроизведение |
 
-Full notices are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-SmartTube's original README is kept at [docs/UPSTREAM_README_SmartTube.md](docs/UPSTREAM_README_SmartTube.md).
+Полные уведомления — в [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Оригинальный README SmartTube сохранён в
+[docs/UPSTREAM_README_SmartTube.md](docs/UPSTREAM_README_SmartTube.md).
 
-## Translate
+## Переводы
 
-Translations live in this repository under each module's `src/*/res/values-*/` string files.
-This fork keeps English, Russian, Ukrainian, Belarusian, Arabic, Spanish, French and Chinese
-(Simplified and Traditional). Contributions and reviews are welcome: see
-[TRANSLATING.md](TRANSLATING.md) and run `python3 tools/check_translations.py` before opening a PR.
+Переводы лежат в репозитории в файлах строк каждого модуля `src/*/res/values-*/`.
+Этот форк поддерживает английский, русский, украинский, белорусский, арабский, испанский,
+французский и китайский языки (упрощённый и традиционный). Правки и проверки приветствуются:
+см. [TRANSLATING.md](TRANSLATING.md) и перед созданием PR запустите
+`python3 tools/check_translations.py`.
 
-## Building and contributing
+## Сборка и участие
 
-Issues and pull requests are welcome on [GitHub](https://github.com/dimzon/newtube/issues).
-Build instructions are in [docs/BUILDING.md](docs/BUILDING.md). The
-[changelog](CHANGELOG.md) covers every release, with a
-[Spanish edition](CHANGELOG.es.md) for the testers.
+Issues и pull requests приветствуются на [GitHub](https://github.com/dimzon/newtube/issues).
+Инструкция по сборке — в [docs/BUILDING.md](docs/BUILDING.md).
+[История изменений](CHANGELOG.md) охватывает каждый релиз.
 
-## License
+## Лицензия
 
-[MIT](LICENSE), the same as SmartTube. © yuliskov (SmartTube) and NewTube contributors.
+[MIT](LICENSE), как и у SmartTube. © yuliskov (SmartTube) и участники ТрубаДурь.
 
-## Star history
+## История звёзд
 
 <a href="https://www.star-history.com/#dimzon/newtube&Date">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=dimzon/newtube&type=Date&theme=dark">
     <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=dimzon/newtube&type=Date">
-    <img alt="NewTube's GitHub stars over time" src="https://api.star-history.com/svg?repos=dimzon/newtube&type=Date" width="100%">
+    <img alt="Звёзды ТрубаДурь на GitHub со временем" src="https://api.star-history.com/svg?repos=dimzon/newtube&type=Date" width="100%">
   </picture>
 </a>
 
 ---
 
-*NewTube is an independent, unofficial project. It is not affiliated with, funded, authorized or
-endorsed by Google LLC, YouTube, or SmartTube's developer, and it hosts no content. Save only what
-the law and the platform's terms allow you to. YouTube, Android and Google are trademarks of Google LLC.*
+*ТрубаДурь — независимый неофициальный проект. Он не связан с Google LLC, YouTube или
+разработчиком SmartTube, не финансируется, не авторизован и не одобрен ими и не хранит никакого
+контента. Сохраняйте только то, что разрешают закон и условия платформы. YouTube, Android и
+Google — товарные знаки Google LLC.*

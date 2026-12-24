@@ -1,112 +1,101 @@
-# NewTube website
+# Сайт ТрубаДурь
 
-The site for NewTube, served at <https://dimzon.github.io/newtube/> by GitHub Pages.
-`.github/workflows/pages.yml` builds this folder and deploys it directly from this repository.
-Edit the site here; no external site repository or custom domain is used.
+Сайт проекта, опубликованный на GitHub Pages: <https://dimzon.github.io/newtube/>.
+Workflow `.github/workflows/pages.yml` собирает папку `website/` и публикует её прямо из этого
+репозитория. Исходники сайта — только здесь; отдельного репозитория и своего домена нет.
 
-## Pages
+## Страницы
 
-Four pages, each in English at `/` and in Spanish (Spain) at `/es/`:
+Сайт теперь **только на русском**, испанской версии нет. Четыре страницы:
 
-| Page | English | Spanish |
-|:--|:--|:--|
-| Home: what NewTube is, the chapter demo, sign-in, the SmartTube credit, a trust summary | `/` | `/es/` |
-| Download: which APK, install, updates, checking the file | `/download/` | `/es/download/` |
-| Trust: who makes it, build and signing, VirusTotal, data flows, updater, source, speed | `/trust/` | `/es/trust/` |
-| FAQ | `/faq/` | `/es/faq/` |
+| Страница | Адрес |
+|:--|:--|
+| Главная: что такое ТрубаДурь, демо с главами, вход, благодарность SmartTube, безопасность | `/` |
+| Скачать: APK, установка, обновления, проверка файла | `/download/` |
+| Безопасность: кто делает, сборка и подпись, VirusTotal, передаваемые данные, апдейтер, исходники, скорость | `/trust/` |
+| Вопросы и ответы | `/faq/` |
 
-Plus a bilingual `404.html`. Links to the old one-page site's anchors (`/#download`,
-`/#trust`, `/#faq`, `/#sign-in`, `/#how-fast`, `/#features`, `/#smarttube`) are forwarded to
-the page that replaced them by `main.js`.
+Плюс русская страница `404.html`. Старые якоря одностраничного сайта (`/#download`, `/#trust`,
+`/#faq`, `/#sign-in`, `/#how-fast`, `/#features`, `/#smarttube`) перенаправляются через
+`src/static/main.js` на новые страницы.
 
-## Source and build
+## Исходники и сборка
 
 ```
-src/layout.html        the shared document: head, header, footer, with {{placeholders}}
-src/strings.json       per-language strings for the layout (nav, footer, disclaimers, JSON-LD)
-src/pages/<lang>/*.html page bodies, each starting with a <!--meta {...}--> JSON block
-src/static/            copied as-is: styles.css, main.js, assets/, CNAME, robots.txt,
-                       the Search Console file
-build.py               renders everything into _site/ (git-ignored), plus sitemap.xml
+src/layout.html        общий каркас: head, шапка, подвал, {{плейсхолдеры}}
+src/strings.json       русские строки для каркаса (навигация, подвал, дисклеймеры, JSON-LD)
+src/pages/ru/*.html    тела страниц, каждое начинается с блока <!--meta {...}-->
+src/static/            копируется как есть: styles.css, main.js, assets/, fonts/, robots.txt
+build.py               собирает всё в _site/ (в .gitignore) и sitemap.xml
 ```
 
-`build.py` uses the Python standard library only. It fails on a page missing in one language,
-on an unknown `{{placeholder}}` and on a page without its meta block, so the language switch and
-the hreflang links never point at a 404. Page meta takes `title`, `description`, an optional
-`og_title`, and two flags: `"jsonld": true` adds the app's `SoftwareApplication` data (home
-pages) and `"faqld": true` adds `FAQPage` data built from the page's own `<details>` questions,
-so the two can't drift apart.
+`build.py` использует только стандартную библиотеку Python. Он падает при отсутствии страницы,
+неизвестном `{{плейсхолдере}}` или отсутствии meta-блока. Meta страницы принимает `title`,
+`description`, необязательный `og_title` и флаги `jsonld` (данные `SoftwareApplication` для
+главной) и `faqld` (данные `FAQPage` из вопросов самой страницы).
 
 ```sh
-python3 website/build.py            # writes website/_site/
-python3 website/build.py --serve    # builds, then serves it on http://localhost:8000/
+python3 website/build.py            # пишет website/_site/
+python3 website/build.py --serve    # собирает и открывает http://localhost:8000/
 ```
 
-Paths are root-absolute (`/assets/…`, `/download/`), so preview through a server at the root,
-not by opening the files.
+Пути корневые (`/assets/…`, `/download/`), поэтому смотрите сайт через сервер, а не открывая
+файлы напрямую.
 
-The site is deployed as a project Page under `/newtube/`; `build.py` prefixes root-absolute links accordingly. No `CNAME` is used.
+Сайт публикуется как project page по адресу `/newtube/`; `build.py` добавляет этот префикс к
+корневым ссылкам. `CNAME` не используется.
 
-## What the pages load
+## Что загружают страницы
 
-Everything is self-hosted: no framework, no analytics, no third-party scripts or fonts, and no
-requests to other sites at all (the Content-Security-Policy meta tag in `layout.html` enforces it,
-`connect-src 'none'`). The latest release's version, date, direct APK links and sizes, and the
-GitHub star count, are read from the GitHub API **at build time** and written into the pages, so
-the download buttons fetch the APK itself. `pages.yml` therefore rebuilds the site when a release
-is published and once a day (for the stars), and builds with `--require-release`: if the API call
-fails, the deploy stops and the previous site stays up. Locally, `--offline` skips the call and
-links `releases/latest` instead.
+Всё своё: без фреймворков, аналитики, сторонних скриптов и шрифтов и без запросов на другие
+сайты (Content-Security-Policy в `layout.html`, `connect-src 'none'`). Последний релиз
+(версия, дата, прямая ссылка на APK и размер) и число звёзд GitHub читаются из GitHub API **во
+время сборки** и записываются в страницы, поэтому кнопка скачивания ведёт прямо на APK.
+`pages.yml` пересобирает сайт при публикации релиза и раз в сутки (для звёзд). Локально
+`--offline` пропускает запрос к API и ведёт ссылки на `releases/latest`.
 
-- Headings use a subset of [Roboto Flex](https://github.com/googlefonts/roboto-flex) (Latin and
-  Spanish characters, weights 300–600, optical size axis kept), 62 KiB as WOFF2. Its license is
-  `assets/fonts/OFL-RobotoFlex.txt`. Body text uses the system font (Roboto on Android).
-- The chapter demo (`assets/video/demo.mp4`) loads and plays only when it scrolls into view, and
-  never plays by itself with reduced motion or Save-Data on.
-- Light and dark follow the system setting, including the phone screenshot in the hero.
-- Motion is CSS except the stopwatch: the first screen rises in on load, later sections reveal as
-  you scroll (scroll-driven animations, so browsers without them just show the page), pages
-  crossfade with the header held still (cross-document view transitions), FAQ answers open
-  smoothly, and the speed numbers count up in real time (`main.js`). The system's "reduce
-  motion" setting turns all of it off.
+- Заголовки набраны Roboto Flex (латиница и кириллица, веса 300–600). Лицензия —
+  `assets/fonts/OFL-RobotoFlex.txt`. Основной текст — системным шрифтом (Roboto на Android).
+- Демо с главами (`assets/video/demo.mp4`) загружается и запускается только при попадании в
+  экран и никогда не запускается само при «уменьшении движения» или Save-Data.
+- Светлая и тёмная темы следуют системной настройке.
+- Анимации сделаны на CSS, кроме секундомера; при «уменьшении движения» всё отключается.
 
-## Copy rules
+## Правила текста
 
-The copy follows the repository's `README.md`, which is the source of truth for features,
-numbers and wording; change the README first, then mirror it here, in both languages.
+Тексты сайта следуют русскому `README.md` — он источник истины по возможностям, цифрам и
+формулировкам.
 
-- "Unofficial" (*no oficial*) stays next to "SmartTube for phones" (*SmartTube para móviles*),
-  and SmartTube and @yuliskov are credited.
-- No ad-free or Premium claims in headlines, no "the only" or "the first", and every number
-  points to its measurement.
-- The speed numbers are the README's September 2026 table, timed on the builds that became
-  1.10.1. They keep that label until a current release is re-timed, with the script committed
-  this time (the round-3 scripts were never saved). Network work is "NewTube's changes to
-  SmartTube's engine", never "its own engine", and nothing is compared with SmartTube or YouTube.
-- Saving is "save for offline" (*guardar para ver sin conexión*), never "download YouTube videos".
-- No YouTube logo or red, and the only videos shown are Blender Foundation open movies
-  (Creative Commons), credited where they appear.
-- Spanish uses the app's own words for its screens (*Tú*, *Iniciar sesión*, *Continuar con
-  Google*, *la TV*).
+- «Неофициальный» всегда стоит рядом с упоминанием SmartTube и @yuliskov; SmartTube и его
+  автор указаны в благодарностях.
+- Никаких обещаний «без рекламы» или Premium в заголовках, никаких «единственный» и «первый»;
+  каждая цифра указывает на замер.
+- Цифры скорости — таблица из README за сентябрь 2026 года. Пока актуальный релиз не перемерен,
+  подпись остаётся прежней.
+- Сохранение — «сохранить офлайн», никогда «скачать видео с YouTube».
+- Логотип YouTube и красный цвет YouTube не используются; единственные видео на сайте — открытые
+  фильмы Blender Foundation (Creative Commons) с указанием авторства.
+- Русский интерфейс использует слова самого приложения: «Вы», «Войти», «Продолжить с Google».
 
-## Search
+## Поиск
 
-The pages target the searches "SmartTube for phone(s)", "SmartTube mobile" and "SmartTube android
-phone" (and their Spanish forms): the home title and H1 and the FAQ say it, always with
-"unofficial" and "built on SmartTube by @yuliskov" next to it. Google stopped showing FAQ rich
-results in May 2026; the `FAQPage` data stays because it is generated and costs nothing.
+Страницы ориентированы на запросы «SmartTube для телефона», «SmartTube на телефон», «клиент
+YouTube для Android»: заголовок главной, H1 и FAQ говорят об этом вместе с «неофициальный» и
+«на базе SmartTube от @yuliskov».
 
 ### Google Search Console
 
-The verification file is `src/static/google49bffcec5db4ccd0.html`; keep it unchanged for as long
-as the property should stay verified. After a deploy that changes pages, submit `sitemap.xml`
-again under **Sitemaps** (it lists both languages with hreflang alternates).
+Файл подтверждения — `src/static/google49bffcec5db4ccd0.html`; не меняйте его, пока нужно
+подтверждение права на сайт. После публикации изменений отправьте `sitemap.xml` заново в
+разделе **Sitemaps**.
 
-## Assets
+## Ассеты
 
-- `assets/icon.webp`: the transparent app icon, also the favicon (PNG fallback `icon.png`; `icon.svg` wraps the WebP). `assets/apple-touch-icon.png`: 180 px. `assets/icon-512.png`: structured-data image (the navy launcher tile). `assets/og-image.jpg` and `og-image-es.jpg`: the
-  1280x640 social previews (the hero's headline and phone; template in the launch folder,
-  `site-redesign/og/og-template.html`); only Blender films may appear in them.
-- `assets/screens/*.webp`: phone screenshots at 360 and 720 px wide.
-- `assets/video/demo.mp4` and `demo-poster.webp`: the chapter demo, recorded on an emulator with
-  Blender Studio's channel and open movies.
+- `assets/icon.webp`: иконка приложения, она же favicon (PNG-запасной `icon.png`; `icon.svg`
+  оборачивает WebP). `assets/apple-touch-icon.png`: 180 px. `assets/icon-512.png`: изображение
+  для структурированных данных. `assets/og-image.jpg`: превью 1280×640 для соцсетей
+  (генерируется `tools/generate_social_preview.py`, то же изображение, что
+  `.github/assets/social-preview.png`).
+- `assets/screens/*.webp`: скриншоты телефона шириной 360 и 720 px.
+- `assets/video/demo.mp4` и `demo-poster.webp`: демо с главами, записанное на эмуляторе с
+  открытыми фильмами Blender Studio.
