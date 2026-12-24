@@ -405,7 +405,7 @@
     <string name="vot_token_set">權杖：%s</string>
     <string name="vot_token_not_set">未設定</string>
     <string name="vot_token_dialog_title">Yandex OAuth 權杖</string>
-    <string name="vot_token_dialog_message">選用。來自 oauth.yandex.ru 的權杖可在即時語音模式下讓聲音更自然。它只儲存在此裝置上，僅用於 Yandex 語音翻譯。</string>
+    <string name="vot_token_dialog_message">選填。在下方使用 Yandex 登入，或貼上來自 oauth.yandex.ru 的 OAuth 權杖。權杖可啟用即時語音模式；它僅儲存在此裝置上，並僅用於 Yandex 語音翻譯。</string>
     <string name="vot_token_hint">OAuth 權杖</string>
     <string name="vot_token_save">儲存</string>
     <string name="vot_token_clear">清除</string>
@@ -415,4 +415,10 @@
     <string name="vot_volume_percent">%d%%</string>
     <string name="vot_mix_comments">將留言翻譯成俄語</string>
     <string name="vot_mix_comments_desc">在留言面板中自動翻譯 YouTube 外語留言（使用 Google 翻譯）</string>
+    <string name="vot_yandex_login">使用 Yandex 登入</string>
+    <string name="vot_yandex_login_title">Yandex 登入</string>
+    <string name="vot_yandex_login_error">Yandex 未傳回存取權杖</string>
+    <string name="vot_yandex_login_browser_error">無法開啟 Yandex 登入頁面</string>
+    <string name="vot_yandex_signed_in">已登入 Yandex</string>
+    <string name="vot_token_set_account">已登入為 %s</string>
 </resources>

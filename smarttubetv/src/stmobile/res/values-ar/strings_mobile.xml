@@ -416,7 +416,7 @@
     <string name="vot_token_set">الرمز: %s</string>
     <string name="vot_token_not_set">غير محدد</string>
     <string name="vot_token_dialog_title">رمز OAuth الخاص بـ Yandex</string>
-    <string name="vot_token_dialog_message">اختياري. قد يجعل الرمز من oauth.yandex.ru الصوت أكثر طبيعية في وضع الصوت المباشر. يُحفظ على هذا الجهاز ويُستخدم فقط لترجمة Yandex.</string>
+    <string name="vot_token_dialog_message">اختياري. سجّل الدخول عبر Yandex أدناه، أو ألصق رمز OAuth من oauth.yandex.ru. يفعّل الرمز وضع الصوت المباشر؛ ويُخزَّن على هذا الجهاز ويُستخدم فقط للتعليق الصوتي من Yandex.</string>
     <string name="vot_token_hint">رمز OAuth</string>
     <string name="vot_token_save">حفظ</string>
     <string name="vot_token_clear">مسح</string>
@@ -426,4 +426,10 @@
     <string name="vot_volume_percent">%d%%</string>
     <string name="vot_mix_comments">ترجمة التعليقات إلى الروسية</string>
     <string name="vot_mix_comments_desc">ترجمة تعليقات YouTube الأجنبية تلقائيًا في لوحة التعليقات (باستخدام Google Translate)</string>
+    <string name="vot_yandex_login">تسجيل الدخول عبر Yandex</string>
+    <string name="vot_yandex_login_title">تسجيل الدخول إلى Yandex</string>
+    <string name="vot_yandex_login_error">لم يُرجع Yandex رمز وصول</string>
+    <string name="vot_yandex_login_browser_error">تعذّر فتح صفحة تسجيل الدخول إلى Yandex</string>
+    <string name="vot_yandex_signed_in">تم تسجيل الدخول إلى Yandex</string>
+    <string name="vot_token_set_account">تم تسجيل الدخول باسم %s</string>
 </resources>

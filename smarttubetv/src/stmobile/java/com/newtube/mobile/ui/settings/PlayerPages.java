@@ -682,9 +682,12 @@ final class PlayerPages {
         }
         rows.add(translation.bind(vot::getTranslationVolumePercent, vot::setTranslationVolumePercent));
 
-        rows.add(SettingsRow.action(context.getString(R.string.vot_mix_account),
-                vot.hasOAuthToken() ? context.getString(R.string.vot_token_set, vot.getTokenPreview())
-                        : context.getString(R.string.vot_token_not_set),
+        String accountSummary = vot.getOAuthAccountName() != null
+                ? context.getString(R.string.vot_token_set_account, vot.getOAuthAccountName())
+                : vot.hasOAuthToken()
+                ? context.getString(R.string.vot_token_set, vot.getTokenPreview())
+                : context.getString(R.string.vot_token_not_set);
+        rows.add(SettingsRow.action(context.getString(R.string.vot_mix_account), accountSummary,
                 page -> VotTokenDialog.show(page.requireActivity(), page::rebuild)));
 
         rows.add(SettingsRow.toggle(context.getString(R.string.vot_mix_comments),

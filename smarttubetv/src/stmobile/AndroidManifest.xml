@@ -293,6 +293,16 @@
             android:screenOrientation="unspecified"
             android:theme="@style/Theme.NewTube" />
 
+        <!-- NEWTUBE(vot): in-app Yandex OAuth sign-in WebView for the optional lively-voice
+             token (opened from Settings -> Voice translation or its token dialog). -->
+        <activity
+            android:name="com.newtube.mobile.vot.VotYandexLoginActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection|keyboardHidden|uiMode"
+            android:screenOrientation="unspecified"
+            android:theme="@style/Theme.NewTube" />
+
     </application>
 
 </manifest>

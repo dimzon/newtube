@@ -370,7 +370,7 @@
     <string name="vot_token_set">令牌：%s</string>
     <string name="vot_token_not_set">未设置</string>
     <string name="vot_token_dialog_title">Yandex OAuth 令牌</string>
-    <string name="vot_token_dialog_message">可选。来自 oauth.yandex.ru 的令牌可在实时语音模式下让声音更自然。它只保存在此设备上，仅用于 Yandex 语音翻译。</string>
+    <string name="vot_token_dialog_message">可选。在下方使用 Yandex 登录，或粘贴来自 oauth.yandex.ru 的 OAuth 令牌。令牌可启用实时语音模式；它仅存储在此设备上，并仅用于 Yandex 语音翻译。</string>
     <string name="vot_token_hint">OAuth 令牌</string>
     <string name="vot_token_save">保存</string>
     <string name="vot_token_clear">清除</string>
@@ -380,4 +380,10 @@
     <string name="vot_volume_percent">%d%%</string>
     <string name="vot_mix_comments">将评论翻译成俄语</string>
     <string name="vot_mix_comments_desc">在评论面板中自动翻译 YouTube 外语评论（使用 Google 翻译）</string>
+    <string name="vot_yandex_login">使用 Yandex 登录</string>
+    <string name="vot_yandex_login_title">Yandex 登录</string>
+    <string name="vot_yandex_login_error">Yandex 未返回访问令牌</string>
+    <string name="vot_yandex_login_browser_error">无法打开 Yandex 登录页面</string>
+    <string name="vot_yandex_signed_in">已登录 Yandex</string>
+    <string name="vot_token_set_account">已登录为 %s</string>
 </resources>

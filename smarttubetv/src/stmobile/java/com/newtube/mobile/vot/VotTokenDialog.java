@@ -14,6 +14,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.smartyoutubetv2.common.prefs.VotData;
@@ -40,6 +41,16 @@ public final class VotTokenDialog {
         message.setTextSize(14);
         content.addView(message);
 
+        // In-app Yandex sign-in (same OAuth client/flow VTube uses); manual token paste stays
+        // below for users who already have a token from another VOT client.
+        MaterialButton login = new MaterialButton(activity);
+        login.setText(R.string.vot_yandex_login);
+        login.setAllCaps(false);
+        LinearLayout.LayoutParams loginLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        loginLp.topMargin = dp(activity, 12);
+        content.addView(login, loginLp);
+
         EditText input = new EditText(activity);
         input.setSingleLine(true);
         input.setHint(R.string.vot_token_hint);
@@ -61,6 +72,11 @@ public final class VotTokenDialog {
                 .setNeutralButton(R.string.vot_token_clear, null)
                 .create();
         dialog.show();
+
+        login.setOnClickListener(v -> {
+            dialog.dismiss();
+            activity.startActivity(VotYandexLoginActivity.intent(activity));
+        });
 
         dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener(v -> {
             String token = input.getText() != null

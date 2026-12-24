@@ -2,7 +2,7 @@
 
 Ported from the MIT-licensed [Gannibal13/SmartTube-VOT](https://github.com/Gannibal13/SmartTube-VOT)
 (mikhkz TV fork of the Yandex VOT integration) to NewTube's phone-only `stmobile` flavour and
-Media3 1.10.1 stack in six sprints (2026-12-24):
+Media3 1.10.1 stack in seven sprints (2026-12-24):
 
 | Sprint | Commit | Scope |
 |---|---|---|
@@ -11,7 +11,8 @@ Media3 1.10.1 stack in six sprints (2026-12-24):
 | 3 | `3a20da1b` | phone player integration: controller, overlay button, mix sheet, token dialog, settings |
 | 4 | `1c57f739` | streaming original-audio source for `AUDIO_REQUESTED` (`sabr-media3` + `VotSabrAudioSource`) |
 | 5 | `434df57b` | comment translation in `CommentsPanel` + settings row |
-| 6 | latest | live fixes from device verification, tests, docs |
+| 6 | `ba11531b` | live fixes from device verification, tests, docs |
+| 7 | latest | in-app Yandex OAuth sign-in + account check (reverse-engineered from VTube) |
 
 ## What the user gets
 
@@ -30,7 +31,9 @@ Media3 1.10.1 stack in six sprints (2026-12-24):
   the original only while translated speech is heard, 850 ms speech hold, 50 ms tick), plus
   auto-translate, prefer-dub, live voices and the OAuth token row.
 - **Yandex OAuth token dialog**: optional token (stored on device only); "Live voices" is only
-  sent with a token and falls back to the standard voice when the API refuses.
+  sent with a token and falls back to the standard voice when the API refuses. The dialog opens
+  the in-app **Yandex sign-in** WebView (or lets the user paste a token from another VOT client);
+  the token is verified against `login.yandex.ru/info` for the account name.
 - **Comment translation**: foreign-language comments in the phone comments panel are translated
   to Russian in the background (Google Translate, cached, 3 worker threads; toggle in the same
   settings page, on by default). Translated rows are plain text (original comment spans do not
@@ -53,7 +56,11 @@ Media3 1.10.1 stack in six sprints (2026-12-24):
 | `common/.../common/vot/VotAudioTrackHelper.java` | original/dub/DRC track classification for the main player |
 | `common/.../common/vot/VotProgress.java`, `VotErrorKind.java`, `VotException.java` | event model (`waiting`/`ready`/`failed`) + typed errors |
 | `common/.../common/vot/CommentTranslator.java` | bilingual detection, batched Google Translate requests, chunking, LRU cache, `withTranslatedMessage` |
-| `common/.../common/prefs/VotData.java` | `vot_data` prefs (`SharedPreferencesBase`) |
+| `common/.../common/vot/VotOauthService.java` | Yandex OAuth URL + callback token/error parsing + Yandex-host allowlist (mirrors VTube's `VotOauthService`) |
+| `common/.../common/vot/VotAccountService.java` | `login.yandex.ru/info` profile/401 check for a token |
+| `common/.../common/prefs/VotData.java` | `vot_data` prefs (`SharedPreferencesBase`, token + cached account id/name) |
+| `smarttubetv/src/stmobile/.../vot/VotYandexLoginActivity.java` | in-app WebView Yandex ID sign-in (`oauth.yandex.ru/authorize`, callback interception) |
+| `docs/mobile-port/VOT.md` | this document |
 | `sabr-media3/.../SabrAudioDownload.java` | independent SABR VOD audio pump exposed as an `InputStream` (shared `SabrProtocol` framing, skips repeated init segments, ends at `end_segment_number`/duration) |
 | `smarttubetv/src/stmobile/.../vot/VoiceTranslateController.java` | `BasePlayerController`: button state, auto-start, timers, sync, adaptive ducking, error → localized message |
 | `smarttubetv/src/stmobile/.../vot/VotSabrAudioSource.java` | `VotClient.AudioSource`: format info → SABR / direct adaptive audio InputStream |
@@ -78,10 +85,41 @@ Media3 1.10.1 stack in six sprints (2026-12-24):
   so a debug build's logcat shows the whole state machine.
 - No Yandex hosts were added to the Fake-SNI list: they keep real SNI and fail gracefully.
 
+## Getting the OAuth token (reverse-engineered from VTube)
+
+No public source of VTube was found (search results were APK mirrors only), so the installed
+`ru.videos.vtube` 32.80.264 APK was pulled read-only from `192.168.1.22:5555` and decompiled
+with JADX. Its `common/vot/VotOauthService.java`, `VotAccountService.java`,
+`YandexAccountSettingsPresenter.java` and `tv/ui/webbrowser/WebBrowserFragment.java` show the
+exact flow, now mirrored in NewTube:
+
+1. `VotOauthService.buildAuthorizeUrl()` opens
+   `https://oauth.yandex.ru/authorize?client_id=b5c2bbbcfe6747b5873a93caf436f820&response_type=token`
+   in a WebView with a desktop Chrome UA, JS/DOM storage, third-party cookies and Yandex hosts
+   allowed inside the page. The client id is VTube's registered Yandex OAuth application;
+   implicit flow, no client secret.
+2. After the user signs in, Yandex redirects to `https://oauth.yandex.ru/verification_code`;
+   the access token arrives in the **fragment** (or query): `#access_token=…&token_type=bearer`.
+   NewTube checks the exact host/port/path, extracts the token (rejecting malformed/external
+   URLs), stores it in `VotData` under `yandex_oauth_token` and closes the WebView.
+3. `VotAccountService` calls `https://login.yandex.ru/info?format=json` with
+   `Authorization: OAuth <token>`; `200` stores `yandex_account_name`/`yandex_account_id`
+   (shown as "Signed in as …" in Settings → Playback → Voice translation and its token dialog),
+   `401` clears the token. The token is attached only to lively `translate` requests.
+4. Manual token paste remains in the same dialog for tokens obtained elsewhere (e.g. VTube's
+   own `vot_settings.xml` on the `.22` test device).
+
+Device notes: the in-app WebView opened the Yandex ID sign-in page on `192.168.1.24:5555`
+with header "Вход в Яндекс" and returned to the Settings page on Back. No credentials were
+entered on the test device; token end-to-end translation was exercised using the token already
+present on `.22`. The `/info` endpoint was probed successfully with that token (HTTP 200,
+`id`/`display_name`/`login`/`real_name` present).
+
 ## Verification
 
 - **Unit tests**: `common` VOT suite (`VotClientTest`, `VotHttpTest`, `VotProtobufTest`,
-  `VotAudioChunksTest`, `CommentTranslatorTest`, `VotAudioTrackHelperTest`), `sabr-media3`
+  `VotAudioChunksTest`, `CommentTranslatorTest`, `VotAudioTrackHelperTest`, `VotOauthServiceTest`
+  (6), `VotAccountServiceTest` (3)), `sabr-media3`
   (`SabrAudioDownloadTest`, `SabrProtocolTest`, SABR media3 suite), `smarttubetv`
   `com.newtube.mobile.vot.*` (`VotGainAudioProcessorTest`). Details in the commit messages;
   `python tools/check_translations.py` is green in all nine locales.

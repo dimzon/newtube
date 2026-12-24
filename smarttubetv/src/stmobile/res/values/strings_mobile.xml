@@ -478,7 +478,7 @@
     <string name="vot_token_set">Token: %s</string>
     <string name="vot_token_not_set">Not set</string>
     <string name="vot_token_dialog_title">Yandex OAuth token</string>
-    <string name="vot_token_dialog_message">Optional. A token from oauth.yandex.ru can make the voice more natural in live voice mode. It is stored on this device and used only for Yandex voice-over.</string>
+    <string name="vot_token_dialog_message">Optional. Sign in with Yandex below, or paste an OAuth token from oauth.yandex.ru. A token enables live voice mode; it is stored on this device and used only for Yandex voice-over.</string>
     <string name="vot_token_hint">OAuth token</string>
     <string name="vot_token_save">Save</string>
     <string name="vot_token_clear">Clear</string>
@@ -488,4 +488,10 @@
     <string name="vot_volume_percent">%d%%</string>
     <string name="vot_mix_comments">Translate comments to Russian</string>
     <string name="vot_mix_comments_desc">Automatically translate foreign YouTube comments in the comments panel (uses Google Translate)</string>
+    <string name="vot_yandex_login">Sign in with Yandex</string>
+    <string name="vot_yandex_login_title">Yandex sign-in</string>
+    <string name="vot_yandex_login_error">Yandex did not return an access token</string>
+    <string name="vot_yandex_login_browser_error">Could not open the Yandex sign-in page</string>
+    <string name="vot_yandex_signed_in">Signed in to Yandex</string>
+    <string name="vot_token_set_account">Signed in as %s</string>
 </resources>

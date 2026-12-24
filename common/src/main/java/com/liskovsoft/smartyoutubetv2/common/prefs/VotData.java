@@ -4,6 +4,8 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.text.TextUtils;
 
+import androidx.annotation.Nullable;
+
 import com.liskovsoft.sharedutils.prefs.SharedPreferencesBase;
 
 /**
@@ -13,6 +15,8 @@ import com.liskovsoft.sharedutils.prefs.SharedPreferencesBase;
 public class VotData extends SharedPreferencesBase {
     private static final String PREFS_NAME = "vot_data";
     private static final String OAUTH_TOKEN = "yandex_oauth_token";
+    private static final String YANDEX_ACCOUNT_ID = "yandex_account_id";
+    private static final String YANDEX_ACCOUNT_NAME = "yandex_account_name";
     private static final String LIVELY_VOICE = "use_lively_voice";
     private static final String ORIGINAL_VOLUME_PERCENT = "original_volume_percent";
     private static final String TRANSLATION_VOLUME_PERCENT = "translation_volume_percent";
@@ -43,19 +47,60 @@ public class VotData extends SharedPreferencesBase {
     }
 
     public void setOAuthToken(String token) {
-        putString(OAUTH_TOKEN, normalizeToken(token));
+        String normalized = normalizeToken(token);
+        if (!normalized.equals(getOAuthToken())) {
+            // A different account's token invalidates the cached Yandex profile name.
+            putString(YANDEX_ACCOUNT_ID, "");
+            putString(YANDEX_ACCOUNT_NAME, "");
+        }
+        putString(OAUTH_TOKEN, normalized);
     }
 
     public void clearOAuthToken() {
         putString(OAUTH_TOKEN, "");
+        putString(YANDEX_ACCOUNT_ID, "");
+        putString(YANDEX_ACCOUNT_NAME, "");
     }
 
     public boolean hasOAuthToken() {
         return !TextUtils.isEmpty(getOAuthToken());
     }
 
+    @Nullable
+    public String getOAuthAccountName() {
+        String name = getString(YANDEX_ACCOUNT_NAME, "");
+        return TextUtils.isEmpty(name) ? null : name;
+    }
+
+    @Nullable
+    public String getOAuthAccountId() {
+        String id = getString(YANDEX_ACCOUNT_ID, "");
+        return TextUtils.isEmpty(id) ? null : id;
+    }
+
+    /** Stores the verified Yandex profile if the token did not change meanwhile. */
+    public boolean setOAuthAccountIfTokenMatches(String token, String id, String name) {
+        String normalized = normalizeToken(token);
+        if (normalized.isEmpty() || !normalized.equals(getOAuthToken())) {
+            return false;
+        }
+        putString(YANDEX_ACCOUNT_ID, id != null ? id : "");
+        putString(YANDEX_ACCOUNT_NAME, name != null ? name : "");
+        return true;
+    }
+
+    /** Clears a token Yandex rejected (401) only if it is still the active one. */
+    public boolean clearOAuthTokenIfMatches(String token) {
+        String normalized = normalizeToken(token);
+        if (normalized.isEmpty() || !normalized.equals(getOAuthToken())) {
+            return false;
+        }
+        clearOAuthToken();
+        return true;
+    }
+
     public boolean isLivelyVoiceEnabled() {
-        // Live voices work without an OAuth token; the preference stays as an opt-out.
+        // The user's opt-in for lively voices; VotClient only sends lively when a token exists.
         return getBoolean(LIVELY_VOICE, true);
     }
 

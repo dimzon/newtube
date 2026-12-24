@@ -100,13 +100,15 @@ final class VotMixSheet {
                     data.setAdaptiveDuckingEnabled(on);
                     notify(onChanged);
                 });
-        addActionRow(activity, rows, R.string.vot_mix_account,
-                data.hasOAuthToken() ? activity.getString(R.string.vot_token_set, data.getTokenPreview())
-                        : activity.getString(R.string.vot_token_not_set),
-                () -> {
-                    sheet.dismiss();
-                    VotTokenDialog.show(activity, onChanged);
-                });
+        String accountSummary = data.getOAuthAccountName() != null
+                ? activity.getString(R.string.vot_token_set_account, data.getOAuthAccountName())
+                : data.hasOAuthToken()
+                ? activity.getString(R.string.vot_token_set, data.getTokenPreview())
+                : activity.getString(R.string.vot_token_not_set);
+        addActionRow(activity, rows, R.string.vot_mix_account, accountSummary, () -> {
+            sheet.dismiss();
+            VotTokenDialog.show(activity, onChanged);
+        });
 
         sheet.setContentView(root);
         sheet.show();

@@ -432,7 +432,7 @@
     <string name="vot_token_set">Token: %s</string>
     <string name="vot_token_not_set">No definido</string>
     <string name="vot_token_dialog_title">Token OAuth de Yandex</string>
-    <string name="vot_token_dialog_message">Opcional. Un token de oauth.yandex.ru puede hacer la voz más natural en el modo de voz en vivo. Se guarda en este dispositivo y solo se usa para la traducción de Yandex.</string>
+    <string name="vot_token_dialog_message">Opcional. Inicia sesión con Yandex abajo o pega un token OAuth de oauth.yandex.ru. Un token activa el modo de voz en vivo; se guarda en este dispositivo y solo se usa para la voz superpuesta de Yandex.</string>
     <string name="vot_token_hint">Token OAuth</string>
     <string name="vot_token_save">Guardar</string>
     <string name="vot_token_clear">Borrar</string>
@@ -442,4 +442,10 @@
     <string name="vot_volume_percent">%d%%</string>
     <string name="vot_mix_comments">Traducir comentarios al ruso</string>
     <string name="vot_mix_comments_desc">Traduce automáticamente los comentarios extranjeros de YouTube en el panel de comentarios (usa Google Translate)</string>
+    <string name="vot_yandex_login">Iniciar sesión con Yandex</string>
+    <string name="vot_yandex_login_title">Inicio de sesión en Yandex</string>
+    <string name="vot_yandex_login_error">Yandex no devolvió un token de acceso</string>
+    <string name="vot_yandex_login_browser_error">No se pudo abrir la página de inicio de sesión de Yandex</string>
+    <string name="vot_yandex_signed_in">Sesión iniciada en Yandex</string>
+    <string name="vot_token_set_account">Sesión iniciada como %s</string>
 </resources>

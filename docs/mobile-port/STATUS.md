@@ -12,7 +12,7 @@ Toolchain: AGP 9.2.1 / Gradle 9.6.1 / compileSdk 37 / targetSdk 37 / minSdk 24.
 ## Yandex voice translation + comment translation (VOT) (2026-12-24)
 
 Ported the MIT SmartTube VOT integration (Gannibal13/mikhkz) in full to the phone
-flavour in six sprints (`4f87d2b9` → latest): protocol client in `common/vot/`,
+flavour in seven sprints (`4f87d2b9` → latest): protocol client in `common/vot/`,
 `VotData` prefs + audio track helper + gain processor + second Media3 player,
 phone controller with overlay translate button / auto-translate / prefer YouTube
 Russian auto-dub / gear state row / expanded mix sheet / OAuth token dialog /
@@ -27,7 +27,8 @@ Verified on `192.168.1.24:5555` (X3, Android 9) with a debug build: translate
 tap → Yandex session/translate → second AudioTrack + green icon + ducking; pause
 / resume / stop and cleanup restore the original track and clear all app audio;
 lively generic failure falls back to standard and plays; mix sheet expands;
-Settings rows, token dialog and comments panel (English comments shown in
+Settings rows, token dialog, in-app Yandex sign-in WebView (Yandex ID page
+loads; Back returns to Settings) and comments panel (English comments shown in
 Russian) work. A non-anonymous run (Yandex OAuth token, `lively=true`) on fresh
 video `iG9CE55wbtY` completed the full `AUDIO_REQUESTED` flow: 3 SABR chunks
 (~15.9 MB) uploaded and acked, ETA polls, then ready lively-voice MP3 and the

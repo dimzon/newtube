@@ -373,7 +373,7 @@
     <string name="vot_token_set">Токен: %s</string>
     <string name="vot_token_not_set">Не задан</string>
     <string name="vot_token_dialog_title">OAuth-токен Яндекса</string>
-    <string name="vot_token_dialog_message">Необязательно. Токен с oauth.yandex.ru делает голос естественнее в режиме живого голоса. Хранится только на устройстве и используется лишь для перевода Яндекса.</string>
+    <string name="vot_token_dialog_message">Необязательно. Войдите через Яндекс ниже или вставьте OAuth-токен с oauth.yandex.ru. Токен включает живые голоса, хранится только на устройстве и используется лишь для перевода Яндекса.</string>
     <string name="vot_token_hint">OAuth-токен</string>
     <string name="vot_token_save">Сохранить</string>
     <string name="vot_token_clear">Очистить</string>
@@ -383,4 +383,10 @@
     <string name="vot_volume_percent">%d%%</string>
     <string name="vot_mix_comments">Переводить комментарии на русский</string>
     <string name="vot_mix_comments_desc">Автоматически переводить иностранные комментарии YouTube в панели комментариев (через Google Translate)</string>
+    <string name="vot_yandex_login">Войти через Яндекс</string>
+    <string name="vot_yandex_login_title">Вход в Яндекс</string>
+    <string name="vot_yandex_login_error">Яндекс не вернул токен доступа</string>
+    <string name="vot_yandex_login_browser_error">Не удалось открыть страницу входа Яндекса</string>
+    <string name="vot_yandex_signed_in">Вы вошли в Яндекс</string>
+    <string name="vot_token_set_account">Вы вошли как %s</string>
 </resources>
