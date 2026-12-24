@@ -382,4 +382,46 @@
     <string name="mobile_about_share_text">NewTube — عميل YouTube للهواتف، مبني على SmartTube: %1$s</string>
     <!-- Experimental SABR playback -->
     <string name="sabr_vod_stopped">توقّف تشغيل SABR التجريبي. اضغط تشغيل لإعادة المحاولة، أو عطّل SABR في الإعدادات.</string>
+
+    <string name="mobile_player_voice_translate">ترجمة الصوت</string>
+    <string name="vot_state_off">متوقف</string>
+    <string name="vot_state_pending">جارٍ التحضير…</string>
+    <string name="vot_state_on">قيد التشغيل</string>
+    <string name="vot_state_dub">دبلجة YouTube</string>
+    <string name="vot_state_eta">~%d د</string>
+    <string name="vot_pending_eta">الترجمة خلال %d د تقريبًا</string>
+    <string name="vot_pending_long">جارٍ تحضير الترجمة…</string>
+    <string name="vot_uploading_audio">جارٍ تحميل الصوت للترجمة… قد يستغرق ذلك بضع دقائق؛ يستمر الفيديو بدون ترجمة أثناء ذلك.</string>
+    <string name="vot_enabled">ترجمة الصوت مفعّلة</string>
+    <string name="vot_skip_russian">الصوت روسي — لا حاجة إلى الترجمة</string>
+    <string name="vot_using_youtube_dub">يُستخدم المسار الروسي من YouTube</string>
+    <string name="vot_error_no_video">لا يوجد فيديو للترجمة</string>
+    <string name="vot_error_auth_required">مطلوب تفويض Yandex. أضف رمز OAuth في الإعدادات ← التشغيل ← ترجمة الصوت.</string>
+    <string name="vot_error_rate_limited">Yandex يحدّ من الطلبات. حاول لاحقًا</string>
+    <string name="vot_error_timeout">انتهت مهلة الترجمة. حاول مرة أخرى</string>
+    <string name="vot_error_unsupported">يتعذر على Yandex ترجمة هذا الفيديو</string>
+    <string name="vot_error_network">خطأ في الشبكة عند الاتصال بـ Yandex</string>
+    <string name="vot_error_server">خدمة الترجمة من Yandex غير متاحة</string>
+    <string name="vot_error_generic">فشلت ترجمة الصوت</string>
+    <string name="vot_youtube_auth_required">سجّل الدخول إلى YouTube لتحميل صوت هذا الفيديو</string>
+    <string name="vot_mix_auto">ترجمة تلقائية</string>
+    <string name="vot_mix_auto_desc">بدء الترجمة تلقائيًا للفيديوهات بلغة أجنبية</string>
+    <string name="vot_mix_prefer_youtube_dub">تفضيل الدبلجة الروسية من YouTube</string>
+    <string name="vot_mix_prefer_youtube_dub_desc">عندما يوفر YouTube مسارًا روسيًا، شغّله بدلًا من Yandex</string>
+    <string name="vot_mix_adaptive_duck">خفض الأصل أثناء الكلام فقط</string>
+    <string name="vot_mix_adaptive_duck_desc">خفّض صوت الأصل فقط أثناء سماع الصوت المترجم</string>
+    <string name="vot_mix_original_volume">حجم الصوت الأصلي</string>
+    <string name="vot_mix_translation_volume">حجم صوت الترجمة</string>
+    <string name="vot_mix_account">رمز OAuth الخاص بـ Yandex</string>
+    <string name="vot_token_set">الرمز: %s</string>
+    <string name="vot_token_not_set">غير محدد</string>
+    <string name="vot_token_dialog_title">رمز OAuth الخاص بـ Yandex</string>
+    <string name="vot_token_dialog_message">اختياري. قد يجعل الرمز من oauth.yandex.ru الصوت أكثر طبيعية في وضع الصوت المباشر. يُحفظ على هذا الجهاز ويُستخدم فقط لترجمة Yandex.</string>
+    <string name="vot_token_hint">رمز OAuth</string>
+    <string name="vot_token_save">حفظ</string>
+    <string name="vot_token_clear">مسح</string>
+    <string name="vot_token_saved">تم حفظ رمز Yandex</string>
+    <string name="vot_token_removed">تم حذف رمز Yandex</string>
+    <string name="vot_token_empty">الرمز فارغ</string>
+    <string name="vot_volume_percent">%d%%</string>
 </resources>

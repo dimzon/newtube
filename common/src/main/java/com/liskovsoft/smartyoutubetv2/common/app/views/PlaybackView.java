@@ -24,4 +24,11 @@ public interface PlaybackView extends PlayerManager {
      * it genuinely resumes or the user moves on - it deliberately stays up across retries.
      */
     default void showPlaybackNotice(String message) {}
+
+    /**
+     * NEWTUBE(vot): multiplies the main player's output volume while a translated voice-over plays
+     * (ducking the original track). {@code enabled=false} restores the normal volume. Only the
+     * phone player implements it; other views ignore the call.
+     */
+    default void setVoiceOverMix(boolean enabled, float originalVolumeMultiplier) {}
 }

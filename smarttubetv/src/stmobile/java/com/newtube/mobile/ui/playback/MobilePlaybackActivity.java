@@ -137,6 +137,7 @@ import com.newtube.mobile.ui.common.Motion;
 import com.newtube.mobile.ui.common.ThemeMode;
 import com.newtube.mobile.ui.common.ThemeRefresh;
 import com.newtube.mobile.ui.dialog.MaxHeightRecyclerView;
+import com.newtube.mobile.vot.VoiceTranslateController;
 
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -220,6 +221,7 @@ public class MobilePlaybackActivity extends MobileActivity
     /** Persistent "why playback stopped" line (see {@link #showPlaybackNotice}). */
     private TextView mNoticeView;
     private ImageButton mSubtitlesButton;
+    @Nullable private ImageButton mTranslateButton;
     private ImageButton mMoreButton;
     private ImageButton mPrevButton;
     private ImageButton mNextButton;
@@ -710,6 +712,7 @@ public class MobilePlaybackActivity extends MobileActivity
         mCastDuration = findViewById(R.id.mobile_cast_duration);
         mCastSeekBar = findViewById(R.id.mobile_cast_seekbar);
         mSubtitlesButton = findViewById(R.id.mobile_player_subtitles);
+        mTranslateButton = findViewById(R.id.mobile_player_voice_translate);
         mMoreButton = findViewById(R.id.mobile_player_more);
         mPrevButton = findViewById(R.id.mobile_player_previous);
         mNextButton = findViewById(R.id.mobile_player_next);
@@ -958,6 +961,17 @@ public class MobilePlaybackActivity extends MobileActivity
             showCaptionsSheet();
             return true;
         });
+
+        // Voice translation (Yandex): tap toggles the translation, long-press opens the mix sheet
+        // (auto-translate, volumes, adaptive ducking, Yandex token). Dispatched through the shared
+        // PlaybackPresenter vocabulary; VoiceTranslateController owns the state machine.
+        if (mTranslateButton != null) {
+            mTranslateButton.setOnClickListener(v -> openPlayerOption(R.id.action_voice_translate, false));
+            mTranslateButton.setOnLongClickListener(v -> {
+                openPlayerOption(R.id.action_voice_translate, true);
+                return true;
+            });
+        }
 
         mTimeBar.addListener(new TimeBar.OnScrubListener() {
             @Override
@@ -4076,6 +4090,16 @@ public class MobilePlaybackActivity extends MobileActivity
         // Captions: the native captions sheet (same target as long-pressing the overlay CC button).
         addMenuRow(content, sheet, R.drawable.ic_player_cc, R.string.mobile_player_subtitles,
                 currentCaptionsLabel(), true, this::showCaptionsSheet);
+        // Voice translation (Yandex): mirror of the overlay translate button, with the live state
+        // as the trailing value (Off / Preparing… / Playing / YouTube dub).
+        VoiceTranslateController voiceTranslate = mPresenter != null
+                ? mPresenter.getController(VoiceTranslateController.class) : null;
+        if (voiceTranslate != null) {
+            addMenuRow(content, sheet, R.drawable.ic_player_translate,
+                    R.string.mobile_player_voice_translate,
+                    voiceTranslate.stateSummary(this), false,
+                    () -> openPlayerOption(R.id.action_voice_translate, false));
+        }
         // Speed: the native preset sheet; the exhaustive TV dialog nests behind its "More speeds".
         addMenuRow(content, sheet, R.drawable.ic_player_speed, R.string.mobile_player_speed,
                 currentSpeedLabel(), true, this::showSpeedSheet);
@@ -6714,6 +6738,7 @@ public class MobilePlaybackActivity extends MobileActivity
                 || buttonId == R.id.action_playlist_add
                 || buttonId == R.id.action_rotate
                 || buttonId == R.id.action_sound_off
+                || buttonId == R.id.action_voice_translate
                 // CC toggle state: kept in sync by the controller (onMetadata ->
                 // setSubtitleButtonState) and by applyCaptionFormat(); rendered as the overlay
                 // CC button's tint.
@@ -8216,6 +8241,17 @@ public class MobilePlaybackActivity extends MobileActivity
         } else if (buttonId == R.id.lb_control_closed_captioning && mSubtitlesButton != null) {
             // YouTube-style: filled CC glyph while captions are on, outlined while off.
             mSubtitlesButton.setImageResource(on ? R.drawable.ic_player_cc : R.drawable.ic_player_cc_off);
+        } else if (buttonId == R.id.action_voice_translate && mTranslateButton != null) {
+            // White = off, amber = preparing (real status/ETA), green = voice-over or YouTube dub.
+            int tint;
+            if (buttonState == BUTTON_ON) {
+                tint = getColorInt(R.color.mobile_vot_active);
+            } else if (buttonState == VoiceTranslateController.BUTTON_PENDING) {
+                tint = getColorInt(R.color.mobile_vot_pending);
+            } else {
+                tint = getColorInt(R.color.mobile_player_on_video);
+            }
+            mTranslateButton.setColorFilter(tint);
         } else if (buttonId == R.id.action_playlist_add && mWatchSaveIcon != null) {
             // In at least one playlist -> check glyph + "Saved", like YouTube's filled Save.
             mWatchSaveIcon.setImageResource(on ? R.drawable.ic_mobile_check : R.drawable.ic_player_playlist_add);
@@ -8963,6 +8999,13 @@ public class MobilePlaybackActivity extends MobileActivity
     @Override
     public float getVolume() {
         return mExoPlayerController.getVolume();
+    }
+
+    @Override
+    public void setVoiceOverMix(boolean enabled, float originalVolumeMultiplier) {
+        if (mExoPlayerController != null) {
+            mExoPlayerController.setVoiceOverMix(enabled, originalVolumeMultiplier);
+        }
     }
 
     @Override

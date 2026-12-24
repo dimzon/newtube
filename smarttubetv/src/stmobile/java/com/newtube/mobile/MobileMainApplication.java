@@ -21,6 +21,7 @@ import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
 import com.liskovsoft.smartyoutubetv2.tv.ui.main.MainApplication;
+import com.newtube.mobile.vot.VoiceTranslateController;
 import com.liskovsoft.youtubeapi.app.AppServiceIntCached;
 import com.liskovsoft.youtubeapi.service.YouTubeMediaItemService;
 import com.liskovsoft.youtubeapi.videoinfo.V2.VideoInfoService;
@@ -738,6 +739,9 @@ public class MobileMainApplication extends MainApplication {
         // Both are off on TV -> TV click-to-play path unchanged.
         PlaybackPresenter.setPrefetchOnOpenEnabled(true);
         YouTubeMediaItemService.setSingleFlightEnabled(true);
+        // NEWTUBE(vot): the phone-only Yandex voice-over controller; registered once per process on
+        // the shared playback presenter, alongside the built-in controllers.
+        PlaybackPresenter.instance(this).addController(new VoiceTranslateController());
 
         // TTFF FIX (mobile-only, media network): the moment format info arrives - while the player is
         // still inflating / building the manifest - open a throwaway request to the per-video

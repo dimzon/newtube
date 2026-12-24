@@ -72,6 +72,9 @@
     <!-- NEWTUBE(theme): player chrome, the same in BOTH themes - the player stays dark like
          YouTube's: controls and chips over the video, the mini player, the cast overlays. -->
     <color name="mobile_player_on_video">#FFFFFF</color>
+    <!-- Voice translation button tints (drawn over pictures, same in both themes). -->
+    <color name="mobile_vot_pending">#FFFFB74D</color>
+    <color name="mobile_vot_active">#FF81C784</color>
     <color name="mobile_player_pill">#26FFFFFF</color>
     <color name="mobile_player_cast_active">#4FC3F7</color>
 </resources>

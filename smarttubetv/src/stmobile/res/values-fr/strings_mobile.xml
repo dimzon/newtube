@@ -444,4 +444,46 @@
     <string name="mobile_about_site_url" translatable="false">https://dimzon.github.io/newtube/</string>
     <!-- Experimental SABR playback (was strings_sabr.xml) -->
     <string name="sabr_vod_stopped">La lecture expérimentale SABR s\'est arrêtée. Appuyez sur Lire pour réessayer ou désactivez SABR dans les paramètres.</string>
+
+    <string name="mobile_player_voice_translate">Traduction vocale</string>
+    <string name="vot_state_off">Désactivée</string>
+    <string name="vot_state_pending">Préparation…</string>
+    <string name="vot_state_on">Lecture</string>
+    <string name="vot_state_dub">Doublage YouTube</string>
+    <string name="vot_state_eta">~%d min</string>
+    <string name="vot_pending_eta">Traduction dans environ %d min</string>
+    <string name="vot_pending_long">Préparation de la traduction…</string>
+    <string name="vot_uploading_audio">Chargement de l\'audio à traduire… Cela peut prendre quelques minutes ; la vidéo continue sans traduction.</string>
+    <string name="vot_enabled">Traduction vocale activée</string>
+    <string name="vot_skip_russian">Audio russe — pas besoin de traduction</string>
+    <string name="vot_using_youtube_dub">Piste russe de YouTube utilisée</string>
+    <string name="vot_error_no_video">Aucune vidéo à traduire</string>
+    <string name="vot_error_auth_required">Autorisation Yandex requise. Ajoutez un jeton OAuth dans Paramètres → Lecture → Traduction vocale.</string>
+    <string name="vot_error_rate_limited">Yandex limite les requêtes. Réessayez plus tard</string>
+    <string name="vot_error_timeout">Délai de traduction dépassé. Réessayez</string>
+    <string name="vot_error_unsupported">Yandex ne peut pas traduire cette vidéo</string>
+    <string name="vot_error_network">Erreur réseau lors du contact avec Yandex</string>
+    <string name="vot_error_server">Le service de traduction Yandex est indisponible</string>
+    <string name="vot_error_generic">Échec de la traduction vocale</string>
+    <string name="vot_youtube_auth_required">Connectez-vous à YouTube pour charger l\'audio de cette vidéo</string>
+    <string name="vot_mix_auto">Traduction automatique</string>
+    <string name="vot_mix_auto_desc">Lancer la traduction automatiquement sur les vidéos en langue étrangère</string>
+    <string name="vot_mix_prefer_youtube_dub">Préférer le doublage russe YouTube</string>
+    <string name="vot_mix_prefer_youtube_dub_desc">Si YouTube propose une piste russe, la lire au lieu de Yandex</string>
+    <string name="vot_mix_adaptive_duck">Baisser l\'original seulement pendant la parole</string>
+    <string name="vot_mix_adaptive_duck_desc">Baisser le volume de l\'original uniquement quand la voix traduite parle</string>
+    <string name="vot_mix_original_volume">Volume de l\'original</string>
+    <string name="vot_mix_translation_volume">Volume de la traduction</string>
+    <string name="vot_mix_account">Jeton OAuth Yandex</string>
+    <string name="vot_token_set">Jeton : %s</string>
+    <string name="vot_token_not_set">Non défini</string>
+    <string name="vot_token_dialog_title">Jeton OAuth Yandex</string>
+    <string name="vot_token_dialog_message">Facultatif. Un jeton de oauth.yandex.ru peut rendre la voix plus naturelle en mode voix en direct. Il est stocké sur cet appareil et utilisé seulement pour la traduction Yandex.</string>
+    <string name="vot_token_hint">Jeton OAuth</string>
+    <string name="vot_token_save">Enregistrer</string>
+    <string name="vot_token_clear">Effacer</string>
+    <string name="vot_token_saved">Jeton Yandex enregistré</string>
+    <string name="vot_token_removed">Jeton Yandex supprimé</string>
+    <string name="vot_token_empty">Le jeton est vide</string>
+    <string name="vot_volume_percent">%d%%</string>
 </resources>

@@ -292,4 +292,10 @@
     <!-- About -->
     <string name="mobile_settings_version">版本</string>
     <string name="mobile_settings_update_notify_summary">有新版本发布时通知你</string>
+
+    <string name="mobile_settings_voice_translation">语音翻译 (Yandex)</string>
+    <string name="mobile_settings_voice_translation_summary">Yandex 语音翻译：自动翻译、音量、实时语音</string>
+    <string name="mobile_settings_vot_lively">实时语音</string>
+    <string name="mobile_settings_vot_lively_summary">更自然的 Yandex 声音。无需登录即可使用；OAuth 令牌可进一步提升</string>
+    <string name="mobile_settings_vot_note">使用 Yandex 的非官方视频翻译服务。视频链接、标题以及 Yandex 要求时的音频会发送给 Yandex。与 Yandex 无关。</string>
 </resources>

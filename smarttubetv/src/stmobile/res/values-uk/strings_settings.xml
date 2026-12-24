@@ -301,4 +301,10 @@
     <!-- About -->
     <string name="mobile_settings_version">Версія</string>
     <string name="mobile_settings_update_notify_summary">Повідомляє, коли виходить нова версія</string>
+
+    <string name="mobile_settings_voice_translation">Голосовий переклад (Яндекс)</string>
+    <string name="mobile_settings_voice_translation_summary">Голосовий переклад Яндекса: автопереклад, гучності, живі голоси</string>
+    <string name="mobile_settings_vot_lively">Живі голоси</string>
+    <string name="mobile_settings_vot_lively_summary">Природніші голоси Яндекса. Працюють без входу; OAuth-токен може їх покращити</string>
+    <string name="mobile_settings_vot_note">Використовується неофіційний сервіс відеоперекладу Яндекса. Посилання на відео, назва та, якщо Яндекс попросить, аудіо передаються Яндексу. Проєкт не пов\'язаний з Яндексом.</string>
 </resources>

@@ -444,4 +444,46 @@
     <string name="mobile_about_site_url" translatable="false">https://dimzon.github.io/newtube/</string>
     <!-- Experimental SABR playback (was strings_sabr.xml) -->
     <string name="sabr_vod_stopped">Experimental SABR playback stopped. Tap play to retry, or disable SABR in Settings.</string>
+
+    <string name="mobile_player_voice_translate">Voice translation</string>
+    <string name="vot_state_off">Off</string>
+    <string name="vot_state_pending">Preparing…</string>
+    <string name="vot_state_on">Playing</string>
+    <string name="vot_state_dub">YouTube dub</string>
+    <string name="vot_state_eta">~%d min</string>
+    <string name="vot_pending_eta">Translation in about %d min</string>
+    <string name="vot_pending_long">Preparing translation…</string>
+    <string name="vot_uploading_audio">Loading audio for translation… This may take a few minutes; the video plays without translation meanwhile.</string>
+    <string name="vot_enabled">Voice translation on</string>
+    <string name="vot_skip_russian">Russian audio — translation not needed</string>
+    <string name="vot_using_youtube_dub">Using YouTube Russian audio track</string>
+    <string name="vot_error_no_video">No video to translate</string>
+    <string name="vot_error_auth_required">Yandex authorization required. Set an OAuth token in Settings → Playback → Voice translation.</string>
+    <string name="vot_error_rate_limited">Yandex is limiting requests. Try again later</string>
+    <string name="vot_error_timeout">Translation timed out. Try again</string>
+    <string name="vot_error_unsupported">Yandex can\'t translate this video</string>
+    <string name="vot_error_network">Network error while contacting Yandex</string>
+    <string name="vot_error_server">Yandex translation service is unavailable</string>
+    <string name="vot_error_generic">Voice translation failed</string>
+    <string name="vot_youtube_auth_required">Sign in to YouTube to load this video\'s audio</string>
+    <string name="vot_mix_auto">Auto-translate</string>
+    <string name="vot_mix_auto_desc">Start translation automatically on foreign-language videos</string>
+    <string name="vot_mix_prefer_youtube_dub">Prefer YouTube Russian dub</string>
+    <string name="vot_mix_prefer_youtube_dub_desc">When YouTube ships a Russian track, play it instead of Yandex</string>
+    <string name="vot_mix_adaptive_duck">Duck original only during speech</string>
+    <string name="vot_mix_adaptive_duck_desc">Lower the original audio only while the translated speech is heard</string>
+    <string name="vot_mix_original_volume">Original audio volume</string>
+    <string name="vot_mix_translation_volume">Translation volume</string>
+    <string name="vot_mix_account">Yandex OAuth token</string>
+    <string name="vot_token_set">Token: %s</string>
+    <string name="vot_token_not_set">Not set</string>
+    <string name="vot_token_dialog_title">Yandex OAuth token</string>
+    <string name="vot_token_dialog_message">Optional. A token from oauth.yandex.ru can make the voice more natural in live voice mode. It is stored on this device and used only for Yandex voice-over.</string>
+    <string name="vot_token_hint">OAuth token</string>
+    <string name="vot_token_save">Save</string>
+    <string name="vot_token_clear">Clear</string>
+    <string name="vot_token_saved">Yandex token saved</string>
+    <string name="vot_token_removed">Yandex token removed</string>
+    <string name="vot_token_empty">Token is empty</string>
+    <string name="vot_volume_percent">%d%%</string>
 </resources>

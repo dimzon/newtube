@@ -47,6 +47,7 @@ public final class SettingsPages {
     public static final String SPONSORBLOCK = "sponsorblock";
     public static final String SPONSORBLOCK_MARKS = "sponsorblock_marks";
     public static final String DEARROW = "dearrow";
+    public static final String VOICE_TRANSLATION = "voice_translation";
     public static final String BACKUP = "backup";
     public static final String ADVANCED = "advanced";
     public static final String ABOUT = "about";
@@ -92,6 +93,8 @@ public final class SettingsPages {
                 return PlayerPages.sponsorBlockMarks(context);
             case DEARROW:
                 return PlayerPages.deArrow(context);
+            case VOICE_TRANSLATION:
+                return PlayerPages.voiceTranslation(context);
             case BACKUP:
                 return AppPages.backup(context);
             case ADVANCED:

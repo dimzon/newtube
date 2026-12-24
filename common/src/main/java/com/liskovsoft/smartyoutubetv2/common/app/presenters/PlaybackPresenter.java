@@ -4,6 +4,8 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
 
+import androidx.annotation.NonNull;
+
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Playlist;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
@@ -112,6 +114,17 @@ public class PlaybackPresenter extends BasePresenter<PlaybackView> implements Pl
 
     public static void setPrefetchOnOpenEnabled(boolean enabled) {
         sPrefetchOnOpenEnabled = enabled;
+    }
+
+    /**
+     * NEWTUBE(vot): registers an extra playback controller owned by a flavour-specific feature.
+     * The listener is wired to this presenter exactly like the built-in controllers and takes
+     * part in every playback event from then on. Called once from the application startup.
+     */
+    public void addController(@NonNull BasePlayerController controller) {
+        if (controller != null) {
+            mEventListeners.add(controller);
+        }
     }
 
     public static boolean isPrefetchOnOpenEnabled() {

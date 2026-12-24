@@ -371,4 +371,46 @@
 
     <!-- SABR -->
     <string name="sabr_vod_stopped">實驗性 SABR 播放已停止。點按播放重試，或在設定中停用 SABR。</string>
+
+    <string name="mobile_player_voice_translate">語音翻譯</string>
+    <string name="vot_state_off">關閉</string>
+    <string name="vot_state_pending">準備中…</string>
+    <string name="vot_state_on">播放中</string>
+    <string name="vot_state_dub">YouTube 配音</string>
+    <string name="vot_state_eta">約 %d 分鐘</string>
+    <string name="vot_pending_eta">翻譯約需 %d 分鐘</string>
+    <string name="vot_pending_long">正在準備翻譯…</string>
+    <string name="vot_uploading_audio">正在載入音訊以進行翻譯…這可能需要幾分鐘，期間影片將無翻譯播放。</string>
+    <string name="vot_enabled">語音翻譯已開啟</string>
+    <string name="vot_skip_russian">俄語音訊——無需翻譯</string>
+    <string name="vot_using_youtube_dub">正在使用 YouTube 俄語音軌</string>
+    <string name="vot_error_no_video">沒有可翻譯的影片</string>
+    <string name="vot_error_auth_required">需要 Yandex 授權。請在 設定 → 播放 → 語音翻譯 中填寫 OAuth 權杖。</string>
+    <string name="vot_error_rate_limited">Yandex 正在限制請求。請稍後再試</string>
+    <string name="vot_error_timeout">翻譯逾時。請重試</string>
+    <string name="vot_error_unsupported">Yandex 無法翻譯此影片</string>
+    <string name="vot_error_network">連線 Yandex 時發生網路錯誤</string>
+    <string name="vot_error_server">Yandex 翻譯服務無法使用</string>
+    <string name="vot_error_generic">語音翻譯失敗</string>
+    <string name="vot_youtube_auth_required">請登入 YouTube 以載入此影片的音訊</string>
+    <string name="vot_mix_auto">自動翻譯</string>
+    <string name="vot_mix_auto_desc">對外語影片自動開始翻譯</string>
+    <string name="vot_mix_prefer_youtube_dub">優先使用 YouTube 俄語配音</string>
+    <string name="vot_mix_prefer_youtube_dub_desc">當 YouTube 提供俄語音軌時，播放它而不是 Yandex</string>
+    <string name="vot_mix_adaptive_duck">僅在說話時壓低原聲</string>
+    <string name="vot_mix_adaptive_duck_desc">僅在聽到翻譯語音時降低原聲音量</string>
+    <string name="vot_mix_original_volume">原聲音量</string>
+    <string name="vot_mix_translation_volume">翻譯音量</string>
+    <string name="vot_mix_account">Yandex OAuth 權杖</string>
+    <string name="vot_token_set">權杖：%s</string>
+    <string name="vot_token_not_set">未設定</string>
+    <string name="vot_token_dialog_title">Yandex OAuth 權杖</string>
+    <string name="vot_token_dialog_message">選用。來自 oauth.yandex.ru 的權杖可在即時語音模式下讓聲音更自然。它只儲存在此裝置上，僅用於 Yandex 語音翻譯。</string>
+    <string name="vot_token_hint">OAuth 權杖</string>
+    <string name="vot_token_save">儲存</string>
+    <string name="vot_token_clear">清除</string>
+    <string name="vot_token_saved">已儲存 Yandex 權杖</string>
+    <string name="vot_token_removed">已移除 Yandex 權杖</string>
+    <string name="vot_token_empty">權杖為空</string>
+    <string name="vot_volume_percent">%d%%</string>
 </resources>

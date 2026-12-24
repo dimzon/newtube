@@ -304,6 +304,54 @@ public class VotClientTest {
     }
 
     @Test
+    public void livelyWithoutTokenRequestsStandardVoice() throws Exception {
+        try (VotTestServer server = new VotTestServer(request -> {
+            if (request.path.equals("/session/create")) {
+                return VotTestServer.Response.ok(SESSION);
+            }
+            return VotTestServer.Response.ok(VotTestWire.translationResponse(
+                    "https://cdn.example/standard.mp3", VotTranslationResponse.STATUS_FINISHED, 0,
+                    null, null, false));
+        })) {
+            List<VotProgress> events = server.client().observeTranslation(request(true, null, null))
+                    .test().await().assertComplete().assertNoErrors().values();
+            assertEquals(1, events.size());
+            assertEquals(VotProgress.TYPE_READY, events.get(0).type);
+            VotTestServer.Request translate = server.requests("POST", "/video-translation/translate").get(0);
+            assertEquals(0, VotTestWire.intField(VotTestWire.fields(translate.body), 18));
+            assertFalse(translate.headers.containsKey("Authorization"));
+        }
+    }
+
+    @Test
+    public void authoritativeSessionRequiredWithLivelyFlagFallsBackToStandard() throws Exception {
+        AtomicInteger translateCalls = new AtomicInteger();
+        try (VotTestServer server = new VotTestServer(request -> {
+            if (request.path.equals("/session/create")) {
+                return VotTestServer.Response.ok(SESSION);
+            }
+            int call = translateCalls.incrementAndGet();
+            if (call == 1) {
+                // status 7 + field 10 = 1: the API demands an authorized session for live voices.
+                return VotTestServer.Response.ok(VotTestWire.translationResponse(
+                        null, VotTranslationResponse.STATUS_SESSION_REQUIRED, 0, null, null, true));
+            }
+            return VotTestServer.Response.ok(VotTestWire.translationResponse(
+                    "https://cdn.example/standard-after-session.mp3", VotTranslationResponse.STATUS_FINISHED,
+                    0, null, null, false));
+        })) {
+            List<VotProgress> events = server.client().observeTranslation(request(true, "token", null))
+                    .test().await().assertComplete().assertNoErrors().values();
+            assertEquals(1, events.size());
+            assertEquals(VotProgress.TYPE_READY, events.get(0).type);
+            List<VotTestServer.Request> translates = server.requests("POST", "/video-translation/translate");
+            assertEquals(2, translates.size());
+            assertEquals(1, VotTestWire.intField(VotTestWire.fields(translates.get(0).body), 18));
+            assertEquals(0, VotTestWire.intField(VotTestWire.fields(translates.get(1).body), 18));
+        }
+    }
+
+    @Test
     public void sessionRequiredRetriesOnceThenFailsAuth() throws Exception {
         AtomicInteger sessionCalls = new AtomicInteger();
         try (VotTestServer server = new VotTestServer(request -> {

@@ -336,4 +336,46 @@
     <plurals name="mobile_comments_replies">
         <item quantity="other">%1$d 条回复</item>
     </plurals>
+
+    <string name="mobile_player_voice_translate">语音翻译</string>
+    <string name="vot_state_off">关闭</string>
+    <string name="vot_state_pending">准备中…</string>
+    <string name="vot_state_on">播放中</string>
+    <string name="vot_state_dub">YouTube 配音</string>
+    <string name="vot_state_eta">约 %d 分钟</string>
+    <string name="vot_pending_eta">翻译约需 %d 分钟</string>
+    <string name="vot_pending_long">正在准备翻译…</string>
+    <string name="vot_uploading_audio">正在加载音频以进行翻译…这可能需要几分钟，期间视频将无翻译播放。</string>
+    <string name="vot_enabled">语音翻译已开启</string>
+    <string name="vot_skip_russian">俄语音频——无需翻译</string>
+    <string name="vot_using_youtube_dub">正在使用 YouTube 俄语音轨</string>
+    <string name="vot_error_no_video">没有可翻译的视频</string>
+    <string name="vot_error_auth_required">需要 Yandex 授权。请在 设置 → 播放 → 语音翻译 中填写 OAuth 令牌。</string>
+    <string name="vot_error_rate_limited">Yandex 正在限制请求。请稍后再试</string>
+    <string name="vot_error_timeout">翻译超时。请重试</string>
+    <string name="vot_error_unsupported">Yandex 无法翻译此视频</string>
+    <string name="vot_error_network">连接 Yandex 时出现网络错误</string>
+    <string name="vot_error_server">Yandex 翻译服务不可用</string>
+    <string name="vot_error_generic">语音翻译失败</string>
+    <string name="vot_youtube_auth_required">请登录 YouTube 以加载此视频的音频</string>
+    <string name="vot_mix_auto">自动翻译</string>
+    <string name="vot_mix_auto_desc">对外语视频自动开始翻译</string>
+    <string name="vot_mix_prefer_youtube_dub">优先使用 YouTube 俄语配音</string>
+    <string name="vot_mix_prefer_youtube_dub_desc">当 YouTube 提供俄语音轨时，播放它而不是 Yandex</string>
+    <string name="vot_mix_adaptive_duck">仅在说话时压低原声</string>
+    <string name="vot_mix_adaptive_duck_desc">仅在听到翻译语音时降低原声音量</string>
+    <string name="vot_mix_original_volume">原声音量</string>
+    <string name="vot_mix_translation_volume">翻译音量</string>
+    <string name="vot_mix_account">Yandex OAuth 令牌</string>
+    <string name="vot_token_set">令牌：%s</string>
+    <string name="vot_token_not_set">未设置</string>
+    <string name="vot_token_dialog_title">Yandex OAuth 令牌</string>
+    <string name="vot_token_dialog_message">可选。来自 oauth.yandex.ru 的令牌可在实时语音模式下让声音更自然。它只保存在此设备上，仅用于 Yandex 语音翻译。</string>
+    <string name="vot_token_hint">OAuth 令牌</string>
+    <string name="vot_token_save">保存</string>
+    <string name="vot_token_clear">清除</string>
+    <string name="vot_token_saved">已保存 Yandex 令牌</string>
+    <string name="vot_token_removed">已移除 Yandex 令牌</string>
+    <string name="vot_token_empty">令牌为空</string>
+    <string name="vot_volume_percent">%d%%</string>
 </resources>

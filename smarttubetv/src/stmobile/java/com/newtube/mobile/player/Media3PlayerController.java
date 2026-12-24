@@ -144,6 +144,9 @@ public class Media3PlayerController implements Player.Listener {
      */
     private float mUserVolume = 1f;
     private float mLoudnessGain = 1f;
+    /** NEWTUBE(vot): temporary ducking multiplier while a translated voice-over plays. */
+    private float mVoiceOverMixMultiplier = 1f;
+    private boolean mVoiceOverMixActive;
     /**
      * NEWTUBE(loudness): follows the format the audio renderer is actually fed. Not
      * onTracksChanged: an adaptive audio selection holds several formats of a group (the stable-
@@ -956,6 +959,8 @@ public class Media3PlayerController implements Player.Listener {
         mKeepCodecSuspended = false; // a new player starts with its builder's foreground mode
         mUserVolume = 1f; // a new player starts at full volume
         mLoudnessGain = 1f;
+        mVoiceOverMixMultiplier = 1f;
+        mVoiceOverMixActive = false;
         player.addListener(this);
         player.addAnalyticsListener(mOpenPhaseLog);
         player.addAnalyticsListener(mResumeListener);
@@ -1289,8 +1294,34 @@ public class Media3PlayerController implements Player.Listener {
     public void setVolume(float volume) {
         if (mPlayer != null && volume >= 0) {
             mUserVolume = Math.min(volume, 1f);
-            mPlayer.setVolume(mUserVolume * mLoudnessGain);
+            applyVolume();
         }
+    }
+
+    private void applyVolume() {
+        if (mPlayer != null) {
+            mPlayer.setVolume(mUserVolume * mLoudnessGain * mVoiceOverMixMultiplier);
+        }
+    }
+
+    /**
+     * NEWTUBE(vot): ducks the original track while the translated voice-over plays. The multiplier
+     * is kept apart from the user's own volume and from the loudness normalization, so neither the
+     * volume control nor a new audio format disturbs the ducking and stopping the translation
+     * restores the exact previous loudness.
+     */
+    public void setVoiceOverMix(boolean enabled, float originalVolumeMultiplier) {
+        float multiplier = enabled
+                ? Math.max(0f, Math.min(1f, originalVolumeMultiplier)) : 1f;
+        if (mVoiceOverMixActive != enabled) {
+            mVoiceOverMixActive = enabled;
+            NetPath.log("vot duck active=" + (enabled ? "1" : "0"));
+        }
+        if (Math.abs(multiplier - mVoiceOverMixMultiplier) < 0.0005f) {
+            return;
+        }
+        mVoiceOverMixMultiplier = multiplier;
+        applyVolume();
     }
 
     public float getVolume() {
@@ -1316,7 +1347,7 @@ public class Media3PlayerController implements Player.Listener {
         }
         if (gain != mLoudnessGain) {
             mLoudnessGain = gain;
-            mPlayer.setVolume(mUserVolume * mLoudnessGain);
+            applyVolume();
             NetPath.log("loudness video=" + getVideoId() + " format=" + audio.id + " db=" + db
                     + " gain=" + gain);
         }

@@ -162,7 +162,9 @@ public class VotClient {
                 if (isInactive()) {
                     return;
                 }
-                mLively = mRequest.lively;
+                // Live voices run on a registered Yandex session; without a token the API answers
+                // SESSION_REQUIRED, so ask for the standard voice right away.
+                mLively = mRequest.lively && hasOAuthToken();
                 VotTranslationResponse response = requestTranslation();
                 boolean allowAudioFallback = true;
                 while (true) {
@@ -176,6 +178,15 @@ public class VotClient {
                         continue;
                     }
                     if (response.status == VotTranslationResponse.STATUS_SESSION_REQUIRED) {
+                        if (mLively) {
+                            // The API asks for an authorized session for live voices: retry with
+                            // the standard voice instead of failing the translation.
+                            VotLog.w(TAG, "lively voice requires an authorized session; retrying standard voice");
+                            mLively = false;
+                            mSession = null;
+                            response = requestTranslation();
+                            continue;
+                        }
                         if (mSessionResetOnce) {
                             throw new VotException("auth required", VotErrorKind.AUTH);
                         }
@@ -301,9 +312,13 @@ public class VotClient {
             throw new VotException("Translation request failed", VotErrorKind.NETWORK);
         }
 
+        private boolean hasOAuthToken() {
+            return mRequest.oauthToken != null && !mRequest.oauthToken.isEmpty();
+        }
+
         private Map<String, String> translateHeaders(byte[] body) throws IOException, VotException {
             Map<String, String> headers = VotHeaders.sessionTranslate(mSession, body, "/video-translation/translate");
-            if (mLively && mRequest.oauthToken != null && !mRequest.oauthToken.isEmpty()) {
+            if (mLively && hasOAuthToken()) {
                 headers = VotHeaders.merge(headers, VotHeaders.oauthHeader(mRequest.oauthToken));
             }
             return headers;

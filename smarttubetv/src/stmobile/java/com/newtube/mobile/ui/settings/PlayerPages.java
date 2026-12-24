@@ -20,6 +20,7 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerTweaksData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.SponsorBlockData;
+import com.liskovsoft.smartyoutubetv2.common.prefs.VotData;
 import com.liskovsoft.smartyoutubetv2.common.utils.AppDialogUtil;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
@@ -27,6 +28,7 @@ import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 import com.newtube.mobile.player.SabrSourcePreference;
 import com.newtube.mobile.ui.playback.PlayerGesturePrefs;
 import com.newtube.mobile.ui.common.MobileSnackbar;
+import com.newtube.mobile.vot.VotTokenDialog;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -165,6 +167,10 @@ final class PlayerPages {
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_paid_promotion),
                 context.getString(R.string.mobile_settings_paid_promotion_summary),
                 sponsorBlock::isPaidContentNotificationEnabled, sponsorBlock::setPaidContentNotificationEnabled));
+
+        rows.add(SettingsRow.page(context.getString(R.string.mobile_settings_voice_translation),
+                () -> context.getString(R.string.mobile_settings_voice_translation_summary),
+                SettingsPages.VOICE_TRANSLATION));
 
         return new SettingsPages.Page(context.getString(R.string.mobile_settings_playback), rows);
     }
@@ -634,6 +640,56 @@ final class PlayerPages {
                 serviceData::isLegacyUIEnabled, serviceData::setLegacyUIEnabled));
 
         return new SettingsPages.Page(context.getString(R.string.mobile_settings_advanced), rows);
+    }
+
+    // ---------------------------------------------------------------------------------------------
+    // Voice translation (Yandex VOT)
+    // ---------------------------------------------------------------------------------------------
+
+    /**
+     * Phone page for the Yandex voice-over: auto-translate, YouTube dub preference, live voices,
+     * volumes, adaptive ducking and the optional OAuth token. The same VotData prefs the in-player
+     * mix sheet writes; the player's sync loop picks up volume changes on its next tick.
+     */
+    static SettingsPages.Page voiceTranslation(Context context) {
+        List<SettingsRow> rows = new ArrayList<>();
+        VotData vot = VotData.instance(context);
+
+        rows.add(SettingsRow.toggle(context.getString(R.string.vot_mix_auto),
+                context.getString(R.string.vot_mix_auto_desc),
+                vot::isAutoTranslateEnabled, vot::setAutoTranslateEnabled));
+        rows.add(SettingsRow.toggle(context.getString(R.string.vot_mix_prefer_youtube_dub),
+                context.getString(R.string.vot_mix_prefer_youtube_dub_desc),
+                vot::isPreferYoutubeAutoDub, vot::setPreferYoutubeAutoDub));
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_vot_lively),
+                context.getString(R.string.mobile_settings_vot_lively_summary),
+                vot::isLivelyVoiceEnabled, vot::setLivelyVoiceEnabled));
+        rows.add(SettingsRow.toggle(context.getString(R.string.vot_mix_adaptive_duck),
+                context.getString(R.string.vot_mix_adaptive_duck_desc),
+                vot::isAdaptiveDuckingEnabled, vot::setAdaptiveDuckingEnabled));
+
+        SettingsRow.Choice<Integer> original = SettingsRow.choice(
+                context.getString(R.string.vot_mix_original_volume));
+        for (int percent = 0; percent <= 100; percent += 5) {
+            original.option(context.getString(R.string.vot_volume_percent, percent), percent);
+        }
+        rows.add(original.bind(vot::getOriginalVolumePercent, vot::setOriginalVolumePercent));
+
+        SettingsRow.Choice<Integer> translation = SettingsRow.choice(
+                context.getString(R.string.vot_mix_translation_volume));
+        for (int percent = 0; percent <= VotData.MAX_TRANSLATION_VOLUME_PERCENT; percent += 5) {
+            translation.option(context.getString(R.string.vot_volume_percent, percent), percent);
+        }
+        rows.add(translation.bind(vot::getTranslationVolumePercent, vot::setTranslationVolumePercent));
+
+        rows.add(SettingsRow.action(context.getString(R.string.vot_mix_account),
+                vot.hasOAuthToken() ? context.getString(R.string.vot_token_set, vot.getTokenPreview())
+                        : context.getString(R.string.vot_token_not_set),
+                page -> VotTokenDialog.show(page.requireActivity(), page::rebuild)));
+
+        rows.add(SettingsRow.note(context.getString(R.string.mobile_settings_vot_note)));
+
+        return new SettingsPages.Page(context.getString(R.string.mobile_settings_voice_translation), rows);
     }
 
     /** Every preset, labelled "1080p60 · VP9", as the exact format the automatic quality stays under. */

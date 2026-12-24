@@ -407,4 +407,46 @@
     <string name="mobile_about_share_text">NewTube — клієнт YouTube для телефонів на базі SmartTube: %1$s</string>
     <!-- Experimental SABR playback (was strings_sabr.xml) -->
     <string name="sabr_vod_stopped">Експериментальне відтворення SABR зупинено. Натисніть «Відтворити», щоб повторити, або вимкніть SABR у налаштуваннях.</string>
+
+    <string name="mobile_player_voice_translate">Голосовий переклад</string>
+    <string name="vot_state_off">Вимк.</string>
+    <string name="vot_state_pending">Підготовка…</string>
+    <string name="vot_state_on">Грає</string>
+    <string name="vot_state_dub">Дубляж YouTube</string>
+    <string name="vot_state_eta">~%d хв</string>
+    <string name="vot_pending_eta">Переклад приблизно через %d хв</string>
+    <string name="vot_pending_long">Підготовка перекладу…</string>
+    <string name="vot_uploading_audio">Завантажуємо аудіо для перекладу… Це може зайняти кілька хвилин; поки відео грає без перекладу.</string>
+    <string name="vot_enabled">Голосовий переклад увімкнено</string>
+    <string name="vot_skip_russian">Російське аудіо — переклад не потрібен</string>
+    <string name="vot_using_youtube_dub">Використовується російська доріжка YouTube</string>
+    <string name="vot_error_no_video">Немає відео для перекладу</string>
+    <string name="vot_error_auth_required">Потрібна авторизація Яндекса. Вкажіть OAuth-токен у Налаштування → Відтворення → Голосовий переклад.</string>
+    <string name="vot_error_rate_limited">Яндекс обмежує запити. Спробуйте пізніше</string>
+    <string name="vot_error_timeout">Час очікування перекладу вичерпано. Спробуйте ще раз</string>
+    <string name="vot_error_unsupported">Яндекс не може перекласти це відео</string>
+    <string name="vot_error_network">Помилка мережі під час звернення до Яндекса</string>
+    <string name="vot_error_server">Сервіс перекладу Яндекса недоступний</string>
+    <string name="vot_error_generic">Не вдалося виконати голосовий переклад</string>
+    <string name="vot_youtube_auth_required">Увійдіть у YouTube, щоб завантажити аудіо цього відео</string>
+    <string name="vot_mix_auto">Автопереклад</string>
+    <string name="vot_mix_auto_desc">Автоматично перекладати відео іноземною мовою</string>
+    <string name="vot_mix_prefer_youtube_dub">Надавати перевагу російському дубляжу YouTube</string>
+    <string name="vot_mix_prefer_youtube_dub_desc">Якщо у відео є російська доріжка YouTube, відтворювати її замість перекладу Яндекса</string>
+    <string name="vot_mix_adaptive_duck">Приглушувати оригінал лише під час мовлення</string>
+    <string name="vot_mix_adaptive_duck_desc">Знижувати гучність оригіналу лише поки звучить переклад</string>
+    <string name="vot_mix_original_volume">Гучність оригіналу</string>
+    <string name="vot_mix_translation_volume">Гучність перекладу</string>
+    <string name="vot_mix_account">OAuth-токен Яндекса</string>
+    <string name="vot_token_set">Токен: %s</string>
+    <string name="vot_token_not_set">Не задано</string>
+    <string name="vot_token_dialog_title">OAuth-токен Яндекса</string>
+    <string name="vot_token_dialog_message">Необов\'язково. Токен з oauth.yandex.ru робить голос природнішим у режимі живого голосу. Зберігається лише на пристрої й використовується тільки для перекладу Яндекса.</string>
+    <string name="vot_token_hint">OAuth-токен</string>
+    <string name="vot_token_save">Зберегти</string>
+    <string name="vot_token_clear">Очистити</string>
+    <string name="vot_token_saved">Токен Яндекса збережено</string>
+    <string name="vot_token_removed">Токен Яндекса видалено</string>
+    <string name="vot_token_empty">Токен порожній</string>
+    <string name="vot_volume_percent">%d%%</string>
 </resources>

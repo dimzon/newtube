@@ -117,8 +117,8 @@
                     android:tint="@color/mobile_player_on_video" />
 
                 <!-- paddingEnd must clear the full top-right options row (mobile_player_options):
-                     3 icon buttons * 48dp (no end margin) = 144dp. Otherwise the wrapped
-                     title runs under the leftmost option (cast) icon. -->
+                     4 icon buttons * 48dp (no end margin) = 192dp. Otherwise the wrapped
+                     title runs under the leftmost option (translate) icon. -->
                 <TextView
                     android:id="@+id/mobile_player_title"
                     android:layout_width="match_parent"
@@ -128,7 +128,7 @@
                     android:maxLines="2"
                     android:paddingStart="56dp"
                     android:paddingTop="12dp"
-                    android:paddingEnd="148dp"
+                    android:paddingEnd="196dp"
                     android:paddingBottom="12dp"
                     android:shadowColor="#80000000"
                     android:shadowDx="0"
@@ -139,9 +139,9 @@
                     android:textStyle="bold"
                     tools:text="Video title goes here and may wrap onto a second line" />
 
-                <!-- Top-right player options, YouTube-style trio: Cast, Subtitles/CC, and the
-                     gear. Everything else (quality, speed, PiP, the long tail) lives one level
-                     down in the gear's bottom sheet (openPlayerMenu). -->
+                <!-- Top-right player options, YouTube-style row: Voice translation (Yandex VOT),
+                     Cast, Subtitles/CC, and the gear. Everything else (quality, speed, PiP, the
+                     long tail) lives one level down in the gear's bottom sheet (openPlayerMenu). -->
                 <LinearLayout
                     android:id="@+id/mobile_player_options"
                     android:layout_width="wrap_content"
@@ -150,6 +150,20 @@
                     android:layout_marginTop="4dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
+
+                    <!-- Voice translation (Yandex): tap toggles translation, long-press opens the
+                         mix sheet. Tint reflects the real state (white off / amber pending /
+                         green active or YouTube dub). -->
+                    <ImageButton
+                        android:id="@+id/mobile_player_voice_translate"
+                        android:layout_width="@dimen/mobile_player_icon_button"
+                        android:layout_height="@dimen/mobile_player_icon_button"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/mobile_player_voice_translate"
+                        android:padding="12dp"
+                        android:scaleType="fitCenter"
+                        android:src="@drawable/ic_player_translate"
+                        android:tint="@color/mobile_player_on_video" />
 
                     <!-- Cast picker (casting wave): lists DIAL-discovered TVs + paired screens.
                          Route B only for now; see com.newtube.mobile.casting. -->
