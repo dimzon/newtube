@@ -35,6 +35,11 @@ video `iG9CE55wbtY` completed the full `AUDIO_REQUESTED` flow: 3 SABR chunks
 second AudioTrack + ducking (~62 s). The earlier transient generic-failure
 answers to anonymous requests were not an auth wall; the standard-voice
 fallback remains anonymous by design. Network-loss tests were deferred.
+Real Yandex sign-in was completed on the Infinix phone `13809705AB002114`
+(Android 16): the WebView now uses the Yandex Auth SDK authorize URL
+(`redirect_uri` App Links finish + `state` + `origin`) and intercepts the
+`yx<client_id>.oauth.yandex.ru/auth/finish` callback fragment; "Войти как
+Dmitry" returned to Settings with the token stored. See [VOT.md](VOT.md).
 
 ## R8 release minification (2026-12-24)
 
@@ -56,8 +61,8 @@ Measured on the same tree/signing key (`NewTube_1.0.0.apk`):
 | Build | APK bytes | DEX files | DEX compressed bytes | DEX uncompressed bytes |
 |---|---:|---:|---:|---:|
 | pre-R8 baseline | 15,191,718 | 4 | 11,789,771 | 31,093,524 |
-| R8 release | 6,509,150 | 1 | 3,110,791 | 6,351,784 |
-| savings | 8,682,568 (8.28 MiB, 57.15%) | 3 fewer | 8,678,980 | 24,741,740 |
+| R8 release (current) | 6,509,086 | 1 | 3,110,739 | 6,352,388 |
+| savings | 8,682,632 (8.28 MiB, 57.15%) | 3 fewer | 8,679,032 | 24,741,136 |
 
 Resources are unchanged (`shrinkResources` off). The embedded ART profile task
 uses the R8 dex and the R8-rewritten `r8_art_profile/.../minifyStmobileReleaseWithR8/baseline-prof.txt`

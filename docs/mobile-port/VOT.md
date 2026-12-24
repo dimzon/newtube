@@ -93,16 +93,21 @@ with JADX. Its `common/vot/VotOauthService.java`, `VotAccountService.java`,
 `YandexAccountSettingsPresenter.java` and `tv/ui/webbrowser/WebBrowserFragment.java` show the
 exact flow, now mirrored in NewTube:
 
-1. `VotOauthService.buildAuthorizeUrl()` opens
-   `https://oauth.yandex.ru/authorize?client_id=b5c2bbbcfe6747b5873a93caf436f820&response_type=token`
+1. `VotOauthService.buildAuthorizeUrl()` opens the same URL as Yandex Auth SDK 3.x:
+   `https://oauth.yandex.ru/authorize?response_type=token&client_id=b5c2bbbcfe6747b5873a93caf436f820&redirect_uri=<encoded https://yxb5c2bbbcfe6747b5873a93caf436f820.oauth.yandex.ru/auth/finish?platform=android>&state=<uuid>&force_confirm=true&origin=yandex_auth_sdk_android_v3`
    in a WebView with a mobile Chrome UA (JS/DOM storage, third-party cookies and Yandex hosts
    allowed inside the page). VTube forced a desktop UA for TV; on the phone a mobile UA gives
    the phone layout of Yandex ID. The client id is VTube's registered Yandex OAuth application;
    implicit flow, no client secret.
-2. After the user signs in, Yandex redirects to `https://oauth.yandex.ru/verification_code`;
-   the access token arrives in the **fragment** (or query): `#access_token=…&token_type=bearer`.
-   NewTube checks the exact host/port/path, extracts the token (rejecting malformed/external
-   URLs), stores it in `VotData` under `yandex_oauth_token` and closes the WebView.
+2. After the user signs in, Yandex redirects to the Android App Links callback
+   `https://yxb5c2...oauth.yandex.ru/auth/finish?platform=android#access_token=…&expires_in=…&state=…`
+   (the access token arrives in the fragment; Yandex's server-rendered HTML for that URL is the
+   misleading "Авторизация в приложении VTube не удалась / Приложение не установлено" page when
+   VTube itself is absent, so the URL must be intercepted before/at load rather than judged by the
+   page body). `VotOauthService` also accepts the legacy
+   `https://oauth.yandex.ru/verification_code` callback and `yx<client_id>:///auth/finish` custom
+   scheme; NewTube checks the exact host/port/path, extracts the token (rejecting malformed or
+   external URLs), stores it in `VotData` under `yandex_oauth_token` and closes the WebView.
 3. `VotAccountService` calls `https://login.yandex.ru/info?format=json` with
    `Authorization: OAuth <token>`; `200` stores `yandex_account_name`/`yandex_account_id`
    (shown as "Signed in as …" in Settings → Playback → Voice translation and its token dialog),
@@ -110,12 +115,12 @@ exact flow, now mirrored in NewTube:
 4. Manual token paste remains in the same dialog for tokens obtained elsewhere (e.g. VTube's
    own `vot_settings.xml` on the `.22` test device).
 
-Device notes: the in-app WebView opened the Yandex ID sign-in page on `192.168.1.24:5555`
-with header "Вход в Яндекс" and returned to the Settings page on Back. With the mobile UA the
-page renders the phone layout (phone field + "Ещё"; the desktop card had the separate QR
-button). No credentials were entered on the test device; token end-to-end translation was
-exercised using the token already present on `.22`. The `/info` endpoint was probed
-successfully with that token (HTTP 200, `id`/`display_name`/`login`/`real_name` present).
+Device notes: on the real phone `13809705AB002114` (Infinix X6855, Android 16) the complete
+flow was verified: Settings → Playback → Voice translation → OAuth token → "Войти через Яндекс"
+→ Yandex ID "Сервис ещё не верифицирован / Продолжить" → "Войти как Dmitry" → returned to the
+Voice translation page with the token stored (`Token: y0__wg…qOCA`). On `192.168.1.24:5555`
+only the page load/back flow was exercised (no credentials entered there); `/info` was probed
+with the token already present on `.22` (HTTP 200, `id`/`display_name`/`login`/`real_name`).
 
 ## Native Yandex apps (reverse-engineered from the phone, 2026-12-24)
 

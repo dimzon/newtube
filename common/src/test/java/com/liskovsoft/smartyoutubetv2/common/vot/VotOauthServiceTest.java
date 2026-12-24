@@ -9,12 +9,31 @@ import static org.junit.Assert.assertTrue;
 
 public class VotOauthServiceTest {
     @Test
-    public void authorizeUrlMatchesVTubeFlow() {
-        String url = VotOauthService.buildAuthorizeUrl();
-        assertEquals("https://oauth.yandex.ru/authorize?client_id=" + VotOauthService.CLIENT_ID
-                + "&response_type=token", url);
-        assertTrue(url.contains("client_id=b5c2bbbcfe6747b5873a93caf436f820"));
-        assertTrue(url.endsWith("response_type=token"));
+    public void authorizeUrlMatchesYandexAuthSdkFlow() {
+        String url = VotOauthService.buildAuthorizeUrl("state-123");
+        assertTrue(url.startsWith("https://oauth.yandex.ru/authorize?response_type=token"));
+        assertTrue(url.contains("client_id=" + VotOauthService.CLIENT_ID));
+        assertTrue(url.contains("redirect_uri=https%3A%2F%2Fyx" + VotOauthService.CLIENT_ID
+                + ".oauth.yandex.ru%2Fauth%2Ffinish%3Fplatform%3Dandroid"));
+        assertTrue(url.contains("&state=state-123"));
+        assertTrue(url.contains("&force_confirm=true"));
+        assertTrue(url.contains("&origin=yandex_auth_sdk_android_v3"));
+        assertTrue(VotOauthService.buildAuthorizeUrl().contains("&state="));
+    }
+
+    @Test
+    public void tokenIsReadFromYandexAuthSdkCallbackFragment() {
+        String url = "https://yx" + VotOauthService.CLIENT_ID + ".oauth.yandex.ru/auth/finish"
+                + "?platform=android#access_token=y0_AgAAAA-sdk_token"
+                + "&token_type=bearer&expires_in=31536000&state=state-123";
+        assertTrue(VotOauthService.isOauthCallbackUrl(url));
+        assertEquals("y0_AgAAAA-sdk_token", VotOauthService.extractAccessToken(url));
+        assertNull(VotOauthService.extractErrorDescription(url));
+
+        String customScheme = "yx" + VotOauthService.CLIENT_ID
+                + ":///auth/finish?platform=android#access_token=y0_scheme_token&state=s";
+        assertTrue(VotOauthService.isOauthCallbackUrl(customScheme));
+        assertEquals("y0_scheme_token", VotOauthService.extractAccessToken(customScheme));
     }
 
     @Test
@@ -66,6 +85,18 @@ public class VotOauthServiceTest {
                 "https://oauth.yandex.ru:8443/verification_code#access_token=abc"));
         assertFalse(VotOauthService.isOauthCallbackUrl(
                 "https://oauth.yandex.ru/verification_code#token_type=bearer"));
+        assertFalse(VotOauthService.isOauthCallbackUrl(
+                "http://yx" + VotOauthService.CLIENT_ID + ".oauth.yandex.ru/auth/finish"
+                        + "#access_token=abc"));
+        assertFalse(VotOauthService.isOauthCallbackUrl(
+                "https://yx" + VotOauthService.CLIENT_ID + ".oauth.yandex.ru/other"
+                        + "#access_token=abc"));
+        assertFalse(VotOauthService.isOauthCallbackUrl(
+                "https://yx" + VotOauthService.CLIENT_ID + ".oauth.yandex.ru.evil.example/auth/finish"
+                        + "#access_token=abc"));
+        assertFalse(VotOauthService.isOauthCallbackUrl(
+                "https://user@yx" + VotOauthService.CLIENT_ID + ".oauth.yandex.ru/auth/finish"
+                        + "#access_token=abc"));
         assertNull(VotOauthService.extractAccessToken("https://evil.example/#access_token=abc"));
     }
 
