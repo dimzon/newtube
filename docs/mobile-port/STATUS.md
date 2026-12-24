@@ -28,10 +28,12 @@ tap → Yandex session/translate → second AudioTrack + green icon + ducking; p
 / resume / stop and cleanup restore the original track and clear all app audio;
 lively generic failure falls back to standard and plays; mix sheet expands;
 Settings rows, token dialog and comments panel (English comments shown in
-Russian) work. Open: the final ready step of a full `AUDIO_REQUESTED` upload was
-not re-run live because Yandex then returned its generic failure message for
-anonymous translation requests (the earlier run streamed and uploaded multiple
-SABR chunks acked 200). Network-loss tests deferred.
+Russian) work. A non-anonymous run (Yandex OAuth token, `lively=true`) on fresh
+video `iG9CE55wbtY` completed the full `AUDIO_REQUESTED` flow: 3 SABR chunks
+(~15.9 MB) uploaded and acked, ETA polls, then ready lively-voice MP3 and the
+second AudioTrack + ducking (~62 s). The earlier transient generic-failure
+answers to anonymous requests were not an auth wall; the standard-voice
+fallback remains anonymous by design. Network-loss tests were deferred.
 
 ## Quality start: vertical 1080p, startup chunks replaced (2026-10-19, branch fix/quality-start, Pixel)
 

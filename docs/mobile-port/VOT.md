@@ -93,10 +93,16 @@ Media3 1.10.1 stack in six sprints (2026-12-24):
   comments panel translates English comments to Russian on screen.
 - **Live API probes**: `session/create` 200/85 B; standard translation ready MP3 URL; lively
   without token → `SESSION_REQUIRED`; with a Yandex token lively can be refused with a generic
-  message and then standard succeeds; `AUDIO_REQUESTED` handling exercised (SABR pump streamed
-  and uploaded multiple 5 MiB chunks acked by `/video-translation/audio`).
-- **Known limits / not re-tested live**: the final ready step after a full `AUDIO_REQUESTED`
-  upload could not be re-run because at verification time Yandex answered fresh anonymous
-  translation requests with its generic "Возникла ошибка при переводе, попробуйте позже"
-  (rate-limit-like); the fallback path and error message are handled. Network-failure tests
-  (airplane mode etc.) were intentionally deferred. Live voices need a Yandex OAuth token.
+  message and then standard succeeds.
+- **`AUDIO_REQUESTED` end-to-end (non-anonymous, OAuth token)**: fresh video `iG9CE55wbtY`
+  with `lively=true` + `Authorization: OAuth …` → status 6 `AUDIO_REQUESTED` → SABR audio pump
+  streamed the original track as 3 chunks (~15.9 MB total; PUT acks 1, 1, 2) → translate polls
+  reported waiting status with ETA 67→47→27 s → status 1 ready lively-voice MP3 → second
+  `AudioTrack` (`CONTENT_TYPE_SPEECH`) started and ducking became active ~62 s after the tap.
+  The same fresh videos also answered anonymous standard requests with `AUDIO_REQUESTED`; the
+  earlier generic-failure spell was a transient/rate-limit-like server answer, and the
+  token-authenticated lively request succeeded throughout. In code the `Authorization` header
+  is attached only when `lively=true` and a token exists (same as the upstream fork); the
+  standard-voice fallback stays anonymous.
+- **Not covered**: network-loss tests (airplane mode etc.) were intentionally deferred. Live
+  voices need a Yandex OAuth token; without one the standard voice is used.
