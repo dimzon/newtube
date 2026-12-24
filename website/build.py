@@ -130,7 +130,7 @@ def json_ld(strings):
         "applicationCategory": "MultimediaApplication",
         "applicationSubCategory": "Клиент YouTube",
         "operatingSystem": "Android 7.0 или новее",
-        "softwareRequirements": "Android 7.0 или новее; Google Play Services не нужны",
+        "softwareRequirements": "Android 7.0 или новее и системный Android System WebView; Google Play Services не нужны",
         "url": SITE + "/",
         "downloadUrl": "https://github.com/dimzon/newtube/releases/latest",
         "codeRepository": "https://github.com/dimzon/newtube",
@@ -140,12 +140,20 @@ def json_ld(strings):
         "isAccessibleForFree": True,
         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
         "author": {"@type": "Person", "name": "dimzon", "url": "https://github.com/dimzon"},
-        "isBasedOn": {
-            "@type": "SoftwareApplication",
-            "name": "SmartTube",
-            "url": "https://github.com/yuliskov/SmartTube",
-            "author": {"@type": "Person", "name": "yuliskov", "url": "https://github.com/yuliskov"},
-        },
+        "isBasedOn": [
+            {
+                "@type": "SoftwareApplication",
+                "name": "NewTube",
+                "url": "https://github.com/aleixrodriala/newtube",
+                "author": {"@type": "Person", "name": "aleixrodriala", "url": "https://github.com/aleixrodriala"},
+            },
+            {
+                "@type": "SoftwareApplication",
+                "name": "SmartTube",
+                "url": "https://github.com/yuliskov/SmartTube",
+                "author": {"@type": "Person", "name": "yuliskov", "url": "https://github.com/yuliskov"},
+            },
+        ],
         "featureList": strings["ld_features"],
     }
     body = json.dumps(data, ensure_ascii=False, indent=2).replace("</", "<\\/")

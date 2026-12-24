@@ -14,14 +14,15 @@
     "footer_issues": "Сообщить о проблеме",
     "footer_smarttube": "SmartTube для Android TV",
     "disclaimer": "ТрубаДурь — независимый неофициальный проект. Он не связан с Google LLC, YouTube или разработчиком SmartTube, не финансируется, не авторизован и не одобрен ими и не хранит никакого контента. Сохраняйте только то, что разрешают закон и условия платформы. YouTube, Android и Google — товарные знаки Google LLC.",
-    "credits": "ТрубаДурь — неофициальный форк оригинального NewTube (aleixrodriala/newtube) на базе SmartTube. Лицензия MIT. © yuliskov (SmartTube), aleixrodriala (NewTube) и участники ТрубаДурь. На экранах — открытые фильмы Blender: <a href=\"https://durian.blender.org/\">Sintel</a> © Blender Foundation (<a href=\"https://creativecommons.org/licenses/by/3.0/\">CC BY 3.0</a>) и другие работы <a href=\"https://studio.blender.org/films/\">Blender Studio</a> по лицензиям Creative Commons. Заголовки набраны Roboto Flex (SIL Open Font License).",
+    "credits": "ТрубаДурь — неофициальный форк оригинального NewTube (aleixrodriala/newtube) на базе SmartTube. Лицензия MIT. © yuliskov (SmartTube), aleixrodriala (NewTube) и участники ТрубаДурь. Порт Yandex VOT основан на MIT-интеграциях SmartTube VOT (mikhkz, sodapng, ilyhalight, FOSWLY и участники), voice-over-translation и vot.js. Яндекс VOT и Google Translate — сторонние сервисы. На экранах — открытые фильмы Blender: <a href=\"https://durian.blender.org/\">Sintel</a> © Blender Foundation (<a href=\"https://creativecommons.org/licenses/by/3.0/\">CC BY 3.0</a>) и другие работы <a href=\"https://studio.blender.org/films/\">Blender Studio</a> по лицензиям Creative Commons. Заголовки набраны Roboto Flex (SIL Open Font License).",
     "og_locale": "ru_RU",
     "og_image_alt": "ТрубаДурь — клиент YouTube, который просто работает! Неофициальный открытый форк оригинального NewTube и SmartTube для Android. На телефоне открыта страница просмотра с фильмом Sintel.",
-    "ld_description": "ТрубаДурь — неофициальный открытый форк оригинального NewTube (aleixrodriala/newtube) на базе SmartTube от @yuliskov: клиент YouTube для Android-смартфонов и планшетов.",
+    "ld_description": "ТрубаДурь — неофициальный открытый форк оригинального NewTube (aleixrodriala/newtube) на базе SmartTube от @yuliskov: клиент YouTube для Android-смартфонов и планшетов с голосовым переводом Yandex VOT и переводом комментариев.",
     "ld_features": [
       "Вход по коду, без microG, GmsCore и root",
       "Фоновое воспроизведение, картинка в картинке и мини-плеер",
       "Сохранение офлайн до 1080p или только звука",
+      "Голосовой перевод Yandex VOT и перевод иностранных комментариев",
       "SponsorBlock, DeArrow и Return YouTube Dislike",
       "Трансляция на SmartTube на телевизоре"
     ],

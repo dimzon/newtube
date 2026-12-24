@@ -1,6 +1,6 @@
 <!--meta {
   "title": "ТрубаДурь — это безопасно? Доверие и проверка",
-  "description": "Кто делает ТрубаДурь, как собираются и подписываются её APK, что приложение и куда отправляет и как всё это проверить самостоятельно."
+  "description": "Кто делает ТрубаДурь, как собираются и подписываются её APK, что приложение и куда отправляет — включая Яндекс VOT и Google Translate при переводе — и как всё это проверить самостоятельно."
 } -->
     <section class="page-head">
       <div class="wrap">
@@ -14,7 +14,7 @@
       <div class="wrap two">
         <h2 id="who-title">Кто это делает</h2>
         <div class="prose">
-          <p>ТрубаДурь — проект одного человека: <a href="https://github.com/dimzon">@dimzon</a> поддерживает его и пользуется им каждый день. Проект построен на <a href="https://github.com/yuliskov/SmartTube">SmartTube</a> от <a href="https://github.com/yuliskov">@yuliskov</a> и его участников. Это независимый и неофициальный проект: он не связан с Google, YouTube или разработчиком SmartTube.</p>
+          <p>ТрубаДурь — проект одного человека: <a href="https://github.com/dimzon">@dimzon</a> поддерживает его и пользуется им каждый день. Это независимый неофициальный форк оригинального <a href="https://github.com/aleixrodriala/newtube">NewTube</a> от <a href="https://github.com/aleixrodriala">@aleixrodriala</a> на базе <a href="https://github.com/yuliskov/SmartTube">SmartTube</a> от <a href="https://github.com/yuliskov">@yuliskov</a> и его участников. Проект не связан с Google, YouTube, разработчиком SmartTube или автором оригинального NewTube и не одобрен ими.</p>
           <p id="ai"><strong>Сделано с помощью ИИ.</strong> Большая часть собственного кода ТрубаДурь (интерфейс телефона, плеер и сетевая часть) написана с помощью ИИ-помощников Claude и Codex, и это указано в коммитах. Владелец проекта направляет и проверяет работу. В каждом <a href="https://github.com/dimzon/newtube/tree/main/docs/releases">описании релиза</a> перечислено, что проверялось на реальном телефоне, что проверено только автотестами и что остаётся открытым.</p>
         </div>
       </div>
@@ -24,7 +24,8 @@
       <div class="wrap two">
         <h2 id="build-title">Как она собирается и подписывается</h2>
         <div class="prose">
-          <p><a href="https://github.com/dimzon/newtube/blob/main/.github/workflows/release.yml">Workflow релиза</a> собирает и подписывает APK на серверах GitHub из исходников тега. После сборки ключ удаляется с машины сборки, любой APK с другим сертификатом отклоняется, а файлы прикрепляются к черновику релиза, который владелец публикует вручную. Сборки пока не воспроизводимые.</p>
+          <p><a href="https://github.com/dimzon/newtube/blob/main/.github/workflows/release.yml">Workflow релиза</a> собирает один архитектурно-независимый APK <code>NewTube_&lt;version&gt;.apk</code> и подписывает его на серверах GitHub из исходников тега. После сборки ключ удаляется с машины сборки, любой APK с другим сертификатом отклоняется, а файлы прикрепляются к черновику релиза, который владелец публикует вручную. Сборки пока не воспроизводимые.</p>
+          <p>Релизные сборки проходят R8-минификацию с явными keep-правилами для JSON/DTO, reflection и WebView-мостов в <a href="https://github.com/dimzon/newtube/blob/main/smarttubetv/proguard-rules.pro"><code>smarttubetv/proguard-rules.pro</code></a>.</p>
           <p>APK подписан тем же ключом (<code>CN=Litube, OU=Litube, O=dimzon</code>). SHA-256 сертификата:</p>
           <div class="copy">
             <code id="cert-sha" class="hash">65:60:c4:77:73:72:38:08:3f:df:12:9b:66:f4:9f:6f:1d:3d:f3:b7:c3:a1:a9:71:50:ef:30:00:bd:06:c3:fb</code>
@@ -62,10 +63,13 @@
                 <tr><th scope="row">SponsorBlock</th><td>ID видео, которое вы открываете</td><td>Включён по умолчанию; его можно выключить</td></tr>
                 <tr><th scope="row">DeArrow</th><td>ID видео, чтобы получить более понятные названия и обложки</td><td>Только если включить</td></tr>
                 <tr><th scope="row">Return YouTube Dislike</th><td>ID видео, которое вы открываете</td><td>Только если включить оценки дизлайков</td></tr>
-                <tr><th scope="row">GitHub</th><td>Проверку новой версии</td><td>Проверка обновлений</td></tr>
+                <tr><th scope="row">Яндекс VOT и Яндекс ID</th><td>Ссылка на видео, название и, если запросит сервис, исходное аудио; токен аккаунта — только для живых голосов</td><td>Только при переводе голосом; вход в Яндекс — для живых голосов</td></tr>
+                <tr><th scope="row">Google Translate</th><td>Текст иностранных комментариев</td><td>При переводе комментариев; включён по умолчанию, можно выключить</td></tr>
+                <tr><th scope="row">GitHub</th><td>Проверку новой версии</td><td>Только по кнопке «Проверить обновление»</td></tr>
               </tbody>
             </table>
           </div>
+          <p>Яндекс VOT — неофициальный сервис, не связанный с проектом. Если Яндекс запрашивает исходное аудио для перевода, приложение передаёт его потоком без временных файлов на диске. OAuth-токен Яндекса хранится только на устройстве и используется только для перевода. Текст иностранных комментариев при включённом переводе отправляется в Google Translate.</p>
           <p>Разработчику ничего не отправляется. В приложении нет аналитики, отчётов о падениях и рекламных SDK: в его <a href="https://github.com/dimzon/newtube/blob/main/smarttubetv/build.gradle">зависимостях</a> их нет, а в коде APK нет классов Firebase, Crashlytics, Sentry, ACRA, Google Play Services и рекламных сетей. Подробности — в <a href="https://github.com/dimzon/newtube/blob/main/PRIVACY.md">политике конфиденциальности</a>.</p>
           <p>Если вы входите в аккаунт, токен входа хранится на телефоне и не отправляется разработчику. Он не попадает в резервные копии Android, перенос между телефонами и «Резервное копирование и восстановление» самого приложения, поэтому восстановленный телефон начинает без аккаунта. Отозвать доступ можно в любой момент на <a href="https://myaccount.google.com/security">myaccount.google.com/security</a> в разделе <em>Сторонние приложения и сервисы с доступом к аккаунту</em>.</p>
         </div>
@@ -85,7 +89,7 @@
       <div class="wrap two">
         <h2 id="source-title">Исходный код</h2>
         <div class="prose">
-          <p>Код ТрубаДурь открыт под <a href="https://github.com/dimzon/newtube/blob/main/LICENSE">лицензией MIT</a>, как и SmartTube: <a href="https://github.com/dimzon/newtube">приложение</a> и форки модулей SmartTube <a href="https://github.com/dimzon/MediaServiceCore">MediaServiceCore</a> и <a href="https://github.com/dimzon/SharedModules">SharedModules</a>. Используемые библиотеки сохраняют свои лицензии — они перечислены в <a href="https://github.com/dimzon/newtube/blob/main/THIRD_PARTY_NOTICES.md">THIRD_PARTY_NOTICES.md</a>. Каждый релиз помечен тегом, поэтому можно прочитать точный исходный код, из которого он собран.</p>
+          <p>Код ТрубаДурь открыт под <a href="https://github.com/dimzon/newtube/blob/main/LICENSE">лицензией MIT</a>, как и SmartTube: <a href="https://github.com/dimzon/newtube">приложение</a> и форки модулей SmartTube <a href="https://github.com/dimzon/MediaServiceCore">MediaServiceCore</a> и <a href="https://github.com/dimzon/SharedModules">SharedModules</a>. Порт голосового перевода Yandex VOT основан на MIT-интеграциях SmartTube VOT (mikhkz и участники), voice-over-translation (sodapng, ilyhalight) и vot.js (FOSWLY). Используемые библиотеки сохраняют свои лицензии — они перечислены в <a href="https://github.com/dimzon/newtube/blob/main/THIRD_PARTY_NOTICES.md">THIRD_PARTY_NOTICES.md</a>. Каждый релиз помечен тегом, поэтому можно прочитать точный исходный код, из которого он собран.</p>
         </div>
       </div>
     </section>
