@@ -49,6 +49,7 @@ import com.liskovsoft.smartyoutubetv2.common.app.presenters.SearchPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.YTSignInPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.views.BrowseView;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
+import com.liskovsoft.smartyoutubetv2.common.prefs.VotData;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.common.misc.VideoDownloads;
@@ -74,6 +75,8 @@ import com.newtube.mobile.update.AppUpdates;
 import com.newtube.mobile.ui.playback.MiniPlayerBridge;
 import com.newtube.mobile.ui.playback.PlayerGesturePrefs;
 import com.newtube.mobile.ui.playback.SystemPipBridge;
+import com.newtube.mobile.vot.VotTokenDialog;
+import com.newtube.mobile.vot.VotYandexLoginActivity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -1062,6 +1065,10 @@ public class MobileBrowseActivity extends MobileActivity
     private void rebuildYouRows() {
         mYouRows.removeAllViews();
         mYouUpdateRow = null;
+        mYouYandexRow = null;
+
+        addYouYandexRow();
+        addYouDivider();
 
         if (AppUpdates.instance(this).hasUpdate()) {
             addYouUpdateRow();
@@ -1137,6 +1144,8 @@ public class MobileBrowseActivity extends MobileActivity
     private final Runnable mAnnounceUpdateInstalled = this::announceUpdateInstalled;
     /** The You list's update row while it is built, so progress updates it in place. */
     @Nullable private View mYouUpdateRow;
+    /** The You list's Yandex ID row: direct sign-in for live voices, refreshed after dialogs/login. */
+    @Nullable private View mYouYandexRow;
 
     private void onUpdatesChanged() {
         refreshUpdateBadge();
@@ -1214,6 +1223,37 @@ public class MobileBrowseActivity extends MobileActivity
         MobileSnackbar.show(this, getString(R.string.mobile_update_updated, updates.getInstalledVersionName()),
                 hasNotes ? getString(R.string.mobile_update_whats_new) : null,
                 hasNotes ? () -> MobileUpdateActivity.startWhatsNew(this) : null, MobileSnackbar.NOTICE_DURATION_MS);
+    }
+
+    private void addYouYandexRow() {
+        View row = LayoutInflater.from(this).inflate(R.layout.item_mobile_you_yandex_row, mYouRows, false);
+        bindYouYandexRow(row);
+        row.setOnClickListener(v -> {
+            if (!VotData.instance(this).hasOAuthToken()) {
+                startActivity(VotYandexLoginActivity.intent(this));
+            } else {
+                VotTokenDialog.show(this, this::updateYouYandexRow);
+            }
+        });
+        mYouYandexRow = row;
+        mYouRows.addView(row);
+    }
+
+    private void bindYouYandexRow(@NonNull View row) {
+        VotData vot = VotData.instance(this);
+        String summary = vot.getOAuthAccountName() != null
+                ? getString(R.string.vot_token_set_account, vot.getOAuthAccountName())
+                : vot.hasOAuthToken()
+                ? getString(R.string.vot_token_set, vot.getTokenPreview())
+                : getString(R.string.vot_yandex_login);
+        ((TextView) row.findViewById(R.id.mobile_you_yandex_summary)).setText(summary);
+        row.setContentDescription(getString(R.string.mobile_settings_voice_translation) + ", " + summary);
+    }
+
+    private void updateYouYandexRow() {
+        if (mYouYandexRow != null) {
+            bindYouYandexRow(mYouYandexRow);
+        }
     }
 
     private void addYouGroupLabel(CharSequence text) {
@@ -1854,6 +1894,7 @@ public class MobileBrowseActivity extends MobileActivity
         }
 
         updateAccountRow();
+        updateYouYandexRow();
         // Cheap re-sync; listener callbacks already cover changes while resumed.
         updateCastIconTint();
         // Last-resumed host wins: while this screen is (or is about to be) the one under the

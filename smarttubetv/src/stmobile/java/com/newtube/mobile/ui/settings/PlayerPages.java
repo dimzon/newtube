@@ -1,5 +1,6 @@
 package com.newtube.mobile.ui.settings;
 
+import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.provider.Settings;
@@ -652,6 +653,10 @@ final class PlayerPages {
      * mix sheet writes; the player's sync loop picks up volume changes on its next tick.
      */
     static SettingsPages.Page voiceTranslation(Context context) {
+        return voiceTranslation(context, null);
+    }
+
+    static SettingsPages.Page voiceTranslation(Context context, Runnable onChanged) {
         List<SettingsRow> rows = new ArrayList<>();
         VotData vot = VotData.instance(context);
 
@@ -661,9 +666,15 @@ final class PlayerPages {
         rows.add(SettingsRow.toggle(context.getString(R.string.vot_mix_prefer_youtube_dub),
                 context.getString(R.string.vot_mix_prefer_youtube_dub_desc),
                 vot::isPreferYoutubeAutoDub, vot::setPreferYoutubeAutoDub));
+        SettingsRow.Toggle livelyToggle = on -> {
+            vot.setLivelyVoiceEnabled(on);
+            if (on && !vot.hasOAuthToken() && context instanceof Activity) {
+                VotTokenDialog.show((Activity) context, onChanged);
+            }
+        };
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_vot_lively),
                 context.getString(R.string.mobile_settings_vot_lively_summary),
-                vot::isLivelyVoiceEnabled, vot::setLivelyVoiceEnabled));
+                vot::isLivelyVoiceEnabled, livelyToggle));
         rows.add(SettingsRow.toggle(context.getString(R.string.vot_mix_adaptive_duck),
                 context.getString(R.string.vot_mix_adaptive_duck_desc),
                 vot::isAdaptiveDuckingEnabled, vot::setAdaptiveDuckingEnabled));

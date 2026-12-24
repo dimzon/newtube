@@ -3,6 +3,7 @@ package com.newtube.mobile.ui.settings;
 import android.content.Context;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
 import com.liskovsoft.sharedutils.helpers.AppInfoHelpers;
@@ -68,6 +69,11 @@ public final class SettingsPages {
 
     @NonNull
     static Page build(@NonNull Context context, @NonNull String id) {
+        return build(context, id, null);
+    }
+
+    @NonNull
+    static Page build(@NonNull Context context, @NonNull String id, @Nullable Runnable onPageChanged) {
         switch (id) {
             case GENERAL:
                 return AppPages.general(context);
@@ -94,7 +100,7 @@ public final class SettingsPages {
             case DEARROW:
                 return PlayerPages.deArrow(context);
             case VOICE_TRANSLATION:
-                return PlayerPages.voiceTranslation(context);
+                return PlayerPages.voiceTranslation(context, onPageChanged);
             case BACKUP:
                 return AppPages.backup(context);
             case ADVANCED:

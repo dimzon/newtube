@@ -34,6 +34,11 @@ Media3 1.10.1 stack in seven sprints (2026-12-24):
   sent with a token and falls back to the standard voice when the API refuses. The dialog opens
   the in-app **Yandex sign-in** WebView (or lets the user paste a token from another VOT client);
   the token is verified against `login.yandex.ru/info` for the account name.
+- **Yandex ID entry on the You tab**: a separate row under the Google account header ("Voice
+  translation (Yandex)" with "Sign in with Yandex" / "Signed in as …" / token preview); a tap
+  starts the in-app Yandex sign-in directly when disconnected, or opens the token dialog when
+  connected. Turning "Live voices" on in Settings without a token immediately opens the same
+  token dialog instead of only referring to the row below.
 - **Comment translation**: foreign-language comments in the phone comments panel are translated
   to Russian in the background (Google Translate, cached, 3 worker threads; toggle in the same
   settings page, on by default). Translated rows are plain text (original comment spans do not

@@ -40,6 +40,10 @@ Real Yandex sign-in was completed on the Infinix phone `13809705AB002114`
 (`redirect_uri` App Links finish + `state` + `origin`) and intercepts the
 `yx<client_id>.oauth.yandex.ru/auth/finish` callback fragment; "Войти как
 Dmitry" returned to Settings with the token stored. See [VOT.md](VOT.md).
+The You tab now has a separate Yandex ID row under the Google account header
+(direct sign-in when disconnected, token dialog when connected); enabling Live
+voices without a token opens the token dialog immediately. Verified on
+`192.168.1.24:5555` (row + no-token dialog) and on the phone (signed-in row).
 
 ## R8 release minification (2026-12-24)
 
@@ -61,8 +65,8 @@ Measured on the same tree/signing key (`NewTube_1.0.0.apk`):
 | Build | APK bytes | DEX files | DEX compressed bytes | DEX uncompressed bytes |
 |---|---:|---:|---:|---:|
 | pre-R8 baseline | 15,191,718 | 4 | 11,789,771 | 31,093,524 |
-| R8 release (current) | 6,509,086 | 1 | 3,110,739 | 6,352,388 |
-| savings | 8,682,632 (8.28 MiB, 57.15%) | 3 fewer | 8,679,032 | 24,741,136 |
+| R8 release (current) | 6,511,467 | 1 | 3,112,128 | 6,352,512 |
+| savings | 8,680,251 (8.28 MiB, 57.14%) | 3 fewer | 8,677,643 | 24,741,012 |
 
 Resources are unchanged (`shrinkResources` off). The embedded ART profile task
 uses the R8 dex and the R8-rewritten `r8_art_profile/.../minifyStmobileReleaseWithR8/baseline-prof.txt`

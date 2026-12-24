@@ -174,7 +174,7 @@ public final class SettingsPageFragment extends Fragment implements SettingsAdap
         if (getContext() == null || mAdapter == null) {
             return;
         }
-        SettingsPages.Page page = SettingsPages.build(requireContext(), mPageId);
+        SettingsPages.Page page = SettingsPages.build(requireContext(), mPageId, this::rebuild);
         mTitle.setText(page.title);
         mAdapter.submit(page.rows);
     }
