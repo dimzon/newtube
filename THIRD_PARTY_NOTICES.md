@@ -31,6 +31,12 @@ separately from their code, and NewTube uses it under those terms:
 
 ## Bundled / vendored code
 
+- **Yandex VOT client** (`common/src/main/java/com/liskovsoft/smartyoutubetv2/common/vot/`,
+  phone integration under `smarttubetv/src/stmobile/java/com/newtube/mobile/vot/`) —
+  protocol reference and adaptation from the MIT-licensed SmartTube VOT integration
+  (mikhkz/SmartTube-Russian-VoiceOver-and-Comments), voice-over-translation
+  (© sodapng, ilyhalight, **MIT**) and vot.js (FOSWLY, **MIT**). Uses the unofficial
+  Yandex browser video-translation API; not affiliated with or endorsed by Yandex.
 - **DoubleTapPlayerView** (`doubletapplayerview-media3/`) — © Vincent Kammerer,
   **MIT** (https://github.com/vkay94/DoubleTapPlayerView). NewTube vendors a
   media3-rebased fork. See [`doubletapplayerview-media3/LICENSE`](doubletapplayerview-media3/LICENSE).
