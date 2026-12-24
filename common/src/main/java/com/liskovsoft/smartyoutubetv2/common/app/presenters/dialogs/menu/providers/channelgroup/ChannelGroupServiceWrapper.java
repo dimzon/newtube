@@ -7,7 +7,6 @@ import android.net.Uri;
 import com.liskovsoft.mediaserviceinterfaces.ChannelGroupService;
 import com.liskovsoft.mediaserviceinterfaces.data.ItemGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.ItemGroup.Item;
-import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 
 import java.io.File;
@@ -18,12 +17,10 @@ import io.reactivex.rxjava3.core.Observable;
 public class ChannelGroupServiceWrapper {
     @SuppressLint("StaticFieldLeak")
     private static ChannelGroupServiceWrapper sInstance;
-    private final AppPrefs mPrefs;
     private ChannelGroupService mService;
 
     private ChannelGroupServiceWrapper(Context context) {
-        mPrefs = AppPrefs.instance(context);
-        restoreState();
+        // NOP
     }
 
     public static ChannelGroupServiceWrapper instance(Context context) {
@@ -80,14 +77,6 @@ public class ChannelGroupServiceWrapper {
 
     public boolean isEmpty() {
         return getService().isEmpty();
-    }
-
-    private void restoreState() {
-        String data = mPrefs.getChannelGroupData();
-        if (data != null) {
-            mPrefs.setChannelGroupData(null);
-            getService().exportData(data);
-        }
     }
 
     private ChannelGroupService getService() {

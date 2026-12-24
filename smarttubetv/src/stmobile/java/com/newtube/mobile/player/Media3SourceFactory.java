@@ -1,7 +1,6 @@
 package com.newtube.mobile.player;
 
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
@@ -43,6 +42,7 @@ import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaStartupTimeoutException;
 import com.liskovsoft.smartyoutubetv2.common.misc.NetPath;
 import com.liskovsoft.smartyoutubetv2.tv.BuildConfig;
+import com.newtube.mobile.ui.common.CacheDatabase;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -163,10 +163,6 @@ public class Media3SourceFactory {
     // of Mbps (or a slow cellular session unnecessarily hold Wi-Fi down). Media3 resets the meter
     // on network replacement and now finds a seed learned on the same class of link. Values remain
     // clamped; corrupt/pathological prefs fall back to media3's country x network-type table.
-    /** Package-private: MediaPathRouting keeps its verdicts in the same (already loaded) file. */
-    static final String NETWORK_PREFS_NAME = "newtube_network";
-    /** Read once as a migration source for installs that predate per-network seeds. */
-    private static final String KEY_BITRATE_ESTIMATE = "bw_estimate_bps";
     private static final String KEY_BITRATE_ESTIMATE_PREFIX = "bw_estimate_bps_net_";
     private static final String KEY_BITRATE_TIME_PREFIX = "bw_estimate_time_net_";
     private static final long MIN_PERSISTED_BITRATE = 100_000;      // 100 kbps
@@ -192,24 +188,13 @@ public class Media3SourceFactory {
         if (sBandwidthMeter == null) {
             DefaultBandwidthMeter.Builder builder = new DefaultBandwidthMeter.Builder(context)
                     .setResetOnNetworkTypeChange(true);
-            SharedPreferences preferences =
-                    context.getSharedPreferences(NETWORK_PREFS_NAME, Context.MODE_PRIVATE);
+            CacheDatabase cache = CacheDatabase.instance(context);
             int currentType = currentNetworkType(context);
-
-            // One-time, conservative migration: assign the old global seed only to the network
-            // class active during migration. Never copy a Wi-Fi estimate into every mobile class.
-            String currentKey = bitrateKey(currentType);
-            long legacy = preferences.getLong(KEY_BITRATE_ESTIMATE, 0);
-            if (isPersistableNetworkType(currentType)
-                    && !preferences.contains(currentKey)
-                    && isValidBitrate(legacy)) {
-                preferences.edit().putLong(currentKey, legacy).remove(KEY_BITRATE_ESTIMATE).apply();
-            }
 
             int seededTypes = 0;
             long currentSeed = 0;
             for (int networkType : SEEDED_NETWORK_TYPES) {
-                long saved = preferences.getLong(bitrateKey(networkType), 0);
+                long saved = cache.getLongValue(bitrateKey(networkType), 0);
                 if (isValidBitrate(saved)) {
                     builder.setInitialBitrateEstimate(networkType, saved);
                     seededTypes++;
@@ -218,7 +203,7 @@ public class Media3SourceFactory {
                     }
                 }
             }
-            // Existing installs have no measurement timestamp: an old fast-network hint must
+            // A measurement timestamp gates the startup seed: an old fast-network hint must
             // not select a large first chunk on today's weak link. Fresh transfers can raise
             // quality immediately; this does not constrain the user's explicit track choice.
             // Test builds: debug.arc.startup_abr=off runs the legacy seed, =stale treats every
@@ -229,8 +214,8 @@ public class Media3SourceFactory {
             boolean forceStale = "stale".equals(startupProp);
             sBandwidthMeter = new StartupBandwidthMeter(builder.build(),
                     type -> StartupBandwidthMeter.seedFor(
-                            preferences.getLong(bitrateKey(type), 0),
-                            forceStale ? 0 : preferences.getLong(KEY_BITRATE_TIME_PREFIX + type, 0),
+                            cache.getLongValue(bitrateKey(type), 0),
+                            forceStale ? 0 : cache.getLongValue(KEY_BITRATE_TIME_PREFIX + type, 0),
                             System.currentTimeMillis()),
                     (type, bitrate) -> saveMeasuredEstimate(context, type, bitrate), currentType,
                     startupPolicy, androidx.media3.common.util.Clock.DEFAULT);
@@ -254,9 +239,9 @@ public class Media3SourceFactory {
         if (networkType == sLastEstimateNetwork && now - sLastEstimateSaveMs < 5_000) return;
         sLastEstimateSaveMs = now;
         sLastEstimateNetwork = networkType;
-        context.getSharedPreferences(NETWORK_PREFS_NAME, Context.MODE_PRIVATE).edit()
-                .putLong(bitrateKey(networkType), estimate)
-                .putLong(KEY_BITRATE_TIME_PREFIX + networkType, System.currentTimeMillis()).apply();
+        CacheDatabase cache = CacheDatabase.instance(context);
+        cache.putLongValue(bitrateKey(networkType), estimate);
+        cache.putLongValue(KEY_BITRATE_TIME_PREFIX + networkType, System.currentTimeMillis());
         NetPath.log(NetPath.context() + " abr-persist network=" + networkTypeName(networkType)
                 + " estimate=" + estimate + " measured=y");
     }

@@ -2,54 +2,59 @@ package com.liskovsoft.smartyoutubetv2.common.prefs;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
-import androidx.annotation.NonNull;
+
+import androidx.annotation.Keep;
+
+import com.google.gson.annotations.Expose;
+import com.google.gson.annotations.SerializedName;
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
-import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.sharedutils.mylogger.Log;
+import com.liskovsoft.sharedutils.storage.SecureJson;
+import com.liskovsoft.sharedutils.storage.StoragePaths;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.AccountChangeListener;
 
+import java.io.File;
 import java.util.HashMap;
 import java.util.Map;
 
+@Keep
 public class AccountsData implements AccountChangeListener {
-    private static final String ACCOUNTS_DATA = "accounts_data";
+    private static final String TAG = AccountsData.class.getSimpleName();
+    private static final String SETTINGS_FILE = "accounts.json";
+    private static final String SECTION = "passwords";
     @SuppressLint("StaticFieldLeak")
     private static AccountsData sInstance;
-    private final Context mContext;
-    private final AppPrefs mAppPrefs;
+    private final File mFile;
+    @Expose
+    @SerializedName("selectAccountOnBoot")
     private boolean mIsSelectAccountOnBootEnabled;
     private boolean mIsPasswordAccepted;
-    private final Map<String, PasswordItem> mPasswords = new HashMap<>();
+    @Expose
+    @SerializedName("passwords")
+    private Map<String, PasswordItem> mPasswords = new HashMap<>();
 
+    @Keep
     private static class PasswordItem {
+        @Expose
+        @SerializedName("accountName")
         public String accountName;
+        @Expose
+        @SerializedName("password")
         public String password;
+
+        public PasswordItem() {
+            // Gson
+        }
 
         public PasswordItem(String accountName, String password) {
             this.accountName = accountName;
             this.password = password;
         }
-
-        public static PasswordItem fromString(String specs) {
-            String[] split = Helpers.splitObj(specs);
-
-            if (split == null || split.length != 2) {
-                return new PasswordItem(null, null);
-            }
-
-            return new PasswordItem(Helpers.parseStr(split[0]), Helpers.parseStr(split[1]));
-        }
-
-        @NonNull
-        @Override
-        public String toString() {
-            return Helpers.mergeObj(accountName, password);
-        }
     }
 
     private AccountsData(Context context) {
-        mContext = context;
-        mAppPrefs = AppPrefs.instance(mContext);
+        mFile = StoragePaths.secureFile(context, SETTINGS_FILE);
         MediaServiceManager.instance().addAccountListener(this);
         restoreState();
     }
@@ -113,28 +118,32 @@ public class AccountsData implements AccountChangeListener {
         mIsPasswordAccepted = accepted;
     }
 
+    public void persistNowSync() {
+        persistState();
+    }
+
     private void restoreState() {
-        String data = mAppPrefs.getData(ACCOUNTS_DATA);
+        loadDefaults();
 
-        String[] split = Helpers.splitData(data);
+        try {
+            SecureJson.readSectionInto(mFile, SECTION, this);
+        } catch (Exception | LinkageError e) {
+            Log.e(TAG, "restoreState: cannot parse stored data, using defaults: %s", e);
+            loadDefaults();
+        }
 
-        mIsSelectAccountOnBootEnabled = Helpers.parseBoolean(split, 0, false);
-        // mIsAccountProtectedWithPassword
-        // mAccountPassword
-        String[] passwords = Helpers.parseArray(split, 3);
-
-        if (passwords != null) {
-            for (String passwordSpec : passwords) {
-                PasswordItem item = PasswordItem.fromString(passwordSpec);
-                mPasswords.put(item.accountName, item);
-            }
+        if (mPasswords == null) {
+            mPasswords = new HashMap<>();
         }
     }
 
+    private void loadDefaults() {
+        mIsSelectAccountOnBootEnabled = false;
+        mPasswords = new HashMap<>();
+    }
+
     private void persistState() {
-        mAppPrefs.setData(ACCOUNTS_DATA, Helpers.mergeData(
-                mIsSelectAccountOnBootEnabled, null, null, Helpers.mergeArray(mPasswords.values().toArray())
-        ));
+        SecureJson.writeSection(mFile, SECTION, this);
     }
 
     private String getAccountName() {

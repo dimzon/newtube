@@ -2,9 +2,11 @@ package com.liskovsoft.smartyoutubetv2.common.exoplayer.selector;
 
 import androidx.annotation.NonNull;
 
+import com.google.gson.annotations.JsonAdapter;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack;
 import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.VideoTrack;
 
+@JsonAdapter(FormatItemAdapter.class)
 public interface FormatItem {
     FormatItem NO_VIDEO = ExoFormatItem.from(MediaTrack.forRendererIndex(TrackSelectorManager.RENDERER_INDEX_VIDEO));
     FormatItem NO_AUDIO = ExoFormatItem.from(MediaTrack.forRendererIndex(TrackSelectorManager.RENDERER_INDEX_AUDIO));

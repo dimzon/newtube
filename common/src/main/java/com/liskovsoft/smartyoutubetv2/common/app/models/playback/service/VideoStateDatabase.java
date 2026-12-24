@@ -4,11 +4,11 @@ import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
-import android.database.sqlite.SQLiteOpenHelper;
 
 import androidx.annotation.Nullable;
 
-import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.sharedutils.storage.SqliteStore;
+import com.liskovsoft.sharedutils.storage.StoragePaths;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService.State;
 
@@ -17,17 +17,16 @@ import java.util.List;
 
 /**
  * SQLite storage for the local watch history (resume positions, speed, per-video metadata).
- * The database is disposable local data: there is no migration of the old
- * app_prefs/state_updater_data files, and a schema version mismatch resets it.
+ * The database is disposable local data: there are no migrations, and a schema version mismatch
+ * resets it. Stored in {@code files/userdata/db/} so the backuper can take it with the folder.
  */
-final class VideoStateDatabase extends SQLiteOpenHelper {
-    static final String DB_NAME = "video_history.db";
+final class VideoStateDatabase extends SqliteStore {
+    static final String DB_NAME = "history.db";
     private static final int DB_VERSION = 1;
 
     private static final String TABLE_STATES = "video_states";
     private static final String TABLE_META = "history_meta";
 
-    private static final String COL_PROFILE = "profile";
     private static final String COL_ORD = "ord";
     private static final String COL_IDENTITY = "identity";
     private static final String COL_VIDEO_ID = "video_id";
@@ -55,6 +54,7 @@ final class VideoStateDatabase extends SQLiteOpenHelper {
     private static final String COL_SPEED = "speed";
     private static final String COL_TIMESTAMP = "timestamp";
 
+    private static final String COL_META_ID = "id";
     private static final String COL_BROKEN = "is_history_broken";
 
     private static final String[] STATE_COLUMNS = {
@@ -85,15 +85,14 @@ final class VideoStateDatabase extends SQLiteOpenHelper {
     };
 
     VideoStateDatabase(Context context) {
-        super(context, DB_NAME, null, DB_VERSION);
+        super(StoragePaths.userDbFile(context, DB_NAME), DB_VERSION);
     }
 
     @Override
-    public void onCreate(SQLiteDatabase db) {
+    protected void onCreate(SQLiteDatabase db) {
         db.execSQL("CREATE TABLE " + TABLE_STATES + " ("
-                + COL_PROFILE + " TEXT NOT NULL, "
                 + COL_ORD + " INTEGER NOT NULL, "
-                + COL_IDENTITY + " TEXT NOT NULL, "
+                + COL_IDENTITY + " TEXT NOT NULL PRIMARY KEY, "
                 + COL_VIDEO_REF_ID + " INTEGER NOT NULL, "
                 + COL_CATEGORY + " TEXT, "
                 + COL_TITLE + " TEXT, "
@@ -117,37 +116,25 @@ final class VideoStateDatabase extends SQLiteOpenHelper {
                 + COL_POSITION_MS + " INTEGER NOT NULL, "
                 + COL_DURATION_MS + " INTEGER NOT NULL, "
                 + COL_SPEED + " REAL NOT NULL, "
-                + COL_TIMESTAMP + " INTEGER NOT NULL, "
-                + "PRIMARY KEY (" + COL_PROFILE + ", " + COL_IDENTITY + "))");
+                + COL_TIMESTAMP + " INTEGER NOT NULL)");
 
         db.execSQL("CREATE TABLE " + TABLE_META + " ("
-                + COL_PROFILE + " TEXT PRIMARY KEY NOT NULL, "
+                + COL_META_ID + " INTEGER PRIMARY KEY NOT NULL, "
                 + COL_BROKEN + " INTEGER NOT NULL)");
     }
 
     @Override
-    public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        // No migrations: local watch history is disposable.
-        dropAndRecreate(db);
-    }
-
-    @Override
-    public void onDowngrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        dropAndRecreate(db);
-    }
-
-    private void dropAndRecreate(SQLiteDatabase db) {
+    protected void onRecreate(SQLiteDatabase db) {
         db.execSQL("DROP TABLE IF EXISTS " + TABLE_STATES);
         db.execSQL("DROP TABLE IF EXISTS " + TABLE_META);
-        onCreate(db);
     }
 
-    synchronized List<State> loadStates(String profile) {
+    synchronized List<State> loadStates() {
         List<State> states = new ArrayList<>();
         SQLiteDatabase db = getReadableDatabase();
 
-        try (Cursor c = db.query(TABLE_STATES, STATE_COLUMNS, COL_PROFILE + "=?",
-                new String[]{profile}, null, null, COL_ORD + " ASC")) {
+        try (Cursor c = db.query(TABLE_STATES, STATE_COLUMNS, null,
+                null, null, null, COL_ORD + " ASC")) {
             while (c.moveToNext()) {
                 long positionMs = c.getLong(20);
                 long durationMs = c.getLong(21);
@@ -190,20 +177,20 @@ final class VideoStateDatabase extends SQLiteOpenHelper {
         return video;
     }
 
-    synchronized boolean loadHistoryBroken(String profile) {
+    synchronized boolean loadHistoryBroken() {
         SQLiteDatabase db = getReadableDatabase();
 
-        try (Cursor c = db.query(TABLE_META, new String[]{COL_BROKEN}, COL_PROFILE + "=?",
-                new String[]{profile}, null, null, null)) {
+        try (Cursor c = db.query(TABLE_META, new String[]{COL_BROKEN}, COL_META_ID + "=?",
+                new String[]{"0"}, null, null, null)) {
             return c.moveToFirst() && c.getInt(0) != 0;
         }
     }
 
-    synchronized void save(String profile, List<State> states, boolean historyBroken) {
+    synchronized void save(List<State> states, boolean historyBroken) {
         SQLiteDatabase db = getWritableDatabase();
         db.beginTransaction();
         try {
-            db.delete(TABLE_STATES, COL_PROFILE + "=?", new String[]{profile});
+            db.delete(TABLE_STATES, null, null);
 
             ContentValues values = new ContentValues();
             int ord = 0;
@@ -213,7 +200,6 @@ final class VideoStateDatabase extends SQLiteOpenHelper {
                 }
 
                 values.clear();
-                values.put(COL_PROFILE, profile);
                 values.put(COL_ORD, ord++);
                 values.put(COL_IDENTITY, identityOf(state.video));
                 writeVideo(values, state.video);
@@ -226,7 +212,7 @@ final class VideoStateDatabase extends SQLiteOpenHelper {
             }
 
             ContentValues meta = new ContentValues();
-            meta.put(COL_PROFILE, profile);
+            meta.put(COL_META_ID, 0);
             meta.put(COL_BROKEN, historyBroken ? 1 : 0);
             db.insertWithOnConflict(TABLE_META, null, meta, SQLiteDatabase.CONFLICT_REPLACE);
 

@@ -1039,6 +1039,10 @@ public class MobileMainApplication extends MainApplication {
     public void onTrimMemory(int level) {
         super.onTrimMemory(level);
 
+        if (level == TRIM_MEMORY_UI_HIDDEN) {
+            // Best-effort flush for Android Auto Backup: synchronous JSON writes + WAL checkpoint.
+            com.liskovsoft.smartyoutubetv2.common.utils.Utils.persistDataSync(this);
+        }
         if (level >= TRIM_MEMORY_RUNNING_LOW) {
             if (level != TRIM_MEMORY_UI_HIDDEN) {
                 SessionWarmup.onMemoryPressure();

@@ -2,31 +2,67 @@ package com.liskovsoft.smartyoutubetv2.common.prefs;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
-import com.liskovsoft.sharedutils.helpers.Helpers;
 
+import androidx.annotation.Keep;
+
+import com.google.gson.annotations.Expose;
+import com.google.gson.annotations.SerializedName;
+import com.liskovsoft.sharedutils.mylogger.Log;
+import com.liskovsoft.sharedutils.storage.JsonStore;
+import com.liskovsoft.sharedutils.storage.StoragePaths;
+
+import java.io.File;
+
+@Keep
 public class SearchData {
     public static final int SPEECH_RECOGNIZER_SYSTEM = 0;
     public static final int SPEECH_RECOGNIZER_INTENT = 1;
     public static final int SPEECH_RECOGNIZER_GOTEV = 2;
-    private static final String SEARCH_DATA = "search_data";
+    private static final String TAG = SearchData.class.getSimpleName();
+    private static final String SETTINGS_FILE = "search.json";
     @SuppressLint("StaticFieldLeak")
     private static SearchData sInstance;
-    private final AppPrefs mAppPrefs;
+    private final File mFile;
+    @Expose
+    @SerializedName("schema")
+    private int mSchema = 1;
+    @Expose
+    @SerializedName("instantVoiceSearchEnabled")
     private boolean mIsInstantVoiceSearchEnabled;
+    @Expose
+    @SerializedName("searchOptions")
     private int mSearchOptions;
+    @Expose
+    @SerializedName("focusOnResultsEnabled")
     private boolean mIsFocusOnResultsEnabled;
+    @Expose
+    @SerializedName("keyboardAutoShowEnabled")
     private boolean mIsKeyboardAutoShowEnabled;
+    @Expose
+    @SerializedName("tempBackgroundModeEnabled")
     private boolean mIsTempBackgroundModeEnabled;
+    @Expose
+    @SerializedName("speechRecognizerType")
     private int mSpeechRecognizerType;
     private Class<?> mTempBackgroundModeClass;
+    @Expose
+    @SerializedName("trendingSearchesEnabled")
     private boolean mIsTrendingSearchesEnabled;
+    @Expose
+    @SerializedName("searchHistoryDisabled")
     private boolean mIsSearchHistoryDisabled;
+    @Expose
+    @SerializedName("popularSearchesDisabled")
     private boolean mIsPopularSearchesDisabled;
+    @Expose
+    @SerializedName("keyboardFixEnabled")
     private boolean mIsKeyboardFixEnabled;
+    @Expose
+    @SerializedName("typingCorrectionDisabled")
     private boolean mIsTypingCorrectionDisabled;
 
     private SearchData(Context context) {
-        mAppPrefs = AppPrefs.instance(context);
+        mFile = StoragePaths.settingsFile(context, SETTINGS_FILE);
         restoreData();
     }
 
@@ -145,33 +181,39 @@ public class SearchData {
         persistData();
     }
 
+    public void persistNowSync() {
+        persistData();
+    }
+
     private void restoreData() {
-        String data = mAppPrefs.getData(SEARCH_DATA);
+        loadDefaults();
 
-        String[] split = Helpers.splitData(data);
+        try {
+            JsonStore.readInto(mFile, this);
+        } catch (Exception | LinkageError e) {
+            Log.e(TAG, "restoreData: cannot parse stored data, using defaults: %s", e);
+            loadDefaults();
+        }
+    }
 
+    private void loadDefaults() {
         // WARN: Don't enable Instant Voice Search
         // Serious bug on Nvidia Shield. Can't type anything with soft keyboard.
         // Other devices probably affected too.
-        mIsInstantVoiceSearchEnabled = Helpers.parseBoolean(split, 0, false);
-        mSearchOptions = Helpers.parseInt(split, 1, 0);
-        mIsFocusOnResultsEnabled = Helpers.parseBoolean(split, 2, true);
-        mIsKeyboardAutoShowEnabled = Helpers.parseBoolean(split, 3, false);
-        mIsTempBackgroundModeEnabled = Helpers.parseBoolean(split, 4, false);
-        //mIsAltSpeechRecognizerEnabled
-        mSpeechRecognizerType = Helpers.parseInt(split, 6, SPEECH_RECOGNIZER_SYSTEM);
-        mIsTrendingSearchesEnabled = Helpers.parseBoolean(split, 7, true);
-        mIsSearchHistoryDisabled = Helpers.parseBoolean(split, 8, false);
-        mIsPopularSearchesDisabled = Helpers.parseBoolean(split, 9, false);
-        mIsKeyboardFixEnabled = Helpers.parseBoolean(split, 10, false);
-        mIsTypingCorrectionDisabled = Helpers.parseBoolean(split, 11, false);
+        mIsInstantVoiceSearchEnabled = false;
+        mSearchOptions = 0;
+        mIsFocusOnResultsEnabled = true;
+        mIsKeyboardAutoShowEnabled = false;
+        mIsTempBackgroundModeEnabled = false;
+        mSpeechRecognizerType = SPEECH_RECOGNIZER_SYSTEM;
+        mIsTrendingSearchesEnabled = true;
+        mIsSearchHistoryDisabled = false;
+        mIsPopularSearchesDisabled = false;
+        mIsKeyboardFixEnabled = false;
+        mIsTypingCorrectionDisabled = false;
     }
 
     private void persistData() {
-        mAppPrefs.setData(SEARCH_DATA,
-                Helpers.mergeData(mIsInstantVoiceSearchEnabled, mSearchOptions, mIsFocusOnResultsEnabled,
-                        mIsKeyboardAutoShowEnabled, mIsTempBackgroundModeEnabled, null, mSpeechRecognizerType,
-                        mIsTrendingSearchesEnabled, mIsSearchHistoryDisabled, mIsPopularSearchesDisabled,
-                        mIsKeyboardFixEnabled, mIsTypingCorrectionDisabled));
+        JsonStore.writeJson(mFile, this);
     }
 }

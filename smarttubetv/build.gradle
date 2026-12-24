@@ -351,6 +351,7 @@ dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')
 
     implementation 'androidx.annotation:annotation:' + annotationXVersion
+    implementation 'com.google.code.gson:gson:' + gsonVersion
     implementation 'androidx.activity:activity:' + activityXVersion
     implementation 'androidx.lifecycle:lifecycle-runtime:' + liveDataVersion
     implementation 'androidx.recyclerview:recyclerview:' + recyclerviewXVersion // exoplayer 2.12.1 fix

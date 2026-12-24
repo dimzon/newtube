@@ -2,9 +2,18 @@ package com.newtube.mobile.player;
 
 import android.content.Context;
 
+import androidx.annotation.Keep;
+
+import com.google.gson.annotations.Expose;
+import com.google.gson.annotations.SerializedName;
+import com.liskovsoft.sharedutils.storage.JsonStore;
+import com.liskovsoft.sharedutils.storage.JsonUtils;
+import com.liskovsoft.sharedutils.storage.StoragePaths;
 import com.liskovsoft.smartyoutubetv2.tv.BuildConfig;
 import com.liskovsoft.youtubeapi.service.YouTubeMediaItemService;
 import com.liskovsoft.youtubeapi.videoinfo.models.SabrVodCapability;
+
+import java.io.File;
 
 /**
  * Two independent roles for the same decoder. Debug overrides are transient and never consulted
@@ -22,19 +31,24 @@ import com.liskovsoft.youtubeapi.videoinfo.models.SabrVodCapability;
  * because the diagnostics still arm it deliberately. See HANDOFF section 28.
  *
  * <p><b>Preferred</b> (default OFF) is the experiment: use SABR even when DASH links work. It is
- * a data saving (~11% fewer bytes) paid for with startup (~66 ms), so it stays opt-in.
+ * a data saving (~11% fewer bytes) paid for with startup (~66 ms), so it stays opt-in. Persisted
+ * in {@code files/userdata/settings/playback_sources.json} (part of the backup).
  */
 public final class SabrSourcePreference {
-    private static final String PREFS = "newtube_playback_sources";
-    /** Historical key: the "prefer SABR over working DASH links" experiment. */
-    private static final String KEY_PREFER = "sabr_vod";
+    private static final String SETTINGS_FILE = "playback_sources.json";
+
+    @Keep
+    private static final class State {
+        @Expose @SerializedName("sabrVodPreferred") boolean sabrVodPreferred;
+    }
+
     private SabrSourcePreference() {}
 
     /** SABR replaces a working DASH route. Experiment; off unless the user asks for it. */
     public static boolean isPreferred(Context context) {
         Boolean override = debugOverride("debug.arc.sabr_vod");
         if (override != null) return override;
-        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_PREFER, false);
+        return load(context).sabrVodPreferred;
     }
 
     /**
@@ -56,14 +70,29 @@ public final class SabrSourcePreference {
     }
 
     public static void setPreferred(Context context, boolean preferred) {
-        apply(context, KEY_PREFER, preferred);
-    }
-
-    private static void apply(Context context, String key, boolean value) {
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(key, value).apply();
+        State state = load(context);
+        state.sabrVodPreferred = preferred;
+        JsonStore.writeJson(settingsFile(context), state);
         initialize(context);
         // Capability changes apply to the next open. Do not reuse old unsupported/accepted DTOs.
         YouTubeMediaItemService.instance().invalidateCache();
+    }
+
+    private static File settingsFile(Context context) {
+        return StoragePaths.settingsFile(context.getApplicationContext(), SETTINGS_FILE);
+    }
+
+    private static State load(Context context) {
+        String json = JsonStore.read(settingsFile(context));
+        if (json == null) {
+            return new State();
+        }
+        try {
+            State state = JsonUtils.fromJson(json, State.class);
+            return state != null ? state : new State();
+        } catch (Exception | LinkageError e) {
+            return new State();
+        }
     }
 
     private static Boolean debugOverride(String property) {

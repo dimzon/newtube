@@ -2,19 +2,32 @@ package com.liskovsoft.smartyoutubetv2.common.prefs.common;
 
 import android.content.Context;
 
+import androidx.annotation.Keep;
+
+import com.google.gson.annotations.Expose;
+import com.google.gson.annotations.SerializedName;
 import com.liskovsoft.sharedutils.helpers.Helpers;
-import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
+import com.liskovsoft.sharedutils.mylogger.Log;
+import com.liskovsoft.sharedutils.storage.JsonStore;
+import com.liskovsoft.sharedutils.storage.StoragePaths;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
+import java.io.File;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 
+@Keep
 public abstract class DataSaverBase extends DataChangeBase {
-    private final AppPrefs mAppPrefs;
+    private static final String TAG = DataSaverBase.class.getSimpleName();
     private final boolean mPersistImmediately;
-    private final String mDataKey;
-    private final List<Object> mValues;
+    private final File mFile;
+    @Expose
+    @SerializedName("schema")
+    private int mSchema = 1;
+    @Expose
+    @SerializedName("values")
+    private List<Object> mValues;
     private final Runnable mPersistStateInt = this::persistStateInt;
 
     private interface Converter {
@@ -26,11 +39,14 @@ public abstract class DataSaverBase extends DataChangeBase {
     }
 
     public DataSaverBase(Context context, boolean persistImmediately) {
-        mAppPrefs = AppPrefs.instance(context);
         mPersistImmediately = persistImmediately;
-        mDataKey = this.getClass().getSimpleName();
+        mFile = StoragePaths.settingsFile(context, getSettingsFileName());
         mValues = new ArrayList<>();
         restoreState();
+    }
+
+    protected String getSettingsFileName() {
+        return getClass().getSimpleName().toLowerCase(Locale.US) + ".json";
     }
 
     protected boolean getBoolean(int index) {
@@ -68,6 +84,8 @@ public abstract class DataSaverBase extends DataChangeBase {
             Object value = converter.convert((String) rawValue);
             mValues.set(index, value);
             return (T) value;
+        } else if (defaultValue instanceof Integer && rawValue instanceof Number) {
+            return (T) Integer.valueOf(((Number) rawValue).intValue());
         } else {
             return (T) rawValue;
         }
@@ -89,17 +107,26 @@ public abstract class DataSaverBase extends DataChangeBase {
     }
 
     private void restoreState() {
-        String data = mAppPrefs.getData(mDataKey);
+        mValues = new ArrayList<>();
 
-        String[] split = Helpers.splitData(data);
+        try {
+            JsonStore.readInto(mFile, this);
+        } catch (Exception | LinkageError e) {
+            Log.e(TAG, "restoreState: cannot parse stored data, using defaults: %s", e);
+            mValues = new ArrayList<>();
+        }
 
-        if (split != null) {
-            mValues.addAll(Arrays.asList(split));
+        if (mValues == null) {
+            mValues = new ArrayList<>();
         }
     }
 
     public void persistNow() {
         Utils.post(mPersistStateInt);
+    }
+
+    public void persistNowSync() {
+        persistStateInt();
     }
 
     private void persistState() {
@@ -113,8 +140,6 @@ public abstract class DataSaverBase extends DataChangeBase {
     }
 
     private void persistStateInt() {
-        mAppPrefs.setData(mDataKey, Helpers.mergeData(
-                mValues.toArray()
-        ));
+        JsonStore.writeJson(mFile, this);
     }
 }

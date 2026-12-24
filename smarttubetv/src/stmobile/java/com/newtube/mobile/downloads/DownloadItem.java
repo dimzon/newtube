@@ -1,9 +1,10 @@
 package com.newtube.mobile.downloads;
 
+import androidx.annotation.Keep;
 import androidx.annotation.Nullable;
 
-import org.json.JSONException;
-import org.json.JSONObject;
+import com.google.gson.annotations.Expose;
+import com.google.gson.annotations.SerializedName;
 
 import java.util.UUID;
 
@@ -14,6 +15,7 @@ import java.util.UUID;
  * and are bound to the network they were minted on. A job that outlives the process (or a Retry)
  * resolves the itags again from a fresh format info.
  */
+@Keep
 public final class DownloadItem {
     public static final int STATE_QUEUED = 0;
     public static final int STATE_DOWNLOADING = 1;
@@ -21,34 +23,34 @@ public final class DownloadItem {
     public static final int STATE_DONE = 3;
     public static final int STATE_FAILED = 4;
 
-    public final String id;
-    public final String videoId;
-    public final String title;
-    @Nullable public final String author;
-    @Nullable public final String thumbUrl;
+    @Expose @SerializedName("id") public final String id;
+    @Expose @SerializedName("videoId") public final String videoId;
+    @Expose @SerializedName("title") public final String title;
+    @Expose @SerializedName("author") @Nullable public final String author;
+    @Expose @SerializedName("thumbUrl") @Nullable public final String thumbUrl;
     /** {@link DownloadOption#KIND_VIDEO} or {@link DownloadOption#KIND_AUDIO}. */
-    public final int kind;
-    @Nullable public final String qualityLabel;
-    @Nullable public final String videoItag;
-    @Nullable public final String audioItag;
+    @Expose @SerializedName("kind") public final int kind;
+    @Expose @SerializedName("qualityLabel") @Nullable public final String qualityLabel;
+    @Expose @SerializedName("videoItag") @Nullable public final String videoItag;
+    @Expose @SerializedName("audioItag") @Nullable public final String audioItag;
     /**
      * Which language variant of {@link #audioItag} was picked ({@link DownloadOptions#audioTrackKey}):
      * every dub shares the itag, so a re-resolve must match this too, and a kept audio part is
      * only resumed when it belongs to the same track. Null = not recorded (items saved before
      * 1.15.1): those re-resolve to the original track and restart their audio part.
      */
-    @Nullable public volatile String audioTrack;
-    public final long createdAt;
+    @Expose @SerializedName("audioTrack") @Nullable public volatile String audioTrack;
+    @Expose @SerializedName("createdAt") public final long createdAt;
 
-    public volatile int state = STATE_QUEUED;
-    public volatile long bytesDone;
-    public volatile long bytesTotal = -1;
-    @Nullable public volatile String outputUri;
-    @Nullable public volatile String fileName;
-    @Nullable public volatile String thumbPath;
-    public volatile long durationMs;
+    @Expose @SerializedName("state") public volatile int state = STATE_QUEUED;
+    @Expose @SerializedName("bytesDone") public volatile long bytesDone;
+    @Expose @SerializedName("bytesTotal") public volatile long bytesTotal = -1;
+    @Expose @SerializedName("outputUri") @Nullable public volatile String outputUri;
+    @Expose @SerializedName("fileName") @Nullable public volatile String fileName;
+    @Expose @SerializedName("thumbPath") @Nullable public volatile String thumbPath;
+    @Expose @SerializedName("durationMs") public volatile long durationMs;
     /** Short, user-facing failure reason (already localized) or null. */
-    @Nullable public volatile String error;
+    @Expose @SerializedName("error") @Nullable public volatile String error;
 
     // Transient: the URLs of the enqueue moment, reused while they are fresh.
     @Nullable public transient volatile String videoUrl;
@@ -111,52 +113,5 @@ public final class DownloadItem {
             return -1;
         }
         return (int) Math.min(100, bytesDone * 100 / total);
-    }
-
-    public JSONObject toJson() throws JSONException {
-        JSONObject json = new JSONObject();
-        json.put("id", id);
-        json.put("videoId", videoId);
-        json.put("title", title);
-        json.putOpt("author", author);
-        json.putOpt("thumbUrl", thumbUrl);
-        json.put("kind", kind);
-        json.putOpt("qualityLabel", qualityLabel);
-        json.putOpt("videoItag", videoItag);
-        json.putOpt("audioItag", audioItag);
-        json.putOpt("audioTrack", audioTrack);
-        json.put("createdAt", createdAt);
-        json.put("state", state);
-        json.put("bytesDone", bytesDone);
-        json.put("bytesTotal", bytesTotal);
-        json.putOpt("outputUri", outputUri);
-        json.putOpt("fileName", fileName);
-        json.putOpt("thumbPath", thumbPath);
-        json.put("durationMs", durationMs);
-        json.putOpt("error", error);
-        return json;
-    }
-
-    public static DownloadItem fromJson(JSONObject json) throws JSONException {
-        DownloadItem item = new DownloadItem(
-                json.getString("id"), json.getString("videoId"), json.optString("title", ""),
-                optString(json, "author"), optString(json, "thumbUrl"), json.optInt("kind", DownloadOption.KIND_VIDEO),
-                optString(json, "qualityLabel"), optString(json, "videoItag"), optString(json, "audioItag"),
-                json.optLong("createdAt", 0));
-        item.audioTrack = optString(json, "audioTrack");
-        item.state = json.optInt("state", STATE_FAILED);
-        item.bytesDone = json.optLong("bytesDone", 0);
-        item.bytesTotal = json.optLong("bytesTotal", -1);
-        item.outputUri = optString(json, "outputUri");
-        item.fileName = optString(json, "fileName");
-        item.thumbPath = optString(json, "thumbPath");
-        item.durationMs = json.optLong("durationMs", 0);
-        item.error = optString(json, "error");
-        return item;
-    }
-
-    @Nullable
-    private static String optString(JSONObject json, String key) {
-        return json.isNull(key) ? null : json.optString(key, null);
     }
 }

@@ -1,33 +1,29 @@
 package com.newtube.mobile.player;
 
 import android.content.Context;
-import android.content.SharedPreferences;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.liskovsoft.youtubeapi.app.PlaybackIdentityBook;
 import com.liskovsoft.youtubeapi.videoinfo.V2.sources.PlaybackWallMemory;
+import com.newtube.mobile.ui.common.CacheDatabase;
 
 /**
  * NEWTUBE(playback-identity): persists the playback identity re-roll budget and the kept identity
  * (PlaybackIdentityBook) - or, under {@link #KEY_WALLS}, the walls (PlaybackWallMemory: visitor
  * fingerprints, never the visitor) - across process restarts, so a cold start under the wall
  * neither re-rolls again inside the 6 h window nor asks a walled source first. One string per key,
- * validated by MediaServiceCore; the same preferences file as the other player route records
- * ({@link EmbedIdentityPrefsStore}). {@link #save} never blocks ({@code apply}).
+ * validated by MediaServiceCore; stored in the disposable cache database (never backed up).
  */
 public final class PlaybackIdentityPrefsStore implements PlaybackIdentityBook.Store,
         PlaybackWallMemory.Store {
-    private static final String PREFS = "newtube_player_routes";
     private static final String KEY_IDENTITY = "playback_identity";
     /** PlaybackWallMemory's snapshot. */
     public static final String KEY_WALLS = "playback_walls";
 
     private final Context mContext;
     private final String mKey;
-    @Nullable
-    private volatile SharedPreferences mPrefs;
 
     public PlaybackIdentityPrefsStore(@NonNull Context context) {
         this(context, KEY_IDENTITY);
@@ -38,27 +34,19 @@ public final class PlaybackIdentityPrefsStore implements PlaybackIdentityBook.St
         mKey = key;
     }
 
-    private SharedPreferences prefs() {
-        SharedPreferences prefs = mPrefs;
-        if (prefs == null) {
-            prefs = mContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-            mPrefs = prefs;
-        }
-        return prefs;
-    }
-
     @Nullable
     @Override
     public String load() {
-        return prefs().getString(mKey, null);
+        return CacheDatabase.instance(mContext).getValue(mKey);
     }
 
     @Override
     public void save(@Nullable String snapshot) {
+        CacheDatabase db = CacheDatabase.instance(mContext);
         if (snapshot == null) {
-            prefs().edit().remove(mKey).apply();
+            db.removeValue(mKey);
         } else {
-            prefs().edit().putString(mKey, snapshot).apply();
+            db.putValue(mKey, snapshot);
         }
     }
 }

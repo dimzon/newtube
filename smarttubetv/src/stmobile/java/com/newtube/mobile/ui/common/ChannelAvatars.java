@@ -467,8 +467,8 @@ public final class ChannelAvatars {
     }
 
     // ------------------------------------------------------------------------------------------
-    // Disk, oldest first. channel_avatars.tsv: "channelId<TAB>url<TAB>savedAtMs" (url empty =
-    // none). video_channels.tsv: "videoId<TAB>channelId" (channelId empty = the menu named none).
+    // Disk cache (SQLite cache.db), oldest first: channelId -> avatar url + savedAtMs, and
+    // videoId -> channelId (empty channelId = the menu named none).
     // ------------------------------------------------------------------------------------------
 
     private static void readFiles() {
@@ -477,22 +477,24 @@ public final class ChannelAvatars {
             context = sAppContext;
         }
         long startMs = SystemClock.uptimeMillis();
-        List<String[]> avatars = readRows(new File(context.getFilesDir(), AVATARS_FILE), 3);
-        List<String[]> videos = readRows(new File(context.getFilesDir(), VIDEOS_FILE), 2);
+        CacheDatabase db = CacheDatabase.instance(context);
+        List<String[]> avatars = db.loadChannelAvatars();
+        List<String[]> videos = db.loadVideoChannels();
         synchronized (ChannelAvatars.class) {
             for (String[] fields : avatars) {
-                if (sAvatars.containsKey(fields[0])) {
+                if (fields == null || fields[0] == null || sAvatars.containsKey(fields[0])) {
                     continue; // something newer arrived while reading
                 }
                 try {
-                    sAvatars.put(fields[0], new Avatar(fields[1].isEmpty() ? null : fields[1], Long.parseLong(fields[2])));
+                    String url = fields[1] != null && !fields[1].isEmpty() ? fields[1] : null;
+                    sAvatars.put(fields[0], new Avatar(url, Long.parseLong(fields[2])));
                 } catch (NumberFormatException e) {
                     // a torn line: skip it
                 }
             }
             for (String[] fields : videos) {
-                if (!sVideoChannels.containsKey(fields[0])) {
-                    sVideoChannels.put(fields[0], fields[1]);
+                if (fields != null && fields[0] != null && !sVideoChannels.containsKey(fields[0])) {
+                    sVideoChannels.put(fields[0], fields[1] != null ? fields[1] : NO_CHANNEL);
                 }
             }
             sLoaded = true;
@@ -501,26 +503,6 @@ public final class ChannelAvatars {
         }
         NetPath.log("channel-avatar cache-read avatars=" + avatars.size() + " videos=" + videos.size()
                 + " ms=" + (SystemClock.uptimeMillis() - startMs));
-    }
-
-    private static List<String[]> readRows(File file, int fieldCount) {
-        List<String[]> rows = new ArrayList<>();
-        if (!file.isFile()) {
-            return rows;
-        }
-        try (BufferedReader in = new BufferedReader(new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8))) {
-            String line;
-            while ((line = in.readLine()) != null) {
-                String[] fields = line.split("\t", -1);
-                if (fields.length == fieldCount && !fields[0].isEmpty()) {
-                    rows.add(fields);
-                }
-            }
-        } catch (IOException | RuntimeException e) {
-            Log.d(TAG, "Read failed for %s: %s", file.getName(), e.getMessage());
-            rows.clear();
-        }
-        return rows;
     }
 
     private static void scheduleWrite() {
@@ -533,38 +515,22 @@ public final class ChannelAvatars {
 
     private static void writeFiles() {
         Context context;
-        StringBuilder avatars = new StringBuilder();
-        StringBuilder videos = new StringBuilder();
+        List<String[]> avatars = new ArrayList<>();
+        List<String[]> videos = new ArrayList<>();
         synchronized (ChannelAvatars.class) {
             sWriteScheduled = false;
             context = sAppContext;
             for (Map.Entry<String, Avatar> channel : sAvatars.entrySet()) {
                 Avatar avatar = channel.getValue();
-                avatars.append(channel.getKey()).append('\t')
-                        .append(avatar.url != null ? avatar.url : "").append('\t')
-                        .append(avatar.savedAtMs).append('\n');
+                avatars.add(new String[]{channel.getKey(),
+                        avatar.url != null ? avatar.url : "", String.valueOf(avatar.savedAtMs)});
             }
             for (Map.Entry<String, String> video : sVideoChannels.entrySet()) {
-                videos.append(video.getKey()).append('\t').append(video.getValue()).append('\n');
+                videos.add(new String[]{video.getKey(), video.getValue()});
             }
         }
-        writeFile(new File(context.getFilesDir(), AVATARS_FILE), avatars);
-        writeFile(new File(context.getFilesDir(), VIDEOS_FILE), videos);
-    }
-
-    private static void writeFile(File target, CharSequence content) {
-        File tmp = new File(target.getParentFile(), target.getName() + ".tmp");
-        try (Writer writer = new OutputStreamWriter(new FileOutputStream(tmp), StandardCharsets.UTF_8)) {
-            writer.write(content.toString());
-        } catch (IOException | RuntimeException e) {
-            Log.d(TAG, "Write failed for %s: %s", target.getName(), e.getMessage());
-            //noinspection ResultOfMethodCallIgnored
-            tmp.delete();
-            return;
-        }
-        if (!tmp.renameTo(target)) {
-            //noinspection ResultOfMethodCallIgnored
-            tmp.delete();
+        if (context != null) {
+            CacheDatabase.instance(context).replaceChannelAvatars(avatars, videos);
         }
     }
 }

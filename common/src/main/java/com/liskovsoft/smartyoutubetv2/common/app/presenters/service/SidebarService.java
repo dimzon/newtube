@@ -3,14 +3,20 @@ package com.liskovsoft.smartyoutubetv2.common.app.presenters.service;
 import android.annotation.SuppressLint;
 import android.content.Context;
 
+import androidx.annotation.Keep;
+
+import com.google.gson.annotations.Expose;
+import com.google.gson.annotations.SerializedName;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.sharedutils.mylogger.Log;
+import com.liskovsoft.sharedutils.storage.JsonStore;
+import com.liskovsoft.sharedutils.storage.StoragePaths;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.misc.VideoDownloads;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
-import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
-import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -18,14 +24,26 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+@Keep
 public class SidebarService {
+    private static final String TAG = SidebarService.class.getSimpleName();
+    private static final String SETTINGS_FILE = "sidebar.json";
     @SuppressLint("StaticFieldLeak")
     private static SidebarService sInstance;
     private final Context mContext;
+    private final File mFile;
+    @Expose
+    @SerializedName("schema")
+    private int mSchema = 1;
+    @Expose
+    @SerializedName("pinnedItems")
     private List<Video> mPinnedItems;
     private final Map<Integer, Integer> mDefaultSections = new LinkedHashMap<>();
-    private final AppPrefs mPrefs;
+    @Expose
+    @SerializedName("settingsSectionEnabled")
     private boolean mIsSettingsSectionEnabled;
+    @Expose
+    @SerializedName("bootSectionId")
     private int mBootSectionId;
     private final static int RESERVED_ID = 100;
     /**
@@ -44,7 +62,7 @@ public class SidebarService {
 
     private SidebarService(Context context) {
         mContext = context.getApplicationContext();
-        mPrefs = AppPrefs.instance(context);
+        mFile = StoragePaths.settingsFile(mContext, SETTINGS_FILE);
         initSections();
         restoreState();
     }
@@ -322,15 +340,18 @@ public class SidebarService {
     }
 
     private void restoreState() {
-        String data = mPrefs.getSidebarData();
+        loadDefaults();
 
-        String[] split = Helpers.splitData(data);
+        try {
+            JsonStore.readInto(mFile, this);
+        } catch (Exception | LinkageError e) {
+            Log.e(TAG, "restoreState: cannot parse stored data, using defaults: %s", e);
+            loadDefaults();
+        }
 
-        mPinnedItems = Helpers.parseList(split, 0, Video::fromString);
-        mBootSectionId = Helpers.parseInt(split, 1, MediaGroup.TYPE_HOME);
-        mIsSettingsSectionEnabled = Helpers.parseBoolean(split, 2, true);
-
-        transferOldPinnedItems();
+        if (mPinnedItems == null) {
+            mPinnedItems = new ArrayList<>();
+        }
 
         if (mPinnedItems.isEmpty()) {
             initPinnedItems();
@@ -342,19 +363,13 @@ public class SidebarService {
         cleanupPinnedItems();
     }
 
-    private void transferOldPinnedItems() {
-        if (mPinnedItems != null && !mPinnedItems.isEmpty()) {
-            return;
-        }
-
-        List<Video> oldPinnedItems = GeneralData.instance(mContext).getOldPinnedItems();
-
-        if (oldPinnedItems != null && !oldPinnedItems.isEmpty()) {
-            mPinnedItems = oldPinnedItems;
-        }
+    private void loadDefaults() {
+        mPinnedItems = new ArrayList<>();
+        mBootSectionId = MediaGroup.TYPE_HOME;
+        mIsSettingsSectionEnabled = true;
     }
 
     public void persistState() {
-        mPrefs.setSidebarData(Helpers.mergeData(mPinnedItems, mBootSectionId, mIsSettingsSectionEnabled));
+        JsonStore.writeJson(mFile, this);
     }
 }

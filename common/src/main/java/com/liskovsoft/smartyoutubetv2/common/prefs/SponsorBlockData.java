@@ -3,12 +3,21 @@ package com.liskovsoft.smartyoutubetv2.common.prefs;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.os.Build.VERSION;
+
+import androidx.annotation.Keep;
+
+import com.google.gson.annotations.Expose;
+import com.google.gson.annotations.SerializedName;
 import com.liskovsoft.mediaserviceinterfaces.data.SponsorSegment;
 import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
+import com.liskovsoft.sharedutils.storage.JsonStore;
+import com.liskovsoft.sharedutils.storage.StoragePaths;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.SponsorBlockController.SegmentAction;
 
+import java.io.File;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
@@ -17,29 +26,50 @@ import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
 
+@Keep
 public class SponsorBlockData {
+    private static final String TAG = SponsorBlockData.class.getSimpleName();
+    private static final String SETTINGS_FILE = "sponsor_block.json";
     public static final int ACTION_UNDEFINED = -1;
     public static final int ACTION_SKIP_ONLY = 0;
     public static final int ACTION_SKIP_WITH_TOAST = 1;
     public static final int ACTION_SHOW_DIALOG = 2;
     public static final int ACTION_DO_NOTHING = 3;
-    private static final String SPONSOR_BLOCK_DATA = "content_block_data";
     @SuppressLint("StaticFieldLeak")
     private static SponsorBlockData sInstance;
-    private final AppPrefs mAppPrefs;
+    private final Context mContext;
+    private final File mFile;
+    @Expose
+    @SerializedName("schema")
+    private int mSchema = 1;
+    @Expose
+    @SerializedName("sponsorBlockEnabled")
     private boolean mIsSponsorBlockEnabled;
-    private final Set<String> mColorCategories = new LinkedHashSet<>();
-    private final Set<SegmentAction> mActions = new LinkedHashSet<>();
-    private final Set<String> mExcludedChannels = new LinkedHashSet<>();
+    @Expose
+    @SerializedName("colorCategories")
+    private Set<String> mColorCategories;
+    @Expose
+    @SerializedName("actions")
+    private Set<SegmentAction> mActions;
+    @Expose
+    @SerializedName("excludedChannels")
+    private Set<String> mExcludedChannels;
+    @Expose
+    @SerializedName("dontSkipSegmentAgainEnabled")
     private boolean mIsDontSkipSegmentAgainEnabled;
+    @Expose
+    @SerializedName("paidContentNotificationEnabled")
     private boolean mIsPaidContentNotificationEnabled;
+    @Expose
+    @SerializedName("ignoredDurationMs")
     private long mIgnoredDurationMs;
     private Map<String, Integer> mSegmentLocalizedMapping;
     private Map<String, Integer> mSegmentColorMapping;
     private Set<String> mAllCategories;
 
     private SponsorBlockData(Context context) {
-        mAppPrefs = AppPrefs.instance(context);
+        mContext = context.getApplicationContext();
+        mFile = StoragePaths.settingsFile(mContext, SETTINGS_FILE);
         initLocalizedMapping();
         initColorMapping();
         initAllCategories();
@@ -235,59 +265,37 @@ public class SponsorBlockData {
     }
 
     public boolean isAltServerEnabled() {
-        return GlobalPreferences.instance(mAppPrefs.getContext()).isContentBlockAltServerEnabled();
+        return GlobalPreferences.instance(mContext).isContentBlockAltServerEnabled();
     }
 
     public void enableAltServer(boolean enabled) {
-        GlobalPreferences.instance(mAppPrefs.getContext()).setContentBlockAltServerEnabled(enabled);
+        GlobalPreferences.instance(mContext).setContentBlockAltServerEnabled(enabled);
     }
 
-    private void restoreState() {
-        String data = mAppPrefs.getData(SPONSOR_BLOCK_DATA);
+    public void persistNowSync() {
+        persistState();
+    }
 
-        String[] split = Helpers.splitData(data);
+    private synchronized void restoreState() {
+        loadDefaults();
 
-        mIsSponsorBlockEnabled = Helpers.parseBoolean(split, 0, VERSION.SDK_INT > 19); // Android 4 may have memory problems
-        // categories: index 2
-        // don't skip segment
-        // colorMarkers: index 4
-        String actions = Helpers.parseStr(split, 6);
-        String colorCategories = Helpers.parseStr(split, 7);
-        mIsDontSkipSegmentAgainEnabled = Helpers.parseBoolean(split, 8, false);
-        String excludedChannels = Helpers.parseStr(split, 9);
-        mIsPaidContentNotificationEnabled = Helpers.parseBoolean(split, 10, false);
-        mIgnoredDurationMs = Helpers.parseLong(split, 11, 5_000);
-
-        if (colorCategories != null) {
-            String[] categoriesArr = Helpers.splitArray(colorCategories);
-
-            mColorCategories.clear();
-
-            mColorCategories.addAll(Arrays.asList(categoriesArr));
-        } else {
-            mColorCategories.clear();
-
-            mColorCategories.addAll(mAllCategories);
+        try {
+            JsonStore.readInto(mFile, this);
+        } catch (Exception | LinkageError e) {
+            Log.e(TAG, "restoreState: cannot parse stored data, using defaults: %s", e);
+            loadDefaults();
         }
 
-        if (excludedChannels != null) {
-            String[] channelsArr = Helpers.splitArray(excludedChannels);
-
-            mExcludedChannels.clear();
-
-            mExcludedChannels.addAll(Arrays.asList(channelsArr));
-        } else {
-            mExcludedChannels.clear();
+        if (mColorCategories == null) {
+            mColorCategories = new LinkedHashSet<>(mAllCategories);
         }
 
-        if (actions != null) {
-            String[] actionsArr = Helpers.splitArray(actions);
+        if (mExcludedChannels == null) {
+            mExcludedChannels = new LinkedHashSet<>();
+        }
 
-            mActions.clear();
-
-            for (String action : actionsArr) {
-                mActions.add(SegmentAction.from(action));
-            }
+        if (mActions == null) {
+            mActions = new LinkedHashSet<>();
         }
 
         // Easy add new segments
@@ -304,15 +312,17 @@ public class SponsorBlockData {
         }
     }
 
-    private void persistState() {
-        String colorCategories = Helpers.mergeArray(mColorCategories.toArray());
-        String actions = Helpers.mergeArray(mActions.toArray());
-        String excludedChannels = Helpers.mergeArray(mExcludedChannels.toArray());
+    private void loadDefaults() {
+        mIsSponsorBlockEnabled = VERSION.SDK_INT > 19; // Android 4 may have memory problems
+        mColorCategories = new LinkedHashSet<>(mAllCategories);
+        mActions = new LinkedHashSet<>();
+        mExcludedChannels = new LinkedHashSet<>();
+        mIsDontSkipSegmentAgainEnabled = false;
+        mIsPaidContentNotificationEnabled = false;
+        mIgnoredDurationMs = 5_000;
+    }
 
-        mAppPrefs.setData(SPONSOR_BLOCK_DATA, Helpers.mergeData(
-                mIsSponsorBlockEnabled, null, null, null,
-                null, null, actions, colorCategories, mIsDontSkipSegmentAgainEnabled,
-                excludedChannels, mIsPaidContentNotificationEnabled, mIgnoredDurationMs
-        ));
+    private synchronized void persistState() {
+        JsonStore.writeJson(mFile, this);
     }
 }

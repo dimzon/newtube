@@ -8,18 +8,17 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.sharedutils.storage.LibraryDatabase;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.Map.Entry;
 
 public class BlockedChannelData {
     private static final String BLOCKED_CHANNEL_DATA = "blocked_channel_data";
     @SuppressLint("StaticFieldLeak")
     private static BlockedChannelData sInstance;
-    private final AppPrefs mPrefs;
+    private final LibraryDatabase mDatabase;
     private List<Channel> mChannels;
     private final Runnable mPersistStateInt = this::persistStateInt;
     private final List<BlockedChannelListener> mListeners = new ArrayList<>();
@@ -31,16 +30,6 @@ public class BlockedChannelData {
         public Channel(String channelId, String channelName) {
             this.channelId = channelId;
             this.channelName = channelName;
-        }
-
-        public static Channel fromString(String specs) {
-            String[] split = Helpers.splitObj(specs);
-
-            if (split == null || split.length != 2) {
-                return null;
-            }
-
-            return new Channel(Helpers.parseStr(split[0]), Helpers.parseStr(split[1]));
         }
 
         @Override
@@ -64,12 +53,6 @@ public class BlockedChannelData {
 
             return super.equals(obj);
         }
-
-        @NonNull
-        @Override
-        public String toString() {
-            return Helpers.mergeObj(channelId, channelName);
-        }
     }
 
     public interface BlockedChannelListener {
@@ -77,7 +60,7 @@ public class BlockedChannelData {
     }
 
     private BlockedChannelData(Context context) {
-        mPrefs = AppPrefs.instance(context);
+        mDatabase = LibraryDatabase.instance(context.getApplicationContext());
         restoreState();
     }
 
@@ -167,26 +150,13 @@ public class BlockedChannelData {
     }
 
     private synchronized void restoreState() {
-        String data = mPrefs.getProfileData(BLOCKED_CHANNEL_DATA);
+        mChannels = new ArrayList<>();
 
-        String[] split = Helpers.splitData(data);
-
-        mChannels = Helpers.parseList(split, 0, Channel::fromString);
-        // null
-
-        restoreOldData(split);
-    }
-
-    private void restoreOldData(String[] split) {
-        Map<String, String> channelIdsWithNames = Helpers.parseMap(split, 1, Helpers::parseStr, Helpers::parseStr);
-
-        if (!channelIdsWithNames.isEmpty()) {
-            for (Entry<String, String> entry : channelIdsWithNames.entrySet()) {
-                Channel channel = new Channel(entry.getKey(), entry.getValue());
-                if (!mChannels.contains(channel)) {
-                    mChannels.add(channel);
-                }
+        for (String[] row : mDatabase.loadBlockedChannels()) {
+            if (row == null) {
+                continue;
             }
+            mChannels.add(new Channel(row[0], row[1]));
         }
     }
 
@@ -194,14 +164,20 @@ public class BlockedChannelData {
         Utils.post(mPersistStateInt);
     }
 
+    public void persistNowSync() {
+        persistStateInt();
+    }
+
     private void persistState() {
         Utils.postDelayed(mPersistStateInt, 10_000);
     }
 
-    private void persistStateInt() {
-        // Convert Set to List for persistence
-        mPrefs.setProfileData(BLOCKED_CHANNEL_DATA, Helpers.mergeData(
-                mChannels, null));
+    private synchronized void persistStateInt() {
+        List<String[]> rows = new ArrayList<>(mChannels.size());
+        for (Channel channel : mChannels) {
+            rows.add(new String[]{channel.channelId, channel.channelName});
+        }
+        mDatabase.replaceBlockedChannels(rows);
     }
 
     public void addListener(BlockedChannelListener listener) {

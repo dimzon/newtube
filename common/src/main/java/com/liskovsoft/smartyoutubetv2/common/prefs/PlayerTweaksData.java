@@ -3,13 +3,23 @@ package com.liskovsoft.smartyoutubetv2.common.prefs;
 import android.annotation.SuppressLint;
 import android.content.Context;
 
-import com.liskovsoft.sharedutils.helpers.Helpers;
+import androidx.annotation.Keep;
+
+import com.google.gson.annotations.Expose;
+import com.google.gson.annotations.SerializedName;
+import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
+import com.liskovsoft.sharedutils.storage.JsonStore;
+import com.liskovsoft.sharedutils.storage.StoragePaths;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 
+import java.io.File;
+
+@Keep
 public class PlayerTweaksData {
-    private static final String VIDEO_PLAYER_TWEAKS_DATA = "video_player_tweaks_data";
+    private static final String TAG = PlayerTweaksData.class.getSimpleName();
+    private static final String SETTINGS_FILE = "player_tweaks.json";
     public static final int PLAYER_DATA_SOURCE_DEFAULT = 0;
     public static final int PLAYER_DATA_SOURCE_OKHTTP = 1;
     public static final int PLAYER_DATA_SOURCE_CRONET = 2;
@@ -48,66 +58,71 @@ public class PlayerTweaksData {
             PLAYER_BUTTON_VIDEO_INFO | PLAYER_BUTTON_CHAT;
     @SuppressLint("StaticFieldLeak")
     private static PlayerTweaksData sInstance;
-    private final AppPrefs mPrefs;
-    private boolean mIsAmlogicFixEnabled;
-    private boolean mIsAmazonFrameDropFixEnabled;
-    private boolean mIsSonyFrameDropFixEnabled;
-    private boolean mIsSnapToVsyncDisabled;
-    private boolean mIsProfileLevelCheckSkipped;
-    private boolean mIsSWDecoderForced;
-    private boolean mIsTextureViewEnabled;
-    private boolean mIsSetOutputSurfaceWorkaroundEnabled;
-    private boolean mIsAudioSyncFixEnabled;
-    private boolean mIsKeepFinishedActivityEnabled;
-    private boolean mIsHlsStreamsForced;
-    private boolean mIsDashUrlStreamsForced;
-    private boolean mIsPlaybackNotificationsDisabled;
-    private boolean mIsTunneledPlaybackEnabled;
-    private int mPlayerButtons;
-    private boolean mIsAltPresetsEnabled;
-    private boolean mIsRememberPositionOfShortVideosEnabled;
-    private boolean mIsRememberPositionOfLiveVideosEnabled;
-    private boolean mIsSuggestionsDisabled;
-    private boolean mIsAvcOverVp9Preferred;
-    private boolean mIsChatPlacedLeft;
-    private boolean mIsCommentsPlacedLeft;
-    private boolean mIsRealChannelIconEnabled;
-    private float mPixelRatio;
-    private boolean mIsQualityInfoBitrateEnabled;
-    private boolean mIsAudioTimeStretchingEnabled;
-    private boolean mIsSpeedButtonOldBehaviorEnabled;
-    private boolean mIsButtonLongClickEnabled;
-    private boolean mIsLongSpeedListEnabled;
-    private boolean mIsExtraLongSpeedListEnabled;
-    private int mPlayerDataSource;
-    private boolean mUnlockAllFormats;
-    private boolean mIsBufferOnStreamsDisabled;
-    private boolean mIsSectionPlaylistEnabled;
-    private boolean mIsUIAnimationsEnabled;
-    private boolean mIsLikesCounterEnabled;
+    private final Context mContext;
+    private final File mFile;
+    @Expose
+    @SerializedName("schema")
+    private int mSchema = 1;
+    @Expose @SerializedName("amlogicFixEnabled") private boolean mIsAmlogicFixEnabled;
+    @Expose @SerializedName("amazonFrameDropFixEnabled") private boolean mIsAmazonFrameDropFixEnabled;
+    @Expose @SerializedName("sonyFrameDropFixEnabled") private boolean mIsSonyFrameDropFixEnabled;
+    @Expose @SerializedName("snapToVsyncDisabled") private boolean mIsSnapToVsyncDisabled;
+    @Expose @SerializedName("profileLevelCheckSkipped") private boolean mIsProfileLevelCheckSkipped;
+    @Expose @SerializedName("swDecoderForced") private boolean mIsSWDecoderForced;
+    @Expose @SerializedName("textureViewEnabled") private boolean mIsTextureViewEnabled;
+    @Expose @SerializedName("setOutputSurfaceWorkaroundEnabled") private boolean mIsSetOutputSurfaceWorkaroundEnabled;
+    @Expose @SerializedName("audioSyncFixEnabled") private boolean mIsAudioSyncFixEnabled;
+    @Expose @SerializedName("keepFinishedActivityEnabled") private boolean mIsKeepFinishedActivityEnabled;
+    @Expose @SerializedName("hlsStreamsForced") private boolean mIsHlsStreamsForced;
+    @Expose @SerializedName("dashUrlStreamsForced") private boolean mIsDashUrlStreamsForced;
+    @Expose @SerializedName("playbackNotificationsDisabled") private boolean mIsPlaybackNotificationsDisabled;
+    @Expose @SerializedName("tunneledPlaybackEnabled") private boolean mIsTunneledPlaybackEnabled;
+    @Expose @SerializedName("playerButtons") private int mPlayerButtons;
+    @Expose @SerializedName("altPresetsEnabled") private boolean mIsAltPresetsEnabled;
+    @Expose @SerializedName("rememberPositionOfShortVideosEnabled") private boolean mIsRememberPositionOfShortVideosEnabled;
+    @Expose @SerializedName("rememberPositionOfLiveVideosEnabled") private boolean mIsRememberPositionOfLiveVideosEnabled;
+    @Expose @SerializedName("suggestionsDisabled") private boolean mIsSuggestionsDisabled;
+    @Expose @SerializedName("avcOverVp9Preferred") private boolean mIsAvcOverVp9Preferred;
+    @Expose @SerializedName("chatPlacedLeft") private boolean mIsChatPlacedLeft;
+    @Expose @SerializedName("commentsPlacedLeft") private boolean mIsCommentsPlacedLeft;
+    @Expose @SerializedName("realChannelIconEnabled") private boolean mIsRealChannelIconEnabled;
+    @Expose @SerializedName("pixelRatio") private float mPixelRatio;
+    @Expose @SerializedName("qualityInfoBitrateEnabled") private boolean mIsQualityInfoBitrateEnabled;
+    @Expose @SerializedName("audioTimeStretchingEnabled") private boolean mIsAudioTimeStretchingEnabled;
+    @Expose @SerializedName("speedButtonOldBehaviorEnabled") private boolean mIsSpeedButtonOldBehaviorEnabled;
+    @Expose @SerializedName("buttonLongClickEnabled") private boolean mIsButtonLongClickEnabled;
+    @Expose @SerializedName("longSpeedListEnabled") private boolean mIsLongSpeedListEnabled;
+    @Expose @SerializedName("extraLongSpeedListEnabled") private boolean mIsExtraLongSpeedListEnabled;
+    @Expose @SerializedName("playerDataSource") private int mPlayerDataSource;
+    @Expose @SerializedName("unlockAllFormats") private boolean mUnlockAllFormats;
+    @Expose @SerializedName("bufferOnStreamsDisabled") private boolean mIsBufferOnStreamsDisabled;
+    @Expose @SerializedName("sectionPlaylistEnabled") private boolean mIsSectionPlaylistEnabled;
+    @Expose @SerializedName("uiAnimationsEnabled") private boolean mIsUIAnimationsEnabled;
+    @Expose @SerializedName("likesCounterEnabled") private boolean mIsLikesCounterEnabled;
     // NEWTUBE(ryd-opt-in): Return YouTube Dislike is a third-party host that learns every video
     // you open, so asking it is opt-in (off by default); the likes counter above stays on.
-    private boolean mIsReturnYouTubeDislikeEnabled;
-    private boolean mIsChapterNotificationEnabled;
-    private boolean mIsPlayerUiOnNextEnabled;
-    private boolean mIsPlayerAutoVolumeEnabled;
-    private boolean mIsSyncRowButtonIndexEnabled;
-    private boolean mIsUnsafeAudioFormatsEnabled;
-    private boolean mIsLoopShortsEnabled;
-    private boolean mIsQuickSkipShortsEnabled;
-    private boolean mIsQuickSkipShortsAltEnabled;
-    private boolean mIsQuickSkipVideosEnabled;
-    private boolean mIsQuickSkipVideosAltEnabled;
-    private boolean mIsOculusQuestFixEnabled;
-    private boolean mIsAudioFocusEnabled;
-    private boolean mIsNetworkErrorFixingDisabled;
-    private boolean mIsDontResizeVideoToFitDialogEnabled;
-    private boolean mIsSuggestionsHorizontallyScrolled;
-    private boolean mIsQueueRespectsPlaybackMode;
+    @Expose @SerializedName("returnYouTubeDislikeEnabled") private boolean mIsReturnYouTubeDislikeEnabled;
+    @Expose @SerializedName("chapterNotificationEnabled") private boolean mIsChapterNotificationEnabled;
+    @Expose @SerializedName("playerUiOnNextEnabled") private boolean mIsPlayerUiOnNextEnabled;
+    @Expose @SerializedName("playerAutoVolumeEnabled") private boolean mIsPlayerAutoVolumeEnabled;
+    @Expose @SerializedName("syncRowButtonIndexEnabled") private boolean mIsSyncRowButtonIndexEnabled;
+    @Expose @SerializedName("unsafeAudioFormatsEnabled") private boolean mIsUnsafeAudioFormatsEnabled;
+    @Expose @SerializedName("loopShortsEnabled") private boolean mIsLoopShortsEnabled;
+    @Expose @SerializedName("quickSkipShortsEnabled") private boolean mIsQuickSkipShortsEnabled;
+    @Expose @SerializedName("quickSkipShortsAltEnabled") private boolean mIsQuickSkipShortsAltEnabled;
+    @Expose @SerializedName("quickSkipVideosEnabled") private boolean mIsQuickSkipVideosEnabled;
+    @Expose @SerializedName("quickSkipVideosAltEnabled") private boolean mIsQuickSkipVideosAltEnabled;
+    @Expose @SerializedName("oculusQuestFixEnabled") private boolean mIsOculusQuestFixEnabled;
+    @Expose @SerializedName("audioFocusEnabled") private boolean mIsAudioFocusEnabled;
+    @Expose @SerializedName("networkErrorFixingDisabled") private boolean mIsNetworkErrorFixingDisabled;
+    @Expose @SerializedName("dontResizeVideoToFitDialogEnabled") private boolean mIsDontResizeVideoToFitDialogEnabled;
+    @Expose @SerializedName("suggestionsHorizontallyScrolled") private boolean mIsSuggestionsHorizontallyScrolled;
+    @Expose @SerializedName("queueRespectsPlaybackMode") private boolean mIsQueueRespectsPlaybackMode;
     private final Runnable mPersistDataInt = this::persistDataInt;
 
     private PlayerTweaksData(Context context) {
-        mPrefs = AppPrefs.instance(context);
+        mContext = context.getApplicationContext();
+        mFile = StoragePaths.settingsFile(mContext, SETTINGS_FILE);
         restoreData();
     }
 
@@ -614,11 +629,11 @@ public class PlayerTweaksData {
     }
 
     public boolean isFakeSniEnabled() {
-        return GlobalPreferences.instance(mPrefs.getContext()).isFakeSniEnabled();
+        return GlobalPreferences.instance(mContext).isFakeSniEnabled();
     }
 
     public void setFakeSniEnabled(boolean enable) {
-        GlobalPreferences.instance(mPrefs.getContext()).setFakeSniEnabled(enable);
+        GlobalPreferences.instance(mContext).setFakeSniEnabled(enable);
     }
 
     public boolean isNetworkErrorFixingDisabled() {
@@ -658,103 +673,90 @@ public class PlayerTweaksData {
     }
 
     private void restoreData() {
-        String data = mPrefs.getProfileData(VIDEO_PLAYER_TWEAKS_DATA);
+        loadDefaults();
 
-        String[] split = Helpers.splitData(data);
-
-        mIsAmlogicFixEnabled = Helpers.parseBoolean(split, 0, false);
-        mIsAmazonFrameDropFixEnabled = Helpers.parseBoolean(split, 1, false);
-        mIsSnapToVsyncDisabled = Helpers.parseBoolean(split, 2, false);
-        mIsProfileLevelCheckSkipped = Helpers.parseBoolean(split, 3, false);
-        mIsSWDecoderForced = Helpers.parseBoolean(split, 4, false);
-        mIsTextureViewEnabled = Helpers.parseBoolean(split, 5, false);
-        // Need to be enabled (?) on older version of ExoPlayer (e.g. 2.10.6).
-        // It's because there's no tweaks for modern devices.
-        mIsSetOutputSurfaceWorkaroundEnabled = Helpers.parseBoolean(split, 7, true);
-        mIsAudioSyncFixEnabled = Helpers.parseBoolean(split, 8, false);
-        mIsKeepFinishedActivityEnabled = Helpers.parseBoolean(split, 9, false);
-        mIsHlsStreamsForced = Helpers.parseBoolean(split, 10, false);
-        mIsPlaybackNotificationsDisabled = Helpers.parseBoolean(split, 11, false);
-        mIsTunneledPlaybackEnabled = Helpers.parseBoolean(split, 12, false);
-        mPlayerButtons = Helpers.parseInt(split, 13, PLAYER_BUTTON_DEFAULT);
-        // Buffering fix was there.
-        mIsAltPresetsEnabled = Helpers.parseBoolean(split, 15, false);
-        mIsRememberPositionOfShortVideosEnabled = Helpers.parseBoolean(split, 16, false);
-        mIsSuggestionsDisabled = Helpers.parseBoolean(split, 17, false);
-        mIsAvcOverVp9Preferred = Helpers.parseBoolean(split, 18, false);
-        mIsChatPlacedLeft = Helpers.parseBoolean(split, 19, false);
-        mIsRealChannelIconEnabled = Helpers.parseBoolean(split, 20, true);
-        mPixelRatio = Helpers.parseFloat(split, 21, 1.0f);
-        mIsQualityInfoBitrateEnabled = Helpers.parseBoolean(split, 22, false);
-        mIsSpeedButtonOldBehaviorEnabled = Helpers.parseBoolean(split, 23, false);
-        mIsButtonLongClickEnabled = Helpers.parseBoolean(split, 24, true);
-        mIsLongSpeedListEnabled = Helpers.parseBoolean(split, 25, true);
-        mPlayerDataSource = Helpers.parseInt(split, 26, Utils.skipCronet() ? PLAYER_DATA_SOURCE_DEFAULT : PLAYER_DATA_SOURCE_CRONET);
-        //mPlayerDataSource = Helpers.parseInt(split, 26, PLAYER_DATA_SOURCE_DEFAULT);
-        mUnlockAllFormats = Helpers.parseBoolean(split, 27, false);
-        mIsDashUrlStreamsForced = Helpers.parseBoolean(split, 28, false);
-        mIsSonyFrameDropFixEnabled = Helpers.parseBoolean(split, 29, false);
-        mIsBufferOnStreamsDisabled = Helpers.parseBoolean(split, 30, false);
-        // Cause severe garbage collector stuttering
-        mIsSectionPlaylistEnabled = Helpers.parseBoolean(split, 31, Utils.isEnoughRam());
-        mIsUIAnimationsEnabled = Helpers.parseBoolean(split, 34, false);
-        mIsLikesCounterEnabled = Helpers.parseBoolean(split, 35, true);
-        mIsChapterNotificationEnabled = Helpers.parseBoolean(split, 36, false);
-        mIsPlayerUiOnNextEnabled = Helpers.parseBoolean(split, 39, false);
-        mIsPlayerAutoVolumeEnabled = Helpers.parseBoolean(split, 40, true);
-        mIsSyncRowButtonIndexEnabled = Helpers.parseBoolean(split, 41, true);
-        mIsUnsafeAudioFormatsEnabled = Helpers.parseBoolean(split, 42, true);
-        //mIsHighBitrateFormatsEnabled = Helpers.parseBoolean(split, 43, false);
-        mIsLoopShortsEnabled = Helpers.parseBoolean(split, 44, true);
-        mIsQuickSkipShortsEnabled = Helpers.parseBoolean(split, 45, true);
-        mIsRememberPositionOfLiveVideosEnabled = Helpers.parseBoolean(split, 46, true);
-        mIsOculusQuestFixEnabled = Helpers.parseBoolean(split, 47, Utils.isOculusQuest());
-        // mPlayerDataSource was here
-        // Cronet is buffering too, unfortunately, so leave the default as a safest method (e.g. for "strtarmenia")
-        // mPlayerDataSource = Helpers.parseInt(split, 48, PLAYER_DATA_SOURCE_DEFAULT);
-        mIsExtraLongSpeedListEnabled = Helpers.parseBoolean(split, 49, false);
-        mIsQuickSkipVideosEnabled = Helpers.parseBoolean(split, 50, false);
-        mIsNetworkErrorFixingDisabled = Helpers.parseBoolean(split, 51, false);
-        mIsCommentsPlacedLeft = Helpers.parseBoolean(split, 52, false);
-        //mIsPersistentAntiBotFixEnabled = Helpers.parseBoolean(split, 53, false);
-        mIsAudioFocusEnabled = Helpers.parseBoolean(split, 54, true);
-        mIsDontResizeVideoToFitDialogEnabled = Helpers.parseBoolean(split, 55, false);
-        mIsSuggestionsHorizontallyScrolled = Helpers.parseBoolean(split, 56, false);
-        mIsQuickSkipShortsAltEnabled = Helpers.parseBoolean(split, 57, false);
-        mIsQuickSkipVideosAltEnabled = Helpers.parseBoolean(split, 58, false);
-        mIsAudioTimeStretchingEnabled = Helpers.parseBoolean(split, 59, true);
-        mIsQueueRespectsPlaybackMode = Helpers.parseBoolean(split, 60, false);
-        mIsReturnYouTubeDislikeEnabled = Helpers.parseBoolean(split, 61, false);
+        try {
+            JsonStore.readInto(mFile, this);
+        } catch (Exception | LinkageError e) {
+            Log.e(TAG, "restoreData: cannot parse stored data, using defaults: %s", e);
+            loadDefaults();
+        }
 
         updateDefaultValues();
+    }
+
+    private void loadDefaults() {
+        mIsAmlogicFixEnabled = false;
+        mIsAmazonFrameDropFixEnabled = false;
+        mIsSnapToVsyncDisabled = false;
+        mIsProfileLevelCheckSkipped = false;
+        mIsSWDecoderForced = false;
+        mIsTextureViewEnabled = false;
+        // Need to be enabled (?) on older version of ExoPlayer (e.g. 2.10.6).
+        // It's because there's no tweaks for modern devices.
+        mIsSetOutputSurfaceWorkaroundEnabled = true;
+        mIsAudioSyncFixEnabled = false;
+        mIsKeepFinishedActivityEnabled = false;
+        mIsHlsStreamsForced = false;
+        mIsPlaybackNotificationsDisabled = false;
+        mIsTunneledPlaybackEnabled = false;
+        mPlayerButtons = PLAYER_BUTTON_DEFAULT;
+        mIsAltPresetsEnabled = false;
+        mIsRememberPositionOfShortVideosEnabled = false;
+        mIsSuggestionsDisabled = false;
+        mIsAvcOverVp9Preferred = false;
+        mIsChatPlacedLeft = false;
+        mIsRealChannelIconEnabled = true;
+        mPixelRatio = 1.0f;
+        mIsQualityInfoBitrateEnabled = false;
+        mIsSpeedButtonOldBehaviorEnabled = false;
+        mIsButtonLongClickEnabled = true;
+        mIsLongSpeedListEnabled = true;
+        mPlayerDataSource = Utils.skipCronet() ? PLAYER_DATA_SOURCE_DEFAULT : PLAYER_DATA_SOURCE_CRONET;
+        mUnlockAllFormats = false;
+        mIsDashUrlStreamsForced = false;
+        mIsSonyFrameDropFixEnabled = false;
+        mIsBufferOnStreamsDisabled = false;
+        mIsSectionPlaylistEnabled = Utils.isEnoughRam(); // Cause severe garbage collector stuttering
+        mIsUIAnimationsEnabled = false;
+        mIsLikesCounterEnabled = true;
+        mIsChapterNotificationEnabled = false;
+        mIsPlayerUiOnNextEnabled = false;
+        mIsPlayerAutoVolumeEnabled = true;
+        mIsSyncRowButtonIndexEnabled = true;
+        mIsUnsafeAudioFormatsEnabled = true;
+        mIsLoopShortsEnabled = true;
+        mIsQuickSkipShortsEnabled = true;
+        mIsRememberPositionOfLiveVideosEnabled = true;
+        mIsOculusQuestFixEnabled = Utils.isOculusQuest();
+        mIsExtraLongSpeedListEnabled = false;
+        mIsQuickSkipVideosEnabled = false;
+        mIsNetworkErrorFixingDisabled = false;
+        mIsCommentsPlacedLeft = false;
+        mIsAudioFocusEnabled = true;
+        mIsDontResizeVideoToFitDialogEnabled = false;
+        mIsSuggestionsHorizontallyScrolled = false;
+        mIsQuickSkipShortsAltEnabled = false;
+        mIsQuickSkipVideosAltEnabled = false;
+        mIsAudioTimeStretchingEnabled = true;
+        mIsQueueRespectsPlaybackMode = false;
+        mIsReturnYouTubeDislikeEnabled = false;
     }
 
     public void persistNow() {
         Utils.post(mPersistDataInt);
     }
 
+    public void persistNowSync() {
+        persistDataInt();
+    }
+
     private void persistData() {
         Utils.postDelayed(mPersistDataInt, 10_000);
     }
 
-    private void persistDataInt() {
-        mPrefs.setProfileData(VIDEO_PLAYER_TWEAKS_DATA, Helpers.mergeData(
-                mIsAmlogicFixEnabled, mIsAmazonFrameDropFixEnabled, mIsSnapToVsyncDisabled,
-                mIsProfileLevelCheckSkipped, mIsSWDecoderForced, mIsTextureViewEnabled,
-                null, mIsSetOutputSurfaceWorkaroundEnabled, mIsAudioSyncFixEnabled, mIsKeepFinishedActivityEnabled, mIsHlsStreamsForced,
-                mIsPlaybackNotificationsDisabled, mIsTunneledPlaybackEnabled, mPlayerButtons,
-                null, mIsAltPresetsEnabled, mIsRememberPositionOfShortVideosEnabled, mIsSuggestionsDisabled,
-                mIsAvcOverVp9Preferred, mIsChatPlacedLeft, mIsRealChannelIconEnabled, mPixelRatio, mIsQualityInfoBitrateEnabled,
-                mIsSpeedButtonOldBehaviorEnabled, mIsButtonLongClickEnabled, mIsLongSpeedListEnabled, mPlayerDataSource, mUnlockAllFormats,
-                mIsDashUrlStreamsForced, mIsSonyFrameDropFixEnabled, mIsBufferOnStreamsDisabled, mIsSectionPlaylistEnabled,
-                null, null, mIsUIAnimationsEnabled, mIsLikesCounterEnabled, mIsChapterNotificationEnabled,
-                null, null, mIsPlayerUiOnNextEnabled, mIsPlayerAutoVolumeEnabled, mIsSyncRowButtonIndexEnabled,
-                mIsUnsafeAudioFormatsEnabled, null, mIsLoopShortsEnabled, mIsQuickSkipShortsEnabled, mIsRememberPositionOfLiveVideosEnabled,
-                mIsOculusQuestFixEnabled, null, mIsExtraLongSpeedListEnabled, mIsQuickSkipVideosEnabled, mIsNetworkErrorFixingDisabled, mIsCommentsPlacedLeft,
-                null, mIsAudioFocusEnabled, mIsDontResizeVideoToFitDialogEnabled, mIsSuggestionsHorizontallyScrolled,
-                mIsQuickSkipShortsAltEnabled, mIsQuickSkipVideosAltEnabled, mIsAudioTimeStretchingEnabled, mIsQueueRespectsPlaybackMode,
-                mIsReturnYouTubeDislikeEnabled
-                ));
+    private synchronized void persistDataInt() {
+        JsonStore.writeJson(mFile, this);
     }
 
     private void updateDefaultValues() {

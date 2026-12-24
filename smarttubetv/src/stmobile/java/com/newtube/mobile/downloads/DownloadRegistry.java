@@ -7,19 +7,10 @@ import android.util.Log;
 
 import androidx.annotation.Nullable;
 
-import org.json.JSONArray;
-import org.json.JSONException;
-import org.json.JSONObject;
+import com.liskovsoft.sharedutils.storage.JsonUtils;
+import com.liskovsoft.sharedutils.storage.StoragePaths;
 
 import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.OutputStreamWriter;
-import java.io.Writer;
-import java.nio.charset.StandardCharsets;
-import java.io.FileInputStream;
-import java.io.ByteArrayOutputStream;
-import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -27,7 +18,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * The process-wide list of downloads, persisted as one JSON file under the app's files dir.
+ * The process-wide list of downloads, persisted in the downloads SQLite registry
+ * ({@code files/downloads/registry.db}, outside the backup).
  *
  * <p>Everything the Downloads screen and the notification show comes from here; the service
  * mutates items and calls {@link #notifyChanged}. Listeners are always called on the main
@@ -39,7 +31,6 @@ import java.util.concurrent.Executors;
  */
 public final class DownloadRegistry {
     private static final String TAG = DownloadRegistry.class.getSimpleName();
-    private static final String FILE_NAME = "registry.json";
 
     public interface Listener {
         void onDownloadsChanged();
@@ -48,6 +39,7 @@ public final class DownloadRegistry {
     private static volatile DownloadRegistry sInstance;
 
     private final Context mContext;
+    private final DownloadsDatabase mDatabase;
     private final List<DownloadItem> mItems = new ArrayList<>();
     private final List<Listener> mListeners = new CopyOnWriteArrayList<>();
     private final ExecutorService mWriter = Executors.newSingleThreadExecutor(r -> {
@@ -72,11 +64,12 @@ public final class DownloadRegistry {
 
     private DownloadRegistry(Context context) {
         mContext = context;
+        mDatabase = new DownloadsDatabase(context);
         load();
     }
 
     public static File dir(Context context) {
-        File dir = new File(context.getFilesDir(), "downloads");
+        File dir = StoragePaths.downloadsDir(context);
         //noinspection ResultOfMethodCallIgnored
         dir.mkdirs();
         return dir;
@@ -199,24 +192,13 @@ public final class DownloadRegistry {
     // Persistence
     // ---------------------------------------------------------------------------------
 
-    private File file() {
-        return new File(dir(mContext), FILE_NAME);
-    }
-
     private void load() {
-        File file = file();
-        if (!file.exists()) {
-            return;
-        }
-
         try {
-            String text = readAll(file);
-            JSONArray array = new JSONObject(text).optJSONArray("items");
-            if (array == null) {
-                return;
-            }
-            for (int i = 0; i < array.length(); i++) {
-                DownloadItem item = DownloadItem.fromJson(array.getJSONObject(i));
+            for (String json : mDatabase.loadAll()) {
+                DownloadItem item = JsonUtils.fromJson(json, DownloadItem.class);
+                if (item == null || item.id == null || item.videoId == null) {
+                    continue;
+                }
                 if (item.state == DownloadItem.STATE_DOWNLOADING || item.state == DownloadItem.STATE_PROCESSING
                         || item.state == DownloadItem.STATE_QUEUED) {
                     // Interrupted by a process death: nothing is running it any more.
@@ -225,50 +207,26 @@ public final class DownloadRegistry {
                 }
                 mItems.add(item);
             }
-        } catch (IOException | JSONException | RuntimeException e) {
+        } catch (RuntimeException e) {
             Log.e(TAG, "registry unreadable, starting empty: " + e);
         }
     }
 
-    private static String readAll(File file) throws IOException {
-        try (InputStream in = new FileInputStream(file)) {
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            byte[] buf = new byte[8192];
-            int n;
-            while ((n = in.read(buf)) > 0) {
-                out.write(buf, 0, n);
-            }
-            return new String(out.toByteArray(), StandardCharsets.UTF_8);
-        }
-    }
-
     private void persist() {
-        final String snapshot;
-        try {
-            JSONArray array = new JSONArray();
-            synchronized (this) {
+        final List<String> ids = new ArrayList<>();
+        final List<String> jsons = new ArrayList<>();
+        synchronized (this) {
+            try {
                 for (DownloadItem item : mItems) {
-                    array.put(item.toJson());
+                    ids.add(item.id);
+                    jsons.add(JsonUtils.toJson(item));
                 }
-            }
-            snapshot = new JSONObject().put("items", array).toString();
-        } catch (JSONException e) {
-            Log.e(TAG, "registry not persisted: " + e);
-            return;
-        }
-
-        mWriter.execute(() -> {
-            File target = file();
-            File tmp = new File(target.getParentFile(), FILE_NAME + ".tmp");
-            try (Writer writer = new OutputStreamWriter(new FileOutputStream(tmp), StandardCharsets.UTF_8)) {
-                writer.write(snapshot);
-            } catch (IOException e) {
-                Log.e(TAG, "registry write failed: " + e);
+            } catch (RuntimeException e) {
+                Log.e(TAG, "registry not persisted: " + e);
                 return;
             }
-            if (!tmp.renameTo(target)) {
-                Log.e(TAG, "registry rename failed");
-            }
-        });
+        }
+
+        mWriter.execute(() -> mDatabase.replaceAll(ids, jsons));
     }
 }

@@ -4,15 +4,10 @@ import android.content.Context;
 
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
+import com.liskovsoft.sharedutils.storage.JsonUtils;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
 
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.OutputStreamWriter;
-import java.io.Writer;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -43,7 +38,6 @@ public final class FeedCache {
     private static final String TAG = FeedCache.class.getSimpleName();
     /** Disk cap: a couple of screenfuls — enough to kill the skeleton, cheap to parse. */
     private static final int MAX_PERSISTED_PER_SECTION = 40;
-    private static final String SNAPSHOT_DIR = "feed_snapshots";
     private static final Map<Integer, List<Video>> sSnapshots = new HashMap<>();
     /**
      * Video.group is a WeakReference (upstream memory-leak fix) and the adapter holds only
@@ -175,15 +169,8 @@ public final class FeedCache {
         if (context == null) {
             return;
         }
-        Thread cleaner = new Thread(() -> {
-            File[] files = snapshotDir(context).listFiles();
-            if (files != null) {
-                for (File file : files) {
-                    //noinspection ResultOfMethodCallIgnored
-                    file.delete();
-                }
-            }
-        }, "FeedSnapshotCleaner");
+        Thread cleaner = new Thread(() -> CacheDatabase.instance(context).clearFeedSnapshots(),
+                "FeedSnapshotCleaner");
         cleaner.setDaemon(true);
         cleaner.start();
     }
@@ -193,23 +180,10 @@ public final class FeedCache {
         if (context == null || videos.isEmpty()) {
             return;
         }
-        File dir = snapshotDir(context);
-        if (!dir.isDirectory() && !dir.mkdirs()) {
-            return;
-        }
-        File tmp = new File(dir, sectionId + ".tmp");
-        File target = new File(dir, sectionId + ".snap");
-        try (Writer out = new OutputStreamWriter(new FileOutputStream(tmp), StandardCharsets.UTF_8)) {
-            out.write(Helpers.mergeList(videos)); // one Video.toString per item, %AR%-joined
-        } catch (IOException | RuntimeException e) {
+        try {
+            CacheDatabase.instance(context).saveFeedSnapshot(sectionId, JsonUtils.toJson(new ArrayList<>(videos)));
+        } catch (RuntimeException e) {
             Log.d(TAG, "Snapshot write failed for section %s: %s", sectionId, e.getMessage());
-            //noinspection ResultOfMethodCallIgnored
-            tmp.delete();
-            return;
-        }
-        if (!tmp.renameTo(target)) {
-            //noinspection ResultOfMethodCallIgnored
-            tmp.delete();
         }
     }
 
@@ -218,41 +192,25 @@ public final class FeedCache {
         if (context == null) {
             return null;
         }
-        File file = new File(snapshotDir(context), sectionId + ".snap");
-        if (!file.isFile()) {
-            return null;
-        }
         try {
-            byte[] raw = new byte[(int) file.length()];
-            try (java.io.FileInputStream in = new java.io.FileInputStream(file)) {
-                int off = 0;
-                while (off < raw.length) {
-                    int read = in.read(raw, off, raw.length - off);
-                    if (read < 0) {
-                        break;
-                    }
-                    off += read;
-                }
+            String content = CacheDatabase.instance(context).loadFeedSnapshot(sectionId);
+            if (content == null || content.isEmpty()) {
+                return null;
             }
-            String content = new String(raw, StandardCharsets.UTF_8);
+            List<Video> restored = JsonUtils.fromJsonList(content, Video.class);
             List<Video> result = new ArrayList<>();
-            for (String spec : Helpers.splitArray(content)) {
-                Video video = Video.fromString(spec);
-                // Feed cards are videos/playlists/channels; an all-null husk means corruption.
-                if (video != null && (video.videoId != null || video.playlistId != null || video.channelId != null)) {
-                    result.add(video);
+            if (restored != null) {
+                for (Video video : restored) {
+                    // Feed cards are videos/playlists/channels; an all-null husk means corruption.
+                    if (video != null && (video.videoId != null || video.playlistId != null || video.channelId != null)) {
+                        result.add(video);
+                    }
                 }
             }
             return result;
-        } catch (IOException | RuntimeException e) {
+        } catch (RuntimeException e) {
             Log.d(TAG, "Snapshot read failed for section %s: %s", sectionId, e.getMessage());
-            //noinspection ResultOfMethodCallIgnored
-            file.delete();
             return null;
         }
-    }
-
-    private static File snapshotDir(Context context) {
-        return new File(context.getFilesDir(), SNAPSHOT_DIR);
     }
 }

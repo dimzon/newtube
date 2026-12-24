@@ -4,7 +4,14 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.os.Build;
 
+import androidx.annotation.Keep;
+
+import com.google.gson.annotations.Expose;
+import com.google.gson.annotations.SerializedName;
 import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.sharedutils.mylogger.Log;
+import com.liskovsoft.sharedutils.storage.JsonStore;
+import com.liskovsoft.sharedutils.storage.StoragePaths;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.providers.ContextMenuManager;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.dialogs.menu.providers.ContextMenuProvider;
@@ -12,12 +19,15 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.common.DataChangeBase;
 import com.liskovsoft.smartyoutubetv2.common.utils.ClickbaitRemover;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+@Keep
 public class MainUIData extends DataChangeBase {
-    private static final String MAIN_UI_DATA = "main_ui_data2";
+    private static final String TAG = MainUIData.class.getSimpleName();
+    private static final String SETTINGS_FILE = "main_ui.json";
     public static final int CARD_PREVIEW_DISABLED = 0;
     public static final int CARD_PREVIEW_MUTED = 1;
     public static final int CARD_PREVIEW_FULL = 2;
@@ -98,35 +108,82 @@ public class MainUIData extends DataChangeBase {
     @SuppressLint("StaticFieldLeak")
     private static MainUIData sInstance;
     private final Context mContext;
-    private final AppPrefs mPrefs;
+    private final File mFile;
+    @Expose
+    @SerializedName("schema")
+    private int mSchema = 1;
+    @Expose
+    @SerializedName("cardMultilineTitleEnabled")
     private boolean mIsCardMultilineTitleEnabled;
+    @Expose
+    @SerializedName("cardMultilineSubtitleEnabled")
     private boolean mIsCardMultilineSubtitleEnabled;
+    @Expose
+    @SerializedName("cardTextAutoScrollEnabled")
     private boolean mIsCardTextAutoScrollEnabled;
+    @Expose
+    @SerializedName("cardTitleLinesNum")
     private int mCardTitleLinesNum;
+    @Expose
+    @SerializedName("uiScale")
     private float mUIScale;
+    @Expose
+    @SerializedName("videoGridScale")
     private float mVideoGridScale;
     private final List<ColorScheme> mColorSchemes = new ArrayList<>();
+    @Expose
+    @SerializedName("colorSchemeIndex")
     private int mColorSchemeIndex;
+    @Expose
+    @SerializedName("channelCategorySorting")
     private int mChannelCategorySorting;
+    @Expose
+    @SerializedName("playlistsStyle")
     private int mPlaylistsStyle;
+    @Expose
+    @SerializedName("uploadsOldLookEnabled")
     private boolean mIsUploadsOldLookEnabled;
+    @Expose
+    @SerializedName("uploadsAutoLoadEnabled")
     private boolean mIsUploadsAutoLoadEnabled;
+    @Expose
+    @SerializedName("cardTextScrollSpeed")
     private float mCardTextScrollSpeed;
+    @Expose
+    @SerializedName("menuItems")
     private long mMenuItems;
+    @Expose
+    @SerializedName("topButtons")
     private int mTopButtons;
+    @Expose
+    @SerializedName("thumbQuality")
     private int mThumbQuality;
+    @Expose
+    @SerializedName("menuItemsOrdered")
     private List<Long> mMenuItemsOrdered;
+    @Expose
+    @SerializedName("channelsFilterEnabled")
     private boolean mIsChannelsFilterEnabled;
+    @Expose
+    @SerializedName("channelSearchBarEnabled")
     private boolean mIsChannelSearchBarEnabled;
+    @Expose
+    @SerializedName("pinnedChannelRowsEnabled")
     private boolean mIsPinnedChannelRowsEnabled;
+    @Expose
+    @SerializedName("cardPreviewType")
     private int mCardPreviewType;
     private final Runnable mPersistStateInt = this::persistStateInt;
+    @Expose
+    @SerializedName("unlocalizedTitlesEnabled")
     private boolean mIsUnlocalizedTitlesEnabled;
+    @Expose
+    @SerializedName("uiTweaks")
     private long mUiTweaks;
 
     private MainUIData(Context context) {
         mContext = context;
-        mPrefs = AppPrefs.instance(context);
+        mFile = StoragePaths.settingsFile(mContext, SETTINGS_FILE);
         initColorSchemes();
         restoreState();
     }
@@ -462,34 +519,18 @@ public class MainUIData extends DataChangeBase {
     }
 
     private void restoreState() {
-        String data = mPrefs.getProfileData(MAIN_UI_DATA);
+        loadDefaults();
 
-        String[] split = Helpers.splitData(data);
+        try {
+            JsonStore.readInto(mFile, this);
+        } catch (Exception | LinkageError e) {
+            Log.e(TAG, "restoreState: cannot parse stored data, using defaults: %s", e);
+            loadDefaults();
+        }
 
-        //mIsCardAnimatedPreviewsEnabled = Helpers.parseBoolean(split, 0, true);
-        mVideoGridScale = Helpers.parseFloat(split, 1, 1.0f); // 4 cards in a row
-        mUIScale = Helpers.parseFloat(split, 2, 1.0f);
-        mColorSchemeIndex = Helpers.parseInt(split, 3, 1);
-        mIsCardMultilineTitleEnabled = Helpers.parseBoolean(split, 4, true);
-        mChannelCategorySorting = Helpers.parseInt(split, 5, CHANNEL_SORTING_LAST_VIEWED);
-        mPlaylistsStyle = Helpers.parseInt(split, 6, PLAYLISTS_STYLE_GRID);
-        mCardTitleLinesNum = Helpers.parseInt(split, 7, 1);
-        mIsCardTextAutoScrollEnabled = Helpers.parseBoolean(split, 8, true);
-        mIsUploadsOldLookEnabled = Helpers.parseBoolean(split, 9, false);
-        mIsUploadsAutoLoadEnabled = Helpers.parseBoolean(split, 10, true);
-        mCardTextScrollSpeed = Helpers.parseFloat(split, 11, 2);
-        mMenuItems = Helpers.parseLong(split, 12, MENU_ITEM_DEFAULT);
-        mTopButtons = Helpers.parseInt(split, 13, TOP_BUTTON_DEFAULT);
-        // 14
-        mThumbQuality = Helpers.parseInt(split, 15, ClickbaitRemover.THUMB_QUALITY_DEFAULT);
-        mIsCardMultilineSubtitleEnabled = Helpers.parseBoolean(split, 16, true);
-        mMenuItemsOrdered = Helpers.parseLongList(split, 17);
-        mIsChannelsFilterEnabled = Helpers.parseBoolean(split, 18, true);
-        mIsChannelSearchBarEnabled = Helpers.parseBoolean(split, 19, true);
-        mIsPinnedChannelRowsEnabled = Helpers.parseBoolean(split, 20, true);
-        mCardPreviewType = Helpers.parseInt(split, 21, CARD_PREVIEW_DISABLED);
-        mIsUnlocalizedTitlesEnabled = Helpers.parseBoolean(split, 22, false);
-        mUiTweaks = Helpers.parseLong(split, 23, UI_TWEAK_DEFAULT);
+        if (mMenuItemsOrdered == null) {
+            mMenuItemsOrdered = new ArrayList<>();
+        }
 
         int idx = -1;
         for (Long menuItem : MENU_ITEM_DEFAULT_ORDER) {
@@ -517,12 +558,41 @@ public class MainUIData extends DataChangeBase {
         if (mColorSchemes.size() <= mColorSchemeIndex) {
             mColorSchemeIndex = mColorSchemes.size() - 1;
         }
-        
+
         updateDefaultValues();
+    }
+
+    private void loadDefaults() {
+        mVideoGridScale = 1.0f; // 4 cards in a row
+        mUIScale = 1.0f;
+        mColorSchemeIndex = 1;
+        mIsCardMultilineTitleEnabled = true;
+        mChannelCategorySorting = CHANNEL_SORTING_LAST_VIEWED;
+        mPlaylistsStyle = PLAYLISTS_STYLE_GRID;
+        mCardTitleLinesNum = 1;
+        mIsCardTextAutoScrollEnabled = true;
+        mIsUploadsOldLookEnabled = false;
+        mIsUploadsAutoLoadEnabled = true;
+        mCardTextScrollSpeed = 2;
+        mMenuItems = MENU_ITEM_DEFAULT;
+        mTopButtons = TOP_BUTTON_DEFAULT;
+        mThumbQuality = ClickbaitRemover.THUMB_QUALITY_DEFAULT;
+        mIsCardMultilineSubtitleEnabled = true;
+        mMenuItemsOrdered = new ArrayList<>();
+        mIsChannelsFilterEnabled = true;
+        mIsChannelSearchBarEnabled = true;
+        mIsPinnedChannelRowsEnabled = true;
+        mCardPreviewType = CARD_PREVIEW_DISABLED;
+        mIsUnlocalizedTitlesEnabled = false;
+        mUiTweaks = UI_TWEAK_DEFAULT;
     }
 
     public void persistNow() {
         Utils.post(mPersistStateInt);
+    }
+
+    public void persistNowSync() {
+        persistStateInt();
     }
 
     private void persistState() {
@@ -530,14 +600,8 @@ public class MainUIData extends DataChangeBase {
         Utils.postDelayed(mPersistStateInt, 10_000);
     }
 
-    private void persistStateInt() {
-        mPrefs.setProfileData(MAIN_UI_DATA, Helpers.mergeData(null,
-                mVideoGridScale, mUIScale, mColorSchemeIndex, mIsCardMultilineTitleEnabled,
-                mChannelCategorySorting, mPlaylistsStyle, mCardTitleLinesNum, mIsCardTextAutoScrollEnabled,
-                mIsUploadsOldLookEnabled, mIsUploadsAutoLoadEnabled, mCardTextScrollSpeed, mMenuItems, mTopButtons,
-                null, mThumbQuality, mIsCardMultilineSubtitleEnabled, Helpers.mergeList(mMenuItemsOrdered),
-                mIsChannelsFilterEnabled, mIsChannelSearchBarEnabled, mIsPinnedChannelRowsEnabled, mCardPreviewType,
-                mIsUnlocalizedTitlesEnabled, mUiTweaks));
+    private synchronized void persistStateInt() {
+        JsonStore.writeJson(mFile, this);
     }
 
     public static class ColorScheme {

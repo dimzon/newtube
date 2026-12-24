@@ -1,7 +1,11 @@
 package com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers;
 
+import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
+
+import com.google.gson.annotations.Expose;
+import com.google.gson.annotations.SerializedName;
 import com.liskovsoft.mediaserviceinterfaces.MediaItemService;
 import com.liskovsoft.mediaserviceinterfaces.ServiceManager;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemMetadata;
@@ -42,8 +46,13 @@ public class SponsorBlockController extends BasePlayerController {
     private Observable<List<SponsorSegment>> mCachedSegmentsAction;
     private String mVideoId;
 
+    @Keep
     public static class SegmentAction {
+        @Expose
+        @SerializedName("segmentCategory")
         public String segmentCategory;
+        @Expose
+        @SerializedName("actionType")
         public int actionType;
 
         public static SegmentAction from(String spec) {

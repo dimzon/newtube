@@ -21,6 +21,7 @@ import android.telephony.TelephonyManager;
 
 import com.liskovsoft.smartyoutubetv2.common.misc.NetPath;
 
+import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
@@ -43,6 +44,14 @@ public class MediaPathRoutingTest {
 
     private final Context mContext = RuntimeEnvironment.getApplication();
 
+    @Before
+    public void clearStoredState() {
+        com.newtube.mobile.ui.common.CacheDatabase cache =
+                com.newtube.mobile.ui.common.CacheDatabase.instance(mContext);
+        cache.removeValue("media_path_verdicts");
+        cache.removeValue("media_path_last_off");
+    }
+
     @Test
     public void aVerdictIsWrittenToTheNetworkPrefsAndReadByTheNextProcess() {
         android.provider.Settings.Global.putInt(mContext.getContentResolver(),
@@ -53,8 +62,8 @@ public class MediaPathRoutingTest {
         first.load();
         first.observe(CRONET_STALL, CELL, CJOL, "okhttp-answered");
 
-        String stored = mContext.getSharedPreferences(Media3SourceFactory.NETWORK_PREFS_NAME,
-                Context.MODE_PRIVATE).getString("media_path_verdicts", null);
+        String stored = com.newtube.mobile.ui.common.CacheDatabase.instance(mContext)
+                .getValue("media_path_verdicts");
         assertNotNull(stored);
         assertTrue(stored.startsWith("v4,5,"));
         assertTrue(stored.contains("\n" + MOVISTAR + ",cronet-stall,"));
@@ -78,10 +87,10 @@ public class MediaPathRoutingTest {
         first.observe(V6_STALL, CELL, CJOL, "v6-handshake-stall");
         first.clear(V6_STALL, CELL, "test-clear");
 
-        android.content.SharedPreferences prefs = mContext.getSharedPreferences(
-                Media3SourceFactory.NETWORK_PREFS_NAME, Context.MODE_PRIVATE);
-        assertNull(prefs.getString("media_path_verdicts", null));
-        String note = prefs.getString("media_path_last_off", null);
+        com.newtube.mobile.ui.common.CacheDatabase cache =
+                com.newtube.mobile.ui.common.CacheDatabase.instance(mContext);
+        assertNull(cache.getValue("media_path_verdicts"));
+        String note = cache.getValue("media_path_last_off");
         assertNotNull(note);
         assertTrue(note, note.endsWith(",v6-stall,carrier,1,test-clear"));
     }

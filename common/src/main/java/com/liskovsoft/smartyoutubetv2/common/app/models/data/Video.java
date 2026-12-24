@@ -3,9 +3,12 @@ package com.liskovsoft.smartyoutubetv2.common.app.models.data;
 import android.content.Context;
 import android.text.TextUtils;
 
+import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.google.gson.annotations.Expose;
+import com.google.gson.annotations.SerializedName;
 import com.liskovsoft.mediaserviceinterfaces.data.ItemGroup;
 import com.liskovsoft.mediaserviceinterfaces.data.ChapterItem;
 import com.liskovsoft.mediaserviceinterfaces.data.DislikeData;
@@ -32,34 +35,69 @@ import java.util.List;
 /**
  * Video is an object that holds the various metadata associated with a single video.
  */
+@Keep
 public final class Video {
     public static final String PLAYLIST_LIKED_MUSIC = "LM";
     public static final String TERTIARY_TEXT_DELIM = "•";
     public static final long MAX_LIVE_DURATION_MS = 24 * 60 * 60 * 1_000;
     private static final int MAX_AUTHOR_LENGTH_CHARS = 20;
     private static final float RESTORE_POSITION_PERCENTS = 10; // min value for immediately closed videos
+    @Expose
+    @SerializedName("id")
     public int id;
+    @Expose
+    @SerializedName("title")
     public String title;
     public String deArrowTitle; // DeArrow's crowd-sourced title (wins over everything)
     public String unlocalizedTitle; // NEWTUBE(#45): the uploader's title, untranslated (Original titles)
+    @Expose
+    @SerializedName("secondTitle")
     public CharSequence secondTitle;
+    @Expose
+    @SerializedName("metadataTitle")
     private String metadataTitle;
+    @Expose
+    @SerializedName("metadataSecondTitle")
     private CharSequence metadataSecondTitle;
     public String description;
+    @Expose
+    @SerializedName("category")
     public String category;
+    @Expose
+    @SerializedName("itemType")
     public int itemType = -1;
+    @Expose
+    @SerializedName("channelId")
     public String channelId;
+    @Expose
+    @SerializedName("videoId")
     public String videoId;
+    @Expose
+    @SerializedName("playlistId")
     public String playlistId;
     public int playlistIndex = -1;
+    @Expose
+    @SerializedName("playlistParams")
     public String playlistParams;
+    @Expose
+    @SerializedName("reloadPageKey")
     public String reloadPageKey;
+    @Expose
+    @SerializedName("bgImageUrl")
     public String bgImageUrl;
+    @Expose
+    @SerializedName("cardImageUrl")
     public String cardImageUrl;
     public String altCardImageUrl;
     public String author;
+    @Expose
+    @SerializedName("badge")
     public String badge;
+    @Expose
+    @SerializedName("previewUrl")
     public String previewUrl;
+    @Expose
+    @SerializedName("percentWatched")
     public float percentWatched = -1;
     public int startTimeSeconds;
     public MediaItem mediaItem;
@@ -67,6 +105,8 @@ public final class Video {
     public MediaItem shuffleMediaItem;
     public PlaylistInfo playlistInfo;
     public boolean hasNewContent;
+    @Expose
+    @SerializedName("isLive")
     public boolean isLive;
     public boolean isUpcoming;
     public boolean isUnplayable;
@@ -78,7 +118,11 @@ public final class Video {
     public String clickTrackingParams;
     public boolean isSynced;
     public final long timestamp = System.currentTimeMillis();
+    @Expose
+    @SerializedName("sectionId")
     public int sectionId = -1;
+    @Expose
+    @SerializedName("channelGroupId")
     public String channelGroupId;
     public long startTimeMs;
     public long pendingPosMs;
@@ -102,6 +146,8 @@ public final class Video {
     public boolean unlocalizedTitleProcessed;
     public boolean isLiveEnd;
     public boolean isShuffled;
+    @Expose
+    @SerializedName("searchQuery")
     public String searchQuery;
     /**
      * NEWTUBE(downloads): a file on this device (content:// or file://) that plays instead of the

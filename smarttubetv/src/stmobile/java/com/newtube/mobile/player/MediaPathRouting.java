@@ -1,7 +1,6 @@
 package com.newtube.mobile.player;
 
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.os.SystemClock;
 import android.provider.Settings;
 
@@ -13,6 +12,7 @@ import com.liskovsoft.sharedutils.okhttp.OkHttpManager;
 import com.liskovsoft.smartyoutubetv2.common.misc.NetPath;
 import com.liskovsoft.smartyoutubetv2.tv.BuildConfig;
 import com.liskovsoft.youtubeapi.common.helpers.MediaHostPreconnect;
+import com.newtube.mobile.ui.common.CacheDatabase;
 
 import java.io.IOException;
 import java.net.Inet6Address;
@@ -328,34 +328,32 @@ final class MediaPathRouting {
         @Nullable
         @Override
         public String load() {
-            SharedPreferences prefs = prefs();
-            return prefs != null ? prefs.getString(KEY_VERDICTS, null) : null;
+            Context context = mContext;
+            return context != null ? CacheDatabase.instance(context).getValue(KEY_VERDICTS) : null;
         }
 
         @Override
         public void save(@Nullable String snapshot, @Nullable String lastOff) {
-            SharedPreferences prefs = prefs();
-            if (prefs == null) {
+            Context context = mContext;
+            if (context == null) {
                 return;
             }
-            // One editor: the verdicts and the removal breadcrumb land on disk together.
-            SharedPreferences.Editor editor = prefs.edit();
+            CacheDatabase cache = CacheDatabase.instance(context);
             if (snapshot == null) {
-                editor.remove(KEY_VERDICTS);
+                cache.removeValue(KEY_VERDICTS);
             } else {
-                editor.putString(KEY_VERDICTS, snapshot);
+                cache.putValue(KEY_VERDICTS, snapshot);
             }
             if (lastOff != null) {
-                editor.putString(KEY_LAST_OFF, lastOff);
+                cache.putValue(KEY_LAST_OFF, lastOff);
             }
-            editor.apply();
         }
 
         @Nullable
         @Override
         public String loadLastOff() {
-            SharedPreferences prefs = prefs();
-            return prefs != null ? prefs.getString(KEY_LAST_OFF, null) : null;
+            Context context = mContext;
+            return context != null ? CacheDatabase.instance(context).getValue(KEY_LAST_OFF) : null;
         }
 
         /**
@@ -380,14 +378,6 @@ final class MediaPathRouting {
                     mScopes.remove(entry.getKey());
                 }
             }
-        }
-
-        @Nullable
-        private SharedPreferences prefs() {
-            Context context = mContext;
-            // The bandwidth-seed file: already loaded by the time the first source is built.
-            return context != null ? context.getSharedPreferences(
-                    Media3SourceFactory.NETWORK_PREFS_NAME, Context.MODE_PRIVATE) : null;
         }
 
         @Override

@@ -2,15 +2,20 @@ package com.liskovsoft.smartyoutubetv2.common.prefs;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.os.Build;
 import android.os.Build.VERSION;
 
+import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 
+import com.google.gson.annotations.Expose;
+import com.google.gson.annotations.SerializedName;
 import com.liskovsoft.sharedutils.helpers.DeviceHelpers;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.sharedutils.locale.LocaleUtility;
+import com.liskovsoft.sharedutils.mylogger.Log;
+import com.liskovsoft.sharedutils.storage.JsonStore;
+import com.liskovsoft.sharedutils.storage.StoragePaths;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.QueuePlaybackMode;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerEngine;
@@ -22,17 +27,16 @@ import com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.track.MediaTrack
 import com.liskovsoft.smartyoutubetv2.common.prefs.common.DataChangeBase;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+@Keep
 public class PlayerData extends DataChangeBase implements PlayerConstants {
-    private static final String VIDEO_PLAYER_DATA = "video_player_data";
-    /** NEWTUBE(buffer-knob): the mobile player's own small prefs file (Media3PlayerInitializer). */
-    public static final String NEWTUBE_PLAYER_PREFS = "newtube_player";
-    /** NEWTUBE(buffer-knob): set once the user picks a "Video buffer" value; see {@link #setVideoBufferTypeByUser}. */
-    public static final String KEY_BUFFER_USER_CHOSEN = "buffer_user_chosen";
+    private static final String TAG = PlayerData.class.getSimpleName();
+    private static final String SETTINGS_FILE = "player.json";
     public static final int OK_ONLY_UI = 0;
     public static final int OK_UI_AND_PAUSE = 1;
     public static final int OK_ONLY_PAUSE = 2;
@@ -54,93 +58,94 @@ public class PlayerData extends DataChangeBase implements PlayerConstants {
     // TV never sets this -> TV keeps its original fixed default byte-for-byte. Only affects the DEFAULT
     // (unset) value; a resolution the user explicitly picks is still persisted and honored.
     private static boolean sDefaultVideoFormatMax1080;
-    private final AppPrefs mPrefs;
-    private int mOKButtonBehavior;
-    private int mUiHideTimeoutSec;
-    private boolean mIsSeekConfirmPauseEnabled;
-    private boolean mIsClockEnabled;
-    private boolean mIsGlobalClockEnabled;
-    private boolean mIsRemainingTimeEnabled;
-    private int mBackgroundMode;
-    private FormatItem mVideoFormat;
+    private final Context mContext;
+    private final File mFile;
+    @Expose @SerializedName("schema") private int mSchema = 1;
+    @Expose @SerializedName("okButtonBehavior") private int mOKButtonBehavior;
+    @Expose @SerializedName("uiHideTimeoutSec") private int mUiHideTimeoutSec;
+    @Expose @SerializedName("seekConfirmPauseEnabled") private boolean mIsSeekConfirmPauseEnabled;
+    @Expose @SerializedName("clockEnabled") private boolean mIsClockEnabled;
+    @Expose @SerializedName("globalClockEnabled") private boolean mIsGlobalClockEnabled;
+    @Expose @SerializedName("remainingTimeEnabled") private boolean mIsRemainingTimeEnabled;
+    @Expose @SerializedName("backgroundMode") private int mBackgroundMode;
+    @Expose @SerializedName("videoFormat") private FormatItem mVideoFormat;
     private FormatItem mTempVideoFormat;
-    private FormatItem mAudioFormat;
+    @Expose @SerializedName("audioFormat") private FormatItem mAudioFormat;
     // NEWTUBE(pin-rescue): session-scoped audio override, mirrors mTempVideoFormat (never persisted).
     private FormatItem mTempAudioFormat;
     private FormatItem mVideoAudioFormat;
     private String mVideoAudioFormatVideoId;
-    private FormatItem mSubtitleFormat;
-    private int mVideoBufferType;
+    @Expose @SerializedName("subtitleFormat") private FormatItem mSubtitleFormat;
+    @Expose @SerializedName("videoBufferType") private int mVideoBufferType;
+    /** NEWTUBE(buffer-knob): one-time MEDIUM->HIGH alignment passes already applied (mobile). */
+    @Expose @SerializedName("bufferDefaultAligned") private boolean mBufferDefaultAligned;
+    @Expose @SerializedName("bufferDefaultAlignedV2") private boolean mBufferDefaultAlignedV2;
+    /** NEWTUBE(buffer-knob): set once the user picks a "Video buffer" value; see {@link #setVideoBufferTypeByUser}. */
+    @Expose @SerializedName("bufferUserChosen") private boolean mBufferUserChosen;
     private final List<SubtitleStyle> mSubtitleStyles = new ArrayList<>();
     private final Map<String, FormatItem> mDefaultVideoFormats = new HashMap<>();
-    private int mSubtitleStyleIndex;
-    private int mResizeMode;
-    private int mZoomPercents;
-    private float mAspectRatio;
-    private int mRotationAngle;
-    private boolean mIsVideoFlipEnabled;
-    private int mSeekPreviewMode;
-    private float mSpeed;
-    private float mLastSpeed;
-    private int mAudioDelayMs;
-    private String mAudioLanguage;
-    private String mSubtitleLanguage;
-    private boolean mIsAllSpeedEnabled;
-    private int mPlaybackMode;
-    private float mSleepTimerHours;
-    private boolean mIsQualityInfoEnabled;
-    private boolean mIsSpeedPerVideoEnabled;
-    private boolean mIsTimeCorrectionEnabled;
-    private boolean mIsGlobalEndingTimeEnabled;
-    private boolean mIsEndingTimeEnabled;
-    private boolean mIsSeekConfirmPlayEnabled;
-    private int mSeekIncrementMs;
-    private float mSubtitleScale;
-    private float mPlayerVolume;
-    private boolean mIsTooltipsEnabled;
-    private float mSubtitlePosition;
-    private boolean mIsNumberKeySeekEnabled;
-    private boolean mIsSkipShortsEnabled;
-    private boolean mIsLiveChatEnabled;
-    private List<FormatItem> mLastSubtitleFormats;
-    private List<String> mEnabledSubtitlesPerChannel;
-    private boolean mIsSubtitlesPerChannelEnabled;
-    private boolean mIsSpeedPerChannelEnabled;
-    private final Map<String, SpeedItem> mSpeeds = new HashMap<>();
-    private float mPitch;
-    private List<String> mLastAudioLanguages;
+    @Expose @SerializedName("subtitleStyleIndex") private int mSubtitleStyleIndex;
+    @Expose @SerializedName("resizeMode") private int mResizeMode;
+    @Expose @SerializedName("zoomPercents") private int mZoomPercents;
+    @Expose @SerializedName("aspectRatio") private float mAspectRatio;
+    @Expose @SerializedName("rotationAngle") private int mRotationAngle;
+    @Expose @SerializedName("videoFlipEnabled") private boolean mIsVideoFlipEnabled;
+    @Expose @SerializedName("seekPreviewMode") private int mSeekPreviewMode;
+    @Expose @SerializedName("speed") private float mSpeed;
+    @Expose @SerializedName("lastSpeed") private float mLastSpeed;
+    @Expose @SerializedName("audioDelayMs") private int mAudioDelayMs;
+    @Expose @SerializedName("audioLanguage") private String mAudioLanguage;
+    @Expose @SerializedName("subtitleLanguage") private String mSubtitleLanguage;
+    @Expose @SerializedName("allSpeedEnabled") private boolean mIsAllSpeedEnabled;
+    @Expose @SerializedName("playbackMode") private int mPlaybackMode;
+    @Expose @SerializedName("sleepTimerHours") private float mSleepTimerHours;
+    @Expose @SerializedName("qualityInfoEnabled") private boolean mIsQualityInfoEnabled;
+    @Expose @SerializedName("speedPerVideoEnabled") private boolean mIsSpeedPerVideoEnabled;
+    @Expose @SerializedName("timeCorrectionEnabled") private boolean mIsTimeCorrectionEnabled;
+    @Expose @SerializedName("globalEndingTimeEnabled") private boolean mIsGlobalEndingTimeEnabled;
+    @Expose @SerializedName("endingTimeEnabled") private boolean mIsEndingTimeEnabled;
+    @Expose @SerializedName("seekConfirmPlayEnabled") private boolean mIsSeekConfirmPlayEnabled;
+    @Expose @SerializedName("seekIncrementMs") private int mSeekIncrementMs;
+    @Expose @SerializedName("subtitleScale") private float mSubtitleScale;
+    @Expose @SerializedName("playerVolume") private float mPlayerVolume;
+    @Expose @SerializedName("tooltipsEnabled") private boolean mIsTooltipsEnabled;
+    @Expose @SerializedName("subtitlePosition") private float mSubtitlePosition;
+    @Expose @SerializedName("numberKeySeekEnabled") private boolean mIsNumberKeySeekEnabled;
+    @Expose @SerializedName("skipShortsEnabled") private boolean mIsSkipShortsEnabled;
+    @Expose @SerializedName("liveChatEnabled") private boolean mIsLiveChatEnabled;
+    @Expose @SerializedName("lastSubtitleFormats") private List<FormatItem> mLastSubtitleFormats;
+    @Expose @SerializedName("enabledSubtitlesPerChannel") private List<String> mEnabledSubtitlesPerChannel;
+    @Expose @SerializedName("subtitlesPerChannelEnabled") private boolean mIsSubtitlesPerChannelEnabled;
+    @Expose @SerializedName("speedPerChannelEnabled") private boolean mIsSpeedPerChannelEnabled;
+    @Expose @SerializedName("speeds") private Map<String, SpeedItem> mSpeeds;
+    @Expose @SerializedName("pitch") private float mPitch;
+    @Expose @SerializedName("lastAudioLanguages") private List<String> mLastAudioLanguages;
     private final Runnable mPersistStateInt = this::persistStateInt;
-    private boolean mIsLegacyCodecsForced;
-    private boolean mIsAudioDelayEnabled;
+    @Expose @SerializedName("legacyCodecsForced") private boolean mIsLegacyCodecsForced;
+    @Expose @SerializedName("audioDelayEnabled") private boolean mIsAudioDelayEnabled;
 
+    @Keep
     private static class SpeedItem {
+        @Expose
+        @SerializedName("channelId")
         public String channelId;
+        @Expose
+        @SerializedName("speed")
         public float speed;
+
+        public SpeedItem() {
+            // Gson
+        }
 
         public SpeedItem(String channelId, float speed) {
             this.channelId = channelId;
             this.speed = speed;
         }
-
-        public static SpeedItem fromString(String specs) {
-            String[] split = Helpers.splitObj(specs);
-
-            if (split == null || split.length != 2) {
-                return new SpeedItem(null, 1);
-            }
-
-            return new SpeedItem(Helpers.parseStr(split[0]), Helpers.parseFloat(split[1]));
-        }
-
-        @NonNull
-        @Override
-        public String toString() {
-            return Helpers.mergeObj(channelId, speed);
-        }
     }
 
     private PlayerData(Context context) {
-        mPrefs = AppPrefs.instance(context);
+        mContext = context.getApplicationContext();
+        mFile = StoragePaths.settingsFile(mContext, SETTINGS_FILE);
         initSubtitleStyles();
         initDefaultFormats();
         restoreState();
@@ -474,22 +479,38 @@ public class PlayerData extends DataChangeBase implements PlayerConstants {
 
     /**
      * NEWTUBE(buffer-knob): an explicit pick on the "Video buffer" radio (Settings and the in-player
-     * sheet). Also records {@link #KEY_BUFFER_USER_CHOSEN}, so the mobile player's one-time
-     * MEDIUM->HIGH default alignment never overrides a deliberate MEDIUM. The value is persisted
-     * now and the marker queued behind it on the same (main) looper - the marker can never be
-     * saved without the value it vouches for (the 10 s debounce is what broke the first alignment).
-     * Programmatic changes (the OOM fallbacks) keep using {@link #setVideoBufferType}.
+     * sheet). Also records the user-choice marker in the same JSON document, so the mobile
+     * player's one-time MEDIUM->HIGH default alignment never overrides a deliberate MEDIUM. The
+     * value and the marker are persisted together in one synchronous write. Programmatic changes
+     * (the OOM fallbacks) keep using {@link #setVideoBufferType}.
      */
     public void setVideoBufferTypeByUser(Context context, int type) {
         setVideoBufferType(type);
-        persistNow();
-        SharedPreferences prefs = context.getApplicationContext()
-                .getSharedPreferences(NEWTUBE_PLAYER_PREFS, Context.MODE_PRIVATE);
-        Utils.post(() -> prefs.edit().putBoolean(KEY_BUFFER_USER_CHOSEN, true).apply());
+        mBufferUserChosen = true;
+        persistNowSync();
     }
 
     public int getVideoBufferType() {
         return mVideoBufferType;
+    }
+
+    public boolean isBufferDefaultAligned() {
+        return mBufferDefaultAligned;
+    }
+
+    public boolean isBufferDefaultAlignedV2() {
+        return mBufferDefaultAlignedV2;
+    }
+
+    public boolean isBufferUserChosen() {
+        return mBufferUserChosen;
+    }
+
+    /** Records both alignment passes and writes the current state (including the aligned value). */
+    public void markBufferDefaultAligned() {
+        mBufferDefaultAligned = true;
+        mBufferDefaultAlignedV2 = true;
+        persistNowSync();
     }
 
     public List<SubtitleStyle> getSubtitleStyles() {
@@ -815,89 +836,107 @@ public class PlayerData extends DataChangeBase implements PlayerConstants {
     }
 
     private void restoreState() {
-        String data = mPrefs.getProfileData(VIDEO_PLAYER_DATA);
+        loadDefaults();
 
-        String[] split = Helpers.splitData(data);
+        try {
+            JsonStore.readInto(mFile, this);
+        } catch (Exception | LinkageError e) {
+            Log.e(TAG, "restoreState: cannot parse stored data, using defaults: %s", e);
+            loadDefaults();
+        }
 
-        // NEWTUBE: default caption look = white on semi-transparent scrim (initSubtitleStyles
-        // index 1), matching the official mobile app. The TV default was yellow-on-semi (4).
-        int whiteOnSemiBgSubIdx = 1;
-        mOKButtonBehavior = Helpers.parseInt(split, 0, OK_ONLY_UI);
-        mUiHideTimeoutSec = Helpers.parseInt(split, 1, 3);
-        // mIsAbsoluteDateEnabled
-        mSeekPreviewMode = Helpers.parseInt(split, 3, SEEK_PREVIEW_SINGLE);
-        mIsSeekConfirmPauseEnabled = Helpers.parseBoolean(split, 4, false);
-        mIsClockEnabled = Helpers.parseBoolean(split, 5, true);
-        mIsRemainingTimeEnabled = Helpers.parseBoolean(split, 6, true);
-        mBackgroundMode = Helpers.parseInt(split, 7, PlayerEngine.BACKGROUND_MODE_DEFAULT);
-        // afrData was there
-        mVideoFormat = Helpers.firstNonNull(ExoFormatItem.from(Helpers.parseStr(split, 9)), getDefaultVideoFormat());
-        mAudioFormat = Helpers.firstNonNull(ExoFormatItem.from(Helpers.parseStr(split, 10)), getDefaultAudioFormat());
-        mSubtitleFormat = Helpers.firstNonNull(ExoFormatItem.from(Helpers.parseStr(split, 11)), getDefaultSubtitleFormat());
-        mVideoBufferType = Helpers.parseInt(split, 12, PlayerEngine.BUFFER_MEDIUM);
-        mSubtitleStyleIndex = Helpers.parseInt(split, 13, whiteOnSemiBgSubIdx);
-        mResizeMode = Helpers.parseInt(split, 14, PlayerEngine.RESIZE_MODE_DEFAULT);
-        mSpeed = Helpers.parseFloat(split, 15, 1.0f);
-        // old afr settings were there
-        // old afr delay sec was there
-        mAudioDelayMs = Helpers.parseInt(split, 20, 0);
-        mIsAllSpeedEnabled = Helpers.parseBoolean(split, 21, false);
-        // repeat mode was here
-        // didn't remember what was there
-        mIsLegacyCodecsForced = Helpers.parseBoolean(split, 24, false);
-        mSleepTimerHours = Helpers.parseFloat(split, 25, 0);
-        // old player tweaks
-        mIsQualityInfoEnabled = Helpers.parseBoolean(split, 28, true);
-        mIsSpeedPerVideoEnabled = Helpers.parseBoolean(split, 29, false);
-        mAspectRatio = Helpers.parseFloat(split, 30, PlayerEngine.ASPECT_RATIO_DEFAULT);
-        mIsGlobalClockEnabled = Helpers.parseBoolean(split, 31, false);
-        mIsTimeCorrectionEnabled = Helpers.parseBoolean(split, 32, true);
-        mIsGlobalEndingTimeEnabled = Helpers.parseBoolean(split, 33, false);
-        mIsEndingTimeEnabled = Helpers.parseBoolean(split, 34, false);
-        mIsSeekConfirmPlayEnabled = Helpers.parseBoolean(split, 36, false);
-        mSeekIncrementMs = Helpers.parseInt(split, 37, 10_000);
-        // old subs size px
-        mSubtitleScale = Helpers.parseFloat(split, 39, 1.0f);
-        mPlayerVolume = Helpers.parseFloat(split, 40, 1.0f);
-        mIsTooltipsEnabled = Helpers.parseBoolean(split, 41, true);
-        mSubtitlePosition = Helpers.parseFloat(split, 42, 0.1f);
-        mIsNumberKeySeekEnabled = Helpers.parseBoolean(split, 43, true);
-        mIsLiveChatEnabled = Helpers.parseBoolean(split, 46, false);
-        mLastSubtitleFormats = Helpers.parseList(split, 47, ExoFormatItem::from);
-        mLastSpeed = Helpers.parseFloat(split, 48, 1.0f);
-        mRotationAngle = Helpers.parseInt(split, 49, 0);
-        mZoomPercents = Helpers.parseInt(split, 50, -1);
-        mPlaybackMode = Helpers.parseInt(split, 51, PlayerConstants.PLAYBACK_MODE_ALL);
-        mAudioLanguage = Helpers.parseStr(split, 52, LocaleUtility.getCurrentLanguage(mPrefs.getContext()));
-        mSubtitleLanguage = Helpers.parseStr(split, 53, LocaleUtility.getCurrentLanguage(mPrefs.getContext()));
-        mEnabledSubtitlesPerChannel = Helpers.parseStrList(split, 54);
-        mIsSubtitlesPerChannelEnabled = Helpers.parseBoolean(split, 55, true);
-        mIsSpeedPerChannelEnabled = Helpers.parseBoolean(split, 56, true);
-        String[] speeds = Helpers.parseArray(split, 57);
-        mPitch = Helpers.parseFloat(split, 58, 1.0f);
-        mIsSkipShortsEnabled = Helpers.parseBoolean(split, 59, false);
-        mLastAudioLanguages = Helpers.parseStrList(split, 60);
-        mIsVideoFlipEnabled = Helpers.parseBoolean(split, 61, false);
-        mIsAudioDelayEnabled = Helpers.parseBoolean(split, 62, false);
-
-        if (speeds != null) {
-            for (String speedSpec : speeds) {
-                SpeedItem item = SpeedItem.fromString(speedSpec);
-                mSpeeds.put(item.channelId, item);
-            }
+        if (mVideoFormat == null) {
+            mVideoFormat = getDefaultVideoFormat();
+        }
+        if (mAudioFormat == null) {
+            mAudioFormat = getDefaultAudioFormat();
+        }
+        if (mSubtitleFormat == null) {
+            mSubtitleFormat = getDefaultSubtitleFormat();
+        }
+        if (mLastSubtitleFormats == null) {
+            mLastSubtitleFormats = new ArrayList<>();
+        }
+        if (mEnabledSubtitlesPerChannel == null) {
+            mEnabledSubtitlesPerChannel = new ArrayList<>();
+        }
+        if (mSpeeds == null) {
+            mSpeeds = new HashMap<>();
+        }
+        if (mLastAudioLanguages == null) {
+            mLastAudioLanguages = new ArrayList<>();
         }
 
         if (!mIsAllSpeedEnabled) {
             mSpeed = 1.0f;
         }
 
-        if (mSubtitleStyleIndex >= mSubtitleStyles.size()) {
-            mSubtitleStyleIndex = whiteOnSemiBgSubIdx;
+        if (mSubtitleStyleIndex < 0 || mSubtitleStyleIndex >= mSubtitleStyles.size()) {
+            mSubtitleStyleIndex = 1;
         }
+    }
+
+    private void loadDefaults() {
+        // NEWTUBE: default caption look = white on semi-transparent scrim (initSubtitleStyles
+        // index 1), matching the official mobile app. The TV default was yellow-on-semi (4).
+        int whiteOnSemiBgSubIdx = 1;
+        mOKButtonBehavior = OK_ONLY_UI;
+        mUiHideTimeoutSec = 3;
+        mSeekPreviewMode = SEEK_PREVIEW_SINGLE;
+        mIsSeekConfirmPauseEnabled = false;
+        mIsClockEnabled = true;
+        mIsRemainingTimeEnabled = true;
+        mBackgroundMode = PlayerEngine.BACKGROUND_MODE_DEFAULT;
+        mVideoFormat = getDefaultVideoFormat();
+        mAudioFormat = getDefaultAudioFormat();
+        mSubtitleFormat = getDefaultSubtitleFormat();
+        mVideoBufferType = PlayerEngine.BUFFER_MEDIUM;
+        mSubtitleStyleIndex = whiteOnSemiBgSubIdx;
+        mResizeMode = PlayerEngine.RESIZE_MODE_DEFAULT;
+        mSpeed = 1.0f;
+        mAudioDelayMs = 0;
+        mIsAllSpeedEnabled = false;
+        mIsLegacyCodecsForced = false;
+        mSleepTimerHours = 0;
+        mIsQualityInfoEnabled = true;
+        mIsSpeedPerVideoEnabled = false;
+        mAspectRatio = PlayerEngine.ASPECT_RATIO_DEFAULT;
+        mIsGlobalClockEnabled = false;
+        mIsTimeCorrectionEnabled = true;
+        mIsGlobalEndingTimeEnabled = false;
+        mIsEndingTimeEnabled = false;
+        mIsSeekConfirmPlayEnabled = false;
+        mSeekIncrementMs = 10_000;
+        mSubtitleScale = 1.0f;
+        mPlayerVolume = 1.0f;
+        mIsTooltipsEnabled = true;
+        mSubtitlePosition = 0.1f;
+        mIsNumberKeySeekEnabled = true;
+        mIsLiveChatEnabled = false;
+        mLastSubtitleFormats = new ArrayList<>();
+        mLastSpeed = 1.0f;
+        mRotationAngle = 0;
+        mZoomPercents = -1;
+        mPlaybackMode = PlayerConstants.PLAYBACK_MODE_ALL;
+        mAudioLanguage = LocaleUtility.getCurrentLanguage(mContext);
+        mSubtitleLanguage = LocaleUtility.getCurrentLanguage(mContext);
+        mEnabledSubtitlesPerChannel = new ArrayList<>();
+        mIsSubtitlesPerChannelEnabled = true;
+        mIsSpeedPerChannelEnabled = true;
+        mSpeeds = new HashMap<>();
+        mPitch = 1.0f;
+        mIsSkipShortsEnabled = false;
+        mLastAudioLanguages = new ArrayList<>();
+        mIsVideoFlipEnabled = false;
+        mIsAudioDelayEnabled = false;
     }
 
     public void persistNow() {
         Utils.post(mPersistStateInt);
+    }
+
+    public void persistNowSync() {
+        persistStateInt();
     }
 
     private void persistState() {
@@ -905,18 +944,7 @@ public class PlayerData extends DataChangeBase implements PlayerConstants {
         Utils.postDelayed(mPersistStateInt, 10_000);
     }
 
-    private void persistStateInt() {
-        mPrefs.setProfileData(VIDEO_PLAYER_DATA, Helpers.mergeData(mOKButtonBehavior, mUiHideTimeoutSec, null,
-                mSeekPreviewMode, mIsSeekConfirmPauseEnabled, mIsClockEnabled, mIsRemainingTimeEnabled, mBackgroundMode, null,
-                mVideoFormat, mAudioFormat, mSubtitleFormat, mVideoBufferType, mSubtitleStyleIndex, mResizeMode, mSpeed,
-                null, null, null, null, mAudioDelayMs, mIsAllSpeedEnabled, null, null,
-                mIsLegacyCodecsForced, mSleepTimerHours, null, null, mIsQualityInfoEnabled, mIsSpeedPerVideoEnabled, mAspectRatio,
-                mIsGlobalClockEnabled, mIsTimeCorrectionEnabled, mIsGlobalEndingTimeEnabled, mIsEndingTimeEnabled, null,
-                mIsSeekConfirmPlayEnabled, mSeekIncrementMs, null, mSubtitleScale, mPlayerVolume, mIsTooltipsEnabled, mSubtitlePosition,
-                mIsNumberKeySeekEnabled, null, null, mIsLiveChatEnabled, mLastSubtitleFormats, mLastSpeed, mRotationAngle,
-                mZoomPercents, mPlaybackMode, mAudioLanguage, mSubtitleLanguage, mEnabledSubtitlesPerChannel, mIsSubtitlesPerChannelEnabled,
-                mIsSpeedPerChannelEnabled, Helpers.mergeArray(mSpeeds.values().toArray()), mPitch, mIsSkipShortsEnabled, mLastAudioLanguages,
-                mIsVideoFlipEnabled, mIsAudioDelayEnabled
-        ));
+    private synchronized void persistStateInt() {
+        JsonStore.writeJson(mFile, this);
     }
 }

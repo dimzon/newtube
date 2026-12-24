@@ -25,7 +25,6 @@ import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoSt
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.ChannelPresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.ChannelUploadsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AccountsData;
-import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.utils.LoadingManager;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
@@ -592,8 +591,7 @@ public class MediaServiceManager implements OnAccountChange {
 
     public void addAccountListener(AccountChangeListener listener) {
         if (!mAccountListeners.contains(listener)) {
-            if (listener instanceof AccountsData ||
-                listener instanceof AppPrefs) {
+            if (listener instanceof AccountsData) {
                 mAccountListeners.add(0, listener); // data classes should be called before regular listeners
             } else {
                 mAccountListeners.add(listener);

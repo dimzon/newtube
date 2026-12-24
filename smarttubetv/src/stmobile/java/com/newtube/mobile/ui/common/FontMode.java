@@ -1,7 +1,6 @@
 package com.newtube.mobile.ui.common;
 
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.content.res.Resources;
 import android.graphics.Typeface;
 import android.os.Build;
@@ -11,12 +10,20 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
+import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.res.ResourcesCompat;
 
+import com.google.gson.annotations.Expose;
+import com.google.gson.annotations.SerializedName;
+import com.liskovsoft.sharedutils.storage.JsonStore;
+import com.liskovsoft.sharedutils.storage.JsonUtils;
+import com.liskovsoft.sharedutils.storage.StoragePaths;
 import com.liskovsoft.smartyoutubetv2.common.misc.NetPath;
 import com.liskovsoft.smartyoutubetv2.tv.R;
+
+import java.io.File;
 
 /**
  * NEWTUBE(font): Settings > General > Font - System default / Play / PT Sans Narrow.
@@ -37,8 +44,12 @@ public final class FontMode {
     public static final int PLAY = 1;
     public static final int PT_SANS_NARROW = 2;
 
-    private static final String PREFS = "newtube_font";
-    private static final String KEY_MODE = "mode";
+    private static final String SETTINGS_FILE = "font.json";
+
+    @Keep
+    private static final class State {
+        @Expose @SerializedName("mode") int mode = SYSTEM;
+    }
 
     private static volatile int sMode = SYSTEM;
     @Nullable private static volatile Context sAppContext;
@@ -55,7 +66,7 @@ public final class FontMode {
     public static void init(@NonNull Context context) {
         Context app = context.getApplicationContext();
         sAppContext = app;
-        sMode = sanitize(prefs(app).getInt(KEY_MODE, SYSTEM));
+        sMode = sanitize(loadState(app).mode);
         resetLoadedTypefaces();
     }
 
@@ -112,7 +123,9 @@ public final class FontMode {
         if (sAppContext == null) {
             sAppContext = app;
         }
-        prefs(app).edit().putInt(KEY_MODE, mode).apply();
+        State state = new State();
+        state.mode = mode;
+        JsonStore.writeJson(settingsFile(app), state);
         resetLoadedTypefaces();
         NetPath.log("font set mode=" + name(mode));
         ThemeMode.refreshAllScreensForFont();
@@ -277,7 +290,20 @@ public final class FontMode {
         }
     }
 
-    private static SharedPreferences prefs(@NonNull Context context) {
-        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    private static File settingsFile(@NonNull Context context) {
+        return StoragePaths.settingsFile(context.getApplicationContext(), SETTINGS_FILE);
+    }
+
+    private static State loadState(@NonNull Context context) {
+        String json = JsonStore.read(settingsFile(context));
+        if (json == null) {
+            return new State();
+        }
+        try {
+            State state = JsonUtils.fromJson(json, State.class);
+            return state != null ? state : new State();
+        } catch (Exception | LinkageError e) {
+            return new State();
+        }
     }
 }

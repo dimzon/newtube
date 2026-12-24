@@ -14,14 +14,21 @@ import android.graphics.Color;
 import android.os.Build;
 import android.util.TypedValue;
 
+import androidx.annotation.Keep;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.content.ContextCompat;
 
+import com.google.gson.annotations.Expose;
+import com.google.gson.annotations.SerializedName;
+import com.liskovsoft.sharedutils.storage.JsonStore;
+import com.liskovsoft.sharedutils.storage.JsonUtils;
+import com.liskovsoft.sharedutils.storage.StoragePaths;
 import com.liskovsoft.smartyoutubetv2.common.misc.MotherActivity;
 import com.liskovsoft.smartyoutubetv2.common.misc.NetPath;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 
+import java.io.File;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
@@ -67,10 +74,15 @@ public final class ThemeMode {
     public static final int LIGHT = 1;
     public static final int DARK = 2;
 
-    private static final String PREFS = "newtube_theme";
-    private static final String KEY_MODE = "mode";
-    private static final String KEY_PURE_BLACK = "pure_black";
-    private static final String KEY_ACCENT_HUE = "accent_hue";
+    private static final String SETTINGS_FILE = "theme.json";
+
+    @Keep
+    private static final class State {
+        @Expose @SerializedName("mode") int mode = SYSTEM;
+        @Expose @SerializedName("modeSet") boolean modeSet;
+        @Expose @SerializedName("pureBlack") boolean pureBlack;
+        @Expose @SerializedName("accentHue") int accentHue = AccentPalette.DEFAULT_HUE;
+    }
 
     /**
      * Set in a look ({@link #desiredLook}) on top of the night bits when the screen is pure black.
@@ -96,15 +108,17 @@ public final class ThemeMode {
      * @param existingInstall this install ran an earlier version (see {@link #isExistingInstall})
      */
     public static void init(@NonNull Application app, boolean existingInstall) {
-        SharedPreferences prefs = prefs(app);
-        if (!prefs.contains(KEY_MODE)) {
+        State state = loadState(app);
+        if (!state.modeSet) {
             int initial = existingInstall ? DARK : SYSTEM;
-            prefs.edit().putInt(KEY_MODE, initial).apply();
+            state.mode = initial;
+            state.modeSet = true;
+            saveState(app, state);
             NetPath.log("theme default mode=" + name(initial) + " existing=" + (existingInstall ? "y" : "n"));
         }
-        sMode = sanitize(prefs.getInt(KEY_MODE, SYSTEM));
-        sPureBlack = prefs.getBoolean(KEY_PURE_BLACK, false);
-        sAccentHue = AccentPalette.snapHue(prefs.getInt(KEY_ACCENT_HUE, AccentPalette.DEFAULT_HUE));
+        sMode = sanitize(state.mode);
+        sPureBlack = state.pureBlack;
+        sAccentHue = AccentPalette.snapHue(state.accentHue);
         MotherActivity.setNightModeSource(context -> forcedNight(sMode));
         applyProcessWide(app, sMode);
     }
@@ -138,7 +152,7 @@ public final class ThemeMode {
         }
         sMode = mode;
         Context app = context.getApplicationContext();
-        prefs(app).edit().putInt(KEY_MODE, mode).apply();
+        saveCurrentState(app);
         NetPath.log("theme set mode=" + name(mode));
         applyProcessWide(app, mode);
         for (MobileActivity screen : liveScreens()) {
@@ -166,7 +180,7 @@ public final class ThemeMode {
             return;
         }
         sAccentHue = hue;
-        prefs(context.getApplicationContext()).edit().putInt(KEY_ACCENT_HUE, hue).apply();
+        saveCurrentState(context.getApplicationContext());
         NetPath.log("theme set accent=" + hue);
         for (MobileActivity screen : liveScreens()) {
             screen.checkTheme();
@@ -182,7 +196,7 @@ public final class ThemeMode {
             return;
         }
         sPureBlack = on;
-        prefs(context.getApplicationContext()).edit().putBoolean(KEY_PURE_BLACK, on).apply();
+        saveCurrentState(context.getApplicationContext());
         NetPath.log("theme set pure-black=" + (on ? "y" : "n"));
         for (MobileActivity screen : liveScreens()) {
             screen.checkTheme();
@@ -488,7 +502,34 @@ public final class ThemeMode {
         return mode == LIGHT ? "light" : mode == DARK ? "dark" : "system";
     }
 
-    private static SharedPreferences prefs(Context context) {
-        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    private static File settingsFile(Context context) {
+        return StoragePaths.settingsFile(context.getApplicationContext(), SETTINGS_FILE);
+    }
+
+    private static State loadState(Context context) {
+        File file = settingsFile(context);
+        String json = JsonStore.read(file);
+        if (json == null) {
+            return new State();
+        }
+        try {
+            State state = JsonUtils.fromJson(json, State.class);
+            return state != null ? state : new State();
+        } catch (Exception | LinkageError e) {
+            return new State();
+        }
+    }
+
+    private static void saveState(Context context, State state) {
+        JsonStore.writeJson(settingsFile(context), state);
+    }
+
+    private static void saveCurrentState(Context context) {
+        State state = new State();
+        state.mode = sMode;
+        state.modeSet = true;
+        state.pureBlack = sPureBlack;
+        state.accentHue = sAccentHue;
+        saveState(context, state);
     }
 }

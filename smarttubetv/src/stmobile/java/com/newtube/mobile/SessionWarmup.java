@@ -1,7 +1,6 @@
 package com.newtube.mobile;
 
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -9,6 +8,7 @@ import android.os.SystemClock;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
+import com.newtube.mobile.ui.common.CacheDatabase;
 
 /**
  * FIRST-RUN SESSION WARMUP (mobile-only; nothing on TV references this class).
@@ -35,7 +35,6 @@ import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
  */
 public final class SessionWarmup {
     private static final String TAG = SessionWarmup.class.getSimpleName();
-    private static final String PREFS_NAME = "newtube_session";
     private static final String KEY_SETUP_DONE = "first_setup_done";
     /** Big Buck Bunny (Blender Foundation) - public, stable for a decade, region-free. */
     private static final String WARMUP_VIDEO_ID = "aqz-KE-bpKQ";
@@ -64,7 +63,7 @@ public final class SessionWarmup {
      */
     public static synchronized void init(Context context) {
         Context appContext = context.getApplicationContext();
-        sGate.restore(prefs(appContext).getBoolean(KEY_SETUP_DONE, false));
+        sGate.restore("1".equals(CacheDatabase.instance(appContext).getValue(KEY_SETUP_DONE)));
         if (!sGate.tryScheduleFallback()) {
             return;
         }
@@ -150,14 +149,10 @@ public final class SessionWarmup {
             return;
         }
         try {
-            prefs(context.getApplicationContext()).edit().putBoolean(KEY_SETUP_DONE, true).apply();
+            CacheDatabase.instance(context.getApplicationContext()).putValue(KEY_SETUP_DONE, "1");
         } catch (Exception e) {
             // Worst case the hint shows once more next launch.
         }
-    }
-
-    private static SharedPreferences prefs(Context context) {
-        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
     }
 
     private static void trace(String event) {

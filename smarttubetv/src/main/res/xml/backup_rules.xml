@@ -1,20 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     Android Auto Backup rules for Android 6-11 (android:fullBackupContent).
-    Android 12+ reads data_extraction_rules.xml instead; keep the two lists identical.
+    Android 12+ reads data_extraction_rules.xml instead; keep the two files identical.
 
-    Everything is backed up except the files that hold sign-in secrets:
-    - files/global_prefs/media_service_account_data: YouTube accounts with their OAuth
-      refresh tokens (GlobalPreferences.setMediaServiceAccountData -> setData writes one
-      plain file per key under files/global_prefs/, not shared_prefs).
-    - files/global_prefs/oauth2_account_data: the Google Drive backup sign-in (refresh token).
-    - shared_prefs/AuthTokenCache.xml: YouTubeSignInService's cached access header, which
-      also stores the refresh token.
-    files/global_prefs/media_service_data (visitor cookie, device ids, a few switches) holds
-    no sign-in secret and stays in, like the settings (shared_prefs/*, files/app_prefs/).
-    A restored or transferred install therefore comes back signed out.
+    Only files/userdata/ is backed up (settings JSON and the history/library SQLite databases).
+    Because an <include> list is present, everything else is left out automatically:
+    - shared_prefs/   device-local preferences and one-shot migration flags;
+    - databases/      unused (all stores live outside databases/);
+    - files/downloads/ downloaded media + registry;
+    - files/secure/   accounts/tokens (plaintext envelope for now, never backed up);
+    - cacheDir/       disposable caches and route state.
 -->
 <full-backup-content>
-    <exclude domain="file" path="global_prefs/" />
-    <exclude domain="sharedpref" path="AuthTokenCache.xml" />
+    <include domain="file" path="userdata/" />
 </full-backup-content>

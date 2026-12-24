@@ -1,13 +1,13 @@
 package com.newtube.mobile.player;
 
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.provider.Settings;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.liskovsoft.youtubeapi.videoinfo.V2.VideoInfoService;
+import com.newtube.mobile.ui.common.CacheDatabase;
 
 /**
  * NEWTUBE(botwall): persists VideoInfoService's bot-wall book (the walled network attachments,
@@ -15,43 +15,30 @@ import com.liskovsoft.youtubeapi.videoinfo.V2.VideoInfoService;
  *
  * <p>Deliberately dumb: one string, validated on the way back in by
  * MediaServiceCore's {@code BotWallBook.restore} (another boot, a damaged or stale value restores
- * nothing). The preferences file is opened by {@link #load()}, which VideoInfoService calls once
- * on its own restore thread, so neither the main thread nor the first /player waits for the disk;
- * {@link #save} only ever runs after that and never blocks ({@code apply}).</p>
+ * nothing). Stored in the disposable cache database (never backed up).
  */
 public final class BotWallPrefsStore implements VideoInfoService.BotWallStore {
-    private static final String PREFS = "newtube_player_routes";
     private static final String KEY = "bot_wall";
 
     private final Context mContext;
-    @Nullable
-    private volatile SharedPreferences mPrefs;
 
     public BotWallPrefsStore(@NonNull Context context) {
         mContext = context.getApplicationContext();
     }
 
-    private SharedPreferences prefs() {
-        SharedPreferences prefs = mPrefs;
-        if (prefs == null) {
-            prefs = mContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-            mPrefs = prefs;
-        }
-        return prefs;
-    }
-
     @Nullable
     @Override
     public String load() {
-        return prefs().getString(KEY, null);
+        return CacheDatabase.instance(mContext).getValue(KEY);
     }
 
     @Override
     public void save(@Nullable String snapshot) {
+        CacheDatabase db = CacheDatabase.instance(mContext);
         if (snapshot == null) {
-            prefs().edit().remove(KEY).apply();
+            db.removeValue(KEY);
         } else {
-            prefs().edit().putString(KEY, snapshot).apply();
+            db.putValue(KEY, snapshot);
         }
     }
 

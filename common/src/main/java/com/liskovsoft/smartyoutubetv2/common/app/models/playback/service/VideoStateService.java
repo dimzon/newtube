@@ -8,8 +8,6 @@ import androidx.annotation.VisibleForTesting;
 
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
-import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
-import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs.ProfileChangeListener;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import java.util.ArrayList;
@@ -17,7 +15,7 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 
-public class VideoStateService implements ProfileChangeListener {
+public class VideoStateService {
     @SuppressLint("StaticFieldLeak")
     private static VideoStateService sInstance;
     private static final int LOW_RAM_STATE_MAX_SIZE = 50;
@@ -28,7 +26,6 @@ public class VideoStateService implements ProfileChangeListener {
     //private final Map<String, State> mStates = Helpers.createLRUMap(MAX_PERSISTENT_STATE_SIZE);
     private final List<State> mStates;
     private final int mMaxStates;
-    private final AppPrefs mPrefs;
     private final VideoStateDatabase mDatabase;
     private boolean mIsHistoryBroken;
     private final Runnable mPersistStateInt = () -> {
@@ -41,8 +38,6 @@ public class VideoStateService implements ProfileChangeListener {
     private long mSessionStartTimeMs;
 
     private VideoStateService(Context context) {
-        mPrefs = AppPrefs.instance(context);
-        mPrefs.addListener(this);
         mDatabase = new VideoStateDatabase(context.getApplicationContext());
         mMaxStates = Utils.isEnoughRam() ? HIGH_RAM_STATE_MAX_SIZE : LOW_RAM_STATE_MAX_SIZE;
         mStates = Helpers.createSafeLRUList(mMaxStates);
@@ -61,8 +56,7 @@ public class VideoStateService implements ProfileChangeListener {
     static synchronized void resetForTest() {
         if (sInstance != null) {
             Utils.removeCallbacks(sInstance.mPersistStateInt);
-            sInstance.mPrefs.removeListener(sInstance);
-            sInstance.mDatabase.close();
+            sInstance.mDatabase.dispose();
             sInstance = null;
         }
     }
@@ -126,23 +120,22 @@ public class VideoStateService implements ProfileChangeListener {
 
     private void restoreState() {
         mStates.clear();
-        String profile = getProfileName();
-        mStates.addAll(collapseLru(mDatabase.loadStates(profile), mMaxStates));
-        mIsHistoryBroken = mDatabase.loadHistoryBroken(profile);
+        mStates.addAll(collapseLru(mDatabase.loadStates(), mMaxStates));
+        mIsHistoryBroken = mDatabase.loadHistoryBroken();
         mSessionStartTimeMs = System.currentTimeMillis();
     }
 
     private void persistStateInt() {
-        mDatabase.save(getProfileName(), mStates, mIsHistoryBroken);
-    }
-
-    private String getProfileName() {
-        String profileName = mPrefs.getProfileName();
-        return profileName != null && !profileName.isEmpty() ? profileName : AppPrefs.ANONYMOUS_PROFILE_NAME;
+        mDatabase.save(mStates, mIsHistoryBroken);
     }
 
     public void persistNow() {
         Utils.post(mPersistStateInt);
+    }
+
+    /** Synchronous flush for backup/restore (runs on the backup worker thread). */
+    public void persistNowSync() {
+        persistStateInt();
     }
 
     private void persistState() {
@@ -217,11 +210,6 @@ public class VideoStateService implements ProfileChangeListener {
 
             return false;
         }
-    }
-
-    @Override
-    public void onProfileChanged() {
-        restoreState();
     }
 
     /**

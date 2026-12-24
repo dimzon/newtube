@@ -7,6 +7,8 @@ import static org.junit.Assert.assertTrue;
 import android.app.Application;
 import android.content.Context;
 
+import com.liskovsoft.sharedutils.storage.DatabaseRegistry;
+import com.liskovsoft.sharedutils.storage.StoragePaths;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService.State;
 
@@ -20,6 +22,8 @@ import org.robolectric.annotation.Config;
 import org.robolectric.annotation.ConscryptMode;
 import org.robolectric.shadows.ShadowLooper;
 
+import java.io.File;
+
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28, manifest = Config.NONE, application = Application.class)
 @ConscryptMode(ConscryptMode.Mode.OFF)
@@ -28,15 +32,21 @@ public class VideoStateServiceSqliteTest {
 
     @Before
     public void setUp() {
+        DatabaseRegistry.resetForTest();
         context = RuntimeEnvironment.getApplication();
         VideoStateService.resetForTest();
-        context.deleteDatabase(VideoStateDatabase.DB_NAME);
+        dbFile().delete();
     }
 
     @After
     public void tearDown() {
         VideoStateService.resetForTest();
-        context.deleteDatabase(VideoStateDatabase.DB_NAME);
+        dbFile().delete();
+        DatabaseRegistry.resetForTest();
+    }
+
+    private File dbFile() {
+        return StoragePaths.userDbFile(context, VideoStateDatabase.DB_NAME);
     }
 
     @Test
@@ -52,7 +62,7 @@ public class VideoStateServiceSqliteTest {
         ShadowLooper.idleMainLooper();
 
         VideoStateService.resetForTest();
-        assertTrue(context.getDatabasePath(VideoStateDatabase.DB_NAME).exists());
+        assertTrue(dbFile().exists());
         VideoStateService second = VideoStateService.instance(context);
 
         assertEquals(1, second.getStates().size());

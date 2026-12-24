@@ -40,6 +40,38 @@
 -keep class com.liskovsoft.youtubeapi.app.nsigsolver.runtime.SolverOutput { *; }
 -keep class com.liskovsoft.youtubeapi.app.nsigsolver.runtime.ResponseData { *; }
 -keep class com.liskovsoft.youtubeapi.utils.ChannelId { *; }
+# Gson-persisted settings / models (fields carry @Expose + @SerializedName, classes @Keep).
+-keep class com.liskovsoft.smartyoutubetv2.common.prefs.** { *; }
+-keep class com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarService { *; }
+-keep class com.liskovsoft.smartyoutubetv2.common.app.models.data.Video { *; }
+-keep class com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItem { *; }
+-keep class com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.ExoFormatItem { *; }
+-keep class com.liskovsoft.smartyoutubetv2.common.exoplayer.selector.FormatItemAdapter { *; }
+-keep class com.liskovsoft.smartyoutubetv2.common.app.models.playback.controllers.SponsorBlockController$SegmentAction { *; }
+-keepclassmembers class * extends com.google.gson.TypeAdapter { *; }
+
+# Storage infrastructure / secure JSON envelope.
+-keep class com.liskovsoft.sharedutils.storage.** { *; }
+-keep class com.liskovsoft.sharedutils.prefs.GlobalPreferences { *; }
+
+# Accounts / service caches persisted as JSON.
+-keep class com.liskovsoft.youtubeapi.channelgroups.models.** { *; }
+-keep class com.liskovsoft.youtubeapi.service.internal.MediaServiceData { *; }
+-keep class com.liskovsoft.youtubeapi.service.YouTubeSignInService$AuthTokenState { *; }
+-keep class com.liskovsoft.youtubeapi.app.models.cached.** { *; }
+-keep class com.liskovsoft.youtubeapi.app.playerdata.NSigData { *; }
+-keep class com.liskovsoft.youtubeapi.app.playerdata.PlayerExtractorCache { *; }
+-keep class com.liskovsoft.youtubeapi.app.potokencloud.PoTokenResponse { *; }
+-keep class com.liskovsoft.googlecommon.service.oauth.YouTubeAccount { *; }
+-keep class com.liskovsoft.googleapi.oauth2.impl.GoogleAccount { *; }
+
+# Mobile JSON settings / downloads.
+-keep class com.newtube.mobile.ui.common.ThemeMode$* { *; }
+-keep class com.newtube.mobile.ui.common.FontMode$* { *; }
+-keep class com.newtube.mobile.ui.playback.PlayerGesturePrefs$* { *; }
+-keep class com.newtube.mobile.player.SabrSourcePreference$* { *; }
+-keep class com.newtube.mobile.casting.CastPrefs$* { *; }
+-keep class com.newtube.mobile.downloads.DownloadItem { *; }
 
 # JsonPathTypeAdapter / RegExpTypeAdapter read field annotations reflectively.
 # Model packages above are already kept; this protects annotated fields in any

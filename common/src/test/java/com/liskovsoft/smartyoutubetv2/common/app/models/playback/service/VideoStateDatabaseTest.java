@@ -7,6 +7,8 @@ import static org.junit.Assert.assertTrue;
 import android.app.Application;
 import android.content.Context;
 
+import com.liskovsoft.sharedutils.storage.DatabaseRegistry;
+import com.liskovsoft.sharedutils.storage.StoragePaths;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.service.VideoStateService.State;
 
@@ -19,6 +21,7 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.ConscryptMode;
 
+import java.io.File;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -32,15 +35,23 @@ public class VideoStateDatabaseTest {
 
     @Before
     public void setUp() {
+        DatabaseRegistry.resetForTest();
         context = RuntimeEnvironment.getApplication();
-        context.deleteDatabase(VideoStateDatabase.DB_NAME);
+        dbFile().delete();
         database = new VideoStateDatabase(context);
     }
 
     @After
     public void tearDown() {
-        database.close();
-        context.deleteDatabase(VideoStateDatabase.DB_NAME);
+        if (database != null) {
+            database.dispose();
+        }
+        dbFile().delete();
+        DatabaseRegistry.resetForTest();
+    }
+
+    private File dbFile() {
+        return StoragePaths.userDbFile(context, VideoStateDatabase.DB_NAME);
     }
 
     @Test
@@ -67,13 +78,13 @@ public class VideoStateDatabaseTest {
         video.channelGroupId = "channel-group";
         video.searchQuery = "query";
 
-        database.save("alice", Collections.singletonList(
+        database.save(Collections.singletonList(
                 new State(video, 12_345, 100_000, 1.25f, 777L)), true);
 
-        database.close();
+        database.dispose();
         database = new VideoStateDatabase(context);
 
-        List<State> loaded = database.loadStates("alice");
+        List<State> loaded = database.loadStates();
         assertEquals(1, loaded.size());
         State state = loaded.get(0);
         assertEquals(12_345, state.positionMs);
@@ -103,42 +114,48 @@ public class VideoStateDatabaseTest {
         assertTrue(restored.isLive);
         assertEquals("channel-group", restored.channelGroupId);
         assertEquals("query", restored.searchQuery);
-        assertTrue(database.loadHistoryBroken("alice"));
+        assertTrue(database.loadHistoryBroken());
     }
 
     @Test
-    public void profilesAreIsolatedAndSnapshotsReplacePreviousRows() {
+    public void snapshotsReplacePreviousRows() {
         Video a = video("a");
         Video b = video("b");
         Video c = video("c");
 
-        database.save("alice", Arrays.asList(new State(a, 100), new State(b, 200)), true);
-        database.save("bob", Collections.singletonList(new State(c, 300)), false);
+        database.save(Arrays.asList(new State(a, 100), new State(b, 200)), true);
 
-        List<State> alice = database.loadStates("alice");
-        assertEquals(2, alice.size());
-        assertEquals("a", alice.get(0).video.videoId);
-        assertEquals("b", alice.get(1).video.videoId);
+        List<State> first = database.loadStates();
+        assertEquals(2, first.size());
+        assertEquals("a", first.get(0).video.videoId);
+        assertEquals("b", first.get(1).video.videoId);
 
-        database.save("alice", Collections.singletonList(new State(b, 250)), false);
+        database.save(Collections.singletonList(new State(c, 300)), false);
 
-        alice = database.loadStates("alice");
-        assertEquals(1, alice.size());
-        assertEquals("b", alice.get(0).video.videoId);
-        assertEquals(250, alice.get(0).positionMs);
-        assertFalse(database.loadHistoryBroken("alice"));
-
-        List<State> bob = database.loadStates("bob");
-        assertEquals(1, bob.size());
-        assertEquals("c", bob.get(0).video.videoId);
-        assertEquals(300, bob.get(0).positionMs);
-        assertFalse(database.loadHistoryBroken("bob"));
+        List<State> second = database.loadStates();
+        assertEquals(1, second.size());
+        assertEquals("c", second.get(0).video.videoId);
+        assertEquals(300, second.get(0).positionMs);
+        assertFalse(database.loadHistoryBroken());
     }
 
     @Test
-    public void loadingUnknownProfileReturnsEmptyHistoryAndMissingValues() {
-        assertTrue(database.loadStates("nobody").isEmpty());
-        assertFalse(database.loadHistoryBroken("nobody"));
+    public void emptyDatabaseReturnsEmptyHistoryAndDefaults() {
+        assertTrue(database.loadStates().isEmpty());
+        assertFalse(database.loadHistoryBroken());
+    }
+
+    @Test
+    public void survivesCloseAndReopenThroughRegistry() {
+        database.save(Collections.singletonList(new State(video("a"), 500)), false);
+
+        DatabaseRegistry.closeAll();
+        DatabaseRegistry.reopenAll();
+
+        List<State> loaded = database.loadStates();
+        assertEquals(1, loaded.size());
+        assertEquals("a", loaded.get(0).video.videoId);
+        assertEquals(500, loaded.get(0).positionMs);
     }
 
     private static Video video(String id) {

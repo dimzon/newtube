@@ -93,17 +93,6 @@ public class Utils {
             "org.smarttube.stable",
             "app.smarttube.fdroid",
     };
-    public static final String[] BACKUP_PREFS = {
-            "yt_service_prefs.xml",
-            "com.liskovsoft.appupdatechecker2.preferences.xml",
-            "com.liskovsoft.sharedutils.prefs.GlobalPreferences.xml",
-            "_preferences.xml" // before _ should be the app package name
-    };
-    public static final String[] BACKUP_DIRS = {
-            "app_prefs",
-            "yt_service_prefs",
-            "global_prefs"
-    };
     private static final String SUPER_PASSWD = "smarttube";
     private static final int RANDOM_FAIL_REPEAT_TIMES = 10;
     private static final String BOOTSTRAP_ACTIVITY_CLASS_NAME = "com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity";
@@ -1158,5 +1147,36 @@ public class Utils {
         MediaServiceData mediaServiceData = MediaServiceData.instance();
         mediaServiceData.persistNow();
         BlockedChannelData.instance(context).persistNow();
+    }
+
+    /**
+     * Synchronous flush of every debounced prefs file + WAL checkpoint of all registered
+     * databases. Used before a manual backup and when the app goes to background (Auto Backup).
+     */
+    public static void persistDataSync(Context context) {
+        runSync("videoState", () -> VideoStateService.instance(context).persistNowSync());
+        runSync("playerData", () -> PlayerData.instance(context).persistNowSync());
+        runSync("playerTweaks", () -> PlayerTweaksData.instance(context).persistNowSync());
+        runSync("mainUi", () -> MainUIData.instance(context).persistNowSync());
+        runSync("general", () -> GeneralData.instance(context).persistNowSync());
+        runSync("mediaService", () -> MediaServiceData.instance().persistNowSync());
+        runSync("blockedChannels", () -> BlockedChannelData.instance(context).persistNowSync());
+        runSync("accounts", () -> com.liskovsoft.smartyoutubetv2.common.prefs.AccountsData.instance(context).persistNowSync());
+        runSync("search", () -> com.liskovsoft.smartyoutubetv2.common.prefs.SearchData.instance(context).persistNowSync());
+        runSync("sponsorBlock", () -> com.liskovsoft.smartyoutubetv2.common.prefs.SponsorBlockData.instance(context).persistNowSync());
+        runSync("deArrow", () -> com.liskovsoft.smartyoutubetv2.common.prefs.DeArrowData.instance(context).persistNowSync());
+        try {
+            com.liskovsoft.sharedutils.storage.DatabaseRegistry.checkpointAll();
+        } catch (Exception e) {
+            Log.w(TAG, "checkpointAll failed: %s", e);
+        }
+    }
+
+    private static void runSync(String name, Runnable action) {
+        try {
+            action.run();
+        } catch (Exception | LinkageError e) {
+            Log.w(TAG, "flush %s failed: %s", name, e);
+        }
     }
 }

@@ -11,6 +11,11 @@ public class DeArrowData extends DataSaverBase {
         super(context);
     }
 
+    @Override
+    protected String getSettingsFileName() {
+        return "dearrow.json";
+    }
+
     public static DeArrowData instance(Context context) {
         if (sInstance == null) {
             sInstance = new DeArrowData(context);

@@ -47,8 +47,8 @@ public class CastPickerOnboardingTest {
     private BottomSheetDialog sheet;
 
     @Before public void setUp() {
-        RuntimeEnvironment.getApplication().getSharedPreferences("newtube_cast", Context.MODE_PRIVATE)
-                .edit().clear().commit();
+        com.liskovsoft.sharedutils.storage.StoragePaths
+                .settingsFile(RuntimeEnvironment.getApplication(), "cast.json").delete();
         RxJavaPlugins.setIoSchedulerHandler(ignored -> Schedulers.trampoline());
         activity = Robolectric.buildActivity(Activity.class).setup().get();
         activity.setTheme(R.style.Theme_NewTube);

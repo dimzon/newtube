@@ -12,6 +12,7 @@ import android.provider.OpenableColumns;
 import com.liskovsoft.sharedutils.helpers.DateHelper;
 import com.liskovsoft.sharedutils.helpers.FileHelpers;
 import com.liskovsoft.sharedutils.helpers.MessageHelpers;
+import com.liskovsoft.sharedutils.storage.StoragePaths;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.settings.BackupSettingsPresenter;
 import com.liskovsoft.smartyoutubetv2.common.misc.MediaServiceManager.OnError;
@@ -41,8 +42,8 @@ public class BackupAndRestoreHelper implements OnResult {
 
     public void exportAppMediaFolder() {
         File mediaDir = FileHelpers.getExternalMediaDirectory(mContext);
-        File dataDir = new File(mediaDir, "data");
-        if (!dataDir.exists() || FileHelpers.isEmpty(dataDir) || VERSION.SDK_INT < 29) return;
+        File userDataDir = StoragePaths.userDataDir(mContext);
+        if (!userDataDir.isDirectory() || FileHelpers.isEmpty(userDataDir) || VERSION.SDK_INT < 29) return;
 
         String backupZipName = getSavedBackupZipName();
 
@@ -62,7 +63,8 @@ public class BackupAndRestoreHelper implements OnResult {
 
         if (file.isWritable()) {
             final File zipFile = new File(mediaDir, backupZipName);
-            ZipHelper2.zipDirectory(dataDir, zipFile);
+            // Root of the archive is "userdata/" (the app's files/userdata folder).
+            ZipHelper2.zipDirectory(userDataDir, zipFile);
 
             if (zipFile.exists()) {
                 file.copyFrom(zipFile);
@@ -173,23 +175,30 @@ public class BackupAndRestoreHelper implements OnResult {
             return;
         }
 
-        // Target folder: /Android/media/<package>/data
-        File mediaDir = FileHelpers.getExternalMediaDirectory(mContext);
-        File dataDir = new File(mediaDir, "data");
+        File backupDir = getLocalBackupDir();
+        if (backupDir.exists()) {
+            FileHelpers.delete(backupDir);
+        }
+        //noinspection ResultOfMethodCallIgnored
+        backupDir.mkdirs();
 
-        // Remove old data
-        if (dataDir.exists()) FileHelpers.delete(dataDir);
-
-        if (ZipHelper2.hasRootDir(tempZip, "data")) {
-            // Unpack ZIP with data folder
-            ZipHelper2.unzip(tempZip, mediaDir);
+        if (ZipHelper2.hasRootDir(tempZip, "userdata")) {
+            // Current layout: zip root is "userdata/" -> <external>/data/<pkg>/Backup/userdata/
+            ZipHelper2.unzip(tempZip, backupDir);
+        } else if (ZipHelper2.hasRootDir(tempZip, "data")) {
+            // Previous layout: zip root was "data/"; unpacked into the app's media folder.
+            ZipHelper2.unzip(tempZip, FileHelpers.getExternalMediaDirectory(mContext));
         } else {
-            // Seems we've packed the contents of the data dir not data itself
-            ZipHelper2.unzip(tempZip, dataDir);
+            ZipHelper2.unzip(tempZip, backupDir);
         }
 
         // Delete the temporary ZIP
         tempZip.delete();
+    }
+
+    private File getLocalBackupDir() {
+        File mediaDir = FileHelpers.getExternalMediaDirectory(mContext);
+        return new File(mediaDir, "data/" + mContext.getPackageName() + "/Backup");
     }
 
     private void unpackTempZip(Uri zipUri, Runnable onSuccess, OnError onError) {

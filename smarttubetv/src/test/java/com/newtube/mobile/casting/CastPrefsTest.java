@@ -3,6 +3,8 @@ package com.newtube.mobile.casting;
 import android.app.Application;
 import android.content.Context;
 import com.liskovsoft.mediaserviceinterfaces.data.CastScreen;
+import com.liskovsoft.sharedutils.storage.JsonStore;
+import com.liskovsoft.sharedutils.storage.StoragePaths;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -10,6 +12,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.ConscryptMode;
+import java.io.File;
 import static org.junit.Assert.*;
 
 @RunWith(RobolectricTestRunner.class)
@@ -17,14 +20,18 @@ import static org.junit.Assert.*;
 @ConscryptMode(ConscryptMode.Mode.OFF)
 public class CastPrefsTest {
     private Context context;
+    private File castFile;
+
     @Before public void setUp() {
         context = RuntimeEnvironment.getApplication();
-        context.getSharedPreferences("newtube_cast", Context.MODE_PRIVATE).edit().clear().commit();
+        castFile = StoragePaths.settingsFile(context, "cast.json");
+        //noinspection ResultOfMethodCallIgnored
+        castFile.delete();
     }
 
-    @Test public void legacyDataSurvivesWithoutAnInventedAdFreeClaim() {
-        context.getSharedPreferences("newtube_cast", Context.MODE_PRIVATE).edit()
-                .putString("paired_screens", "legacy\u0001SmartTube").commit();
+    @Test public void pairedScreenWithoutReceiverAppIsUnknown() {
+        JsonStore.write(castFile,
+                "{\"screens\":[{\"screenId\":\"legacy\",\"name\":\"SmartTube\"}]}");
         CastTarget target = CastPrefs.getPairedTargets(context).get(0);
         assertEquals("legacy", target.getScreen().getScreenId());
         assertEquals(CastTarget.ReceiverApp.UNKNOWN, target.getReceiverApp());
@@ -46,5 +53,10 @@ public class CastPrefsTest {
         CastPrefs.removePairedScreen(context, "id");
         CastPrefs.addPairedScreen(context, new CastScreen("id", "TV"));
         assertEquals(CastTarget.ReceiverApp.UNKNOWN, CastPrefs.getPairedTargets(context).get(0).getReceiverApp());
+    }
+
+    @Test public void brokenJsonStartsEmpty() {
+        JsonStore.write(castFile, "{ not json");
+        assertTrue(CastPrefs.getPairedScreens(context).isEmpty());
     }
 }

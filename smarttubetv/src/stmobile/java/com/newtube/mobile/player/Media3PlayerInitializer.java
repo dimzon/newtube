@@ -1,7 +1,6 @@
 package com.newtube.mobile.player;
 
 import android.content.Context;
-import android.content.SharedPreferences;
 
 import androidx.annotation.Nullable;
 import androidx.media3.common.AudioAttributes;
@@ -87,15 +86,12 @@ public class Media3PlayerInitializer {
     //      PlayerData persisted HIGH on a 10 s debounce, so a process that died inside that window
     //      kept MEDIUM with v1 marked done - the owner's Pixel 9 (flag written at first install,
     //      PlayerData index 12 = 0, "buffer=MEDIUM max=50s") and both test AVDs.
-    //   v2 (buffer_default_aligned_v2): one more pass for everyone still on MEDIUM, since such
+    //   v2 (bufferDefaultAlignedV2): one more pass for everyone still on MEDIUM, since such
     //      installs cannot be told apart from a deliberate MEDIUM made before the marker below.
     // From this build on, the Settings / in-player "Video buffer" radio records
-    // PlayerData.KEY_BUFFER_USER_CHOSEN (PlayerData.setVideoBufferTypeByUser): an explicit pick -
+    // PlayerData.bufferUserChosen (PlayerData.setVideoBufferTypeByUser): an explicit pick -
     // including MEDIUM made before the first playback of this build - is never overridden.
-    private static final String PLAYER_PREFS_NAME = PlayerData.NEWTUBE_PLAYER_PREFS;
-    private static final String KEY_BUFFER_DEFAULT_ALIGNED = "buffer_default_aligned";
-    private static final String KEY_BUFFER_DEFAULT_ALIGNED_V2 = "buffer_default_aligned_v2";
-
+    // Both flags and the user-choice marker now live in player.json next to videoBufferType.
     private final Context mContext;
     private final int mMaxBufferBytes;
     @Nullable private DefaultPreloadManager.Builder mPreloadManagerBuilder;
@@ -112,39 +108,26 @@ public class Media3PlayerInitializer {
     }
 
     private void alignBufferDefaultOnce() {
-        SharedPreferences prefs = mContext.getSharedPreferences(PLAYER_PREFS_NAME, Context.MODE_PRIVATE);
-        boolean v1Done = prefs.getBoolean(KEY_BUFFER_DEFAULT_ALIGNED, false);
-        if (v1Done && prefs.getBoolean(KEY_BUFFER_DEFAULT_ALIGNED_V2, false)) {
+        PlayerData playerData = PlayerData.instance(mContext);
+        boolean v1Done = playerData.isBufferDefaultAligned();
+        if (v1Done && playerData.isBufferDefaultAlignedV2()) {
             return;
         }
         String pass = v1Done ? "v2" : "v1";
-        PlayerData playerData = PlayerData.instance(mContext);
         if (playerData.getVideoBufferType() != PlayerData.BUFFER_MEDIUM) {
-            markBufferDefaultAligned(prefs);
+            playerData.markBufferDefaultAligned();
             return;
         }
-        if (prefs.getBoolean(PlayerData.KEY_BUFFER_USER_CHOSEN, false)) {
+        if (playerData.isBufferUserChosen()) {
             NetPath.log("buffer-default kept=MEDIUM pass=" + pass + " reason=user-chosen");
-            markBufferDefaultAligned(prefs);
+            playerData.markBufferDefaultAligned();
             return;
         }
         playerData.setVideoBufferType(PlayerData.BUFFER_HIGH);
         NetPath.log("buffer-default aligned from=MEDIUM to=HIGH pass=" + pass);
-        // PlayerData persists on a 10 s debounce, so a flag written at once outlives a process that
-        // dies inside that window (a quick first share-link open, a crash) and leaves MEDIUM marked
-        // done - the v1 bug. persistNow() posts the write to this (main) looper; queue the flags
-        // behind it so they can never be saved without the value they vouch for. A lost pair
-        // just retries on the next creation.
-        playerData.persistNow();
-        com.liskovsoft.smartyoutubetv2.common.utils.Utils.post(() -> markBufferDefaultAligned(prefs));
-    }
-
-    /** Both passes at once: a fresh install aligned by v1 has nothing left for v2 to fix. */
-    private static void markBufferDefaultAligned(SharedPreferences prefs) {
-        prefs.edit()
-                .putBoolean(KEY_BUFFER_DEFAULT_ALIGNED, true)
-                .putBoolean(KEY_BUFFER_DEFAULT_ALIGNED_V2, true)
-                .apply();
+        // Both flags and the aligned value are written together in one JSON write, so a flag can
+        // never be saved without the value it vouches for. A lost write retries next creation.
+        playerData.markBufferDefaultAligned();
     }
 
     public DefaultTrackSelector createTrackSelector() {

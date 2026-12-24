@@ -30,7 +30,14 @@ import java.util.List;
         shadows = {Media3SeekBufferingTest.OfflineSources.class, SabrPlayerControllerTest.Overrides.class})
 @ConscryptMode(ConscryptMode.Mode.OFF)
 public class SabrPlayerControllerTest {
-    @Before public void defaults() { Overrides.preferred = ""; Overrides.fallback = ""; }
+    @Before public void defaults() {
+        Overrides.preferred = "";
+        Overrides.fallback = "";
+        java.io.File sabrFile = com.liskovsoft.sharedutils.storage.StoragePaths
+                .settingsFile(RuntimeEnvironment.getApplication(), "playback_sources.json");
+        //noinspection ResultOfMethodCallIgnored
+        sabrFile.delete();
+    }
     @After public void restore() { SabrVodCapability.setEnabled(false); }
 
     @Test public void everyPreferredSabrPlayerErrorIsTerminalWithoutReprepareOrNestedSecrets() {
@@ -123,10 +130,8 @@ public class SabrPlayerControllerTest {
      * The withdrawn switch left stored values on real installs. A user who had turned the fallback
      * on must not keep a capability that has no UI to turn it off again.
      */
-    @Test public void aStoredFallbackChoiceFromTheOldSwitchIsIgnored() {
+    @Test public void theWithdrawnFallbackSwitchIsNotOfferedOrRead() {
         Context context = RuntimeEnvironment.getApplication();
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                .edit().putBoolean("sabr_vod_fallback", true).commit();
         assertFalse(SabrSourcePreference.isFallbackEnabled(context));
         assertFalse(SabrSourcePreference.isEnabled(context));
         SabrSourcePreference.initialize(context);
@@ -139,13 +144,14 @@ public class SabrPlayerControllerTest {
                 || com.liskovsoft.smartyoutubetv2.tv.BuildConfig.BENCHMARK;
         Overrides.preferred = "1";
         assertEquals(testBuild, SabrSourcePreference.isPreferred(context));
-        assertFalse(context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("sabr_vod", false));
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                .edit().putBoolean("sabr_vod", true).commit();
+        Overrides.preferred = "";
+        assertFalse(SabrSourcePreference.isPreferred(context));
+        SabrSourcePreference.setPreferred(context, true);
         Overrides.preferred = "0";
         assertEquals(!testBuild, SabrSourcePreference.isPreferred(context));
         Overrides.preferred = "";
         assertTrue(SabrSourcePreference.isPreferred(context));
+        SabrSourcePreference.setPreferred(context, false);
     }
 
     /** Diagnostics still arm the withdrawn fallback per run, and only on a debug build. */
@@ -156,14 +162,10 @@ public class SabrPlayerControllerTest {
         Overrides.fallback = "1";
         assertEquals(testBuild, SabrSourcePreference.isFallbackEnabled(context));
         assertEquals(testBuild, SabrSourcePreference.isEnabled(context));
-        assertFalse(context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                .getBoolean("sabr_vod_fallback", false));
 
         Overrides.fallback = "";
         assertFalse(SabrSourcePreference.isFallbackEnabled(context));
     }
-
-    private static final String PREFS = "newtube_playback_sources";
 
     @Implements(DebugMediaShaper.class)
     public static class Overrides {

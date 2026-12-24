@@ -55,6 +55,7 @@ dependencies {
 
     implementation 'io.reactivex.rxjava3:rxandroid:' + rxAndroidVersion
     implementation 'io.reactivex.rxjava3:rxjava:' + rxJavaVersion
+    implementation 'com.google.code.gson:gson:' + gsonVersion
 
     // WebProxyDialog's URL tests use okhttp directly. This used to arrive transitively via the
     // vendored exoplayer-extension-okhttp project (deleted in the phone-only port).

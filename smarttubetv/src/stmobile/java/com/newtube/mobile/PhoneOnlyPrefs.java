@@ -6,7 +6,6 @@ import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.playback.manager.PlayerConstants;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.service.SidebarService;
 import com.liskovsoft.smartyoutubetv2.common.prefs.AccountsData;
-import com.liskovsoft.smartyoutubetv2.common.prefs.AppPrefs;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.prefs.PlayerData;
@@ -35,7 +34,7 @@ import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
  * didn't hold: the prefs classes save 10 s after a change, so its marker could outlive values that
  * were never saved, and it covered only the profile that was active.</p>
  */
-final class PhoneOnlyPrefs implements AppPrefs.ProfileChangeListener {
+final class PhoneOnlyPrefs {
     private static final int UI_HIDE_TIMEOUT_SEC = 3;
     private static final long[] OFF_MENU_ITEMS = {MainUIData.MENU_ITEM_OPEN_COMMENTS, MainUIData.MENU_ITEM_TOGGLE_HISTORY,
             MainUIData.MENU_ITEM_SHARE_QR_LINK, MainUIData.MENU_ITEM_SELECT_ACCOUNT, MainUIData.MENU_ITEM_UPDATE_CHECK};
@@ -46,14 +45,8 @@ final class PhoneOnlyPrefs implements AppPrefs.ProfileChangeListener {
         mContext = context.getApplicationContext();
     }
 
-    /** Applies the values now and again on every profile change (keep a reference: listeners are weak). */
+    /** Applies the pinned values at start-up. */
     void install() {
-        apply();
-        AppPrefs.instance(mContext).addListener(this);
-    }
-
-    @Override
-    public void onProfileChanged() {
         apply();
     }
 

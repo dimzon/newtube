@@ -2,17 +2,29 @@ package com.liskovsoft.smartyoutubetv2.common.prefs;
 
 import android.content.Context;
 
+import androidx.annotation.Keep;
+
+import com.google.gson.annotations.Expose;
+import com.google.gson.annotations.SerializedName;
 import com.liskovsoft.sharedutils.helpers.Helpers;
+import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
+import com.liskovsoft.sharedutils.storage.JsonStore;
+import com.liskovsoft.sharedutils.storage.StoragePaths;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
+import java.io.File;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+@Keep
 public class GeneralData {
-    private static final String GENERAL_DATA = "general_data";
+    private static final String TAG = GeneralData.class.getSimpleName();
+    private static final String SETTINGS_FILE = "general.json";
     public static final int EXIT_NONE = 0;
     public static final int EXIT_DOUBLE_BACK = 1;
     public static final int EXIT_SINGLE_BACK = 2;
@@ -32,58 +44,150 @@ public class GeneralData {
     public static final int ACTION_FAST_FORWARD_REWIND = 6;
     public static final int ACTION_SEARCH = 7;
     private static GeneralData sInstance;
-    private final AppPrefs mPrefs;
+    private static final String SETTINGS_SCHEMA = "schema";
+    private final File mFile;
+    @Expose
+    @SerializedName(SETTINGS_SCHEMA)
+    private int mSchema = 1;
+    @Expose
+    @SerializedName("backupZipName")
     private String mBackupZipName;
+    @Expose
+    @SerializedName("appExitShortcut")
     private int mAppExitShortcut;
+    @Expose
+    @SerializedName("playerExitShortcut")
     private int mPlayerExitShortcut;
+    @Expose
+    @SerializedName("searchExitShortcut")
     private int mSearchExitShortcut;
+    @Expose
+    @SerializedName("returnToLauncherEnabled")
     private boolean mIsReturnToLauncherEnabled;
+    @Expose
+    @SerializedName("backgroundShortcut")
     private int mBackgroundShortcut;
+    @Expose
+    @SerializedName("hideShortsFromSubscriptionsEnabled")
     private boolean mIsHideShortsFromSubscriptionsEnabled;
+    @Expose
+    @SerializedName("hideUpcomingEnabled")
     private boolean mIsHideUpcomingEnabled;
+    @Expose
+    @SerializedName("proxyEnabled")
     private boolean mIsProxyEnabled;
+    @Expose
+    @SerializedName("bridgeCheckEnabled")
     private boolean mIsBridgeCheckEnabled;
+    @Expose
+    @SerializedName("okButtonLongPressDisabled")
     private boolean mIsOkButtonLongPressDisabled;
+    @Expose
+    @SerializedName("lastPlaylistId")
     private String mLastPlaylistId;
+    @Expose
+    @SerializedName("lastPlaylistTitle")
     private String mLastPlaylistTitle;
+    @Expose
+    @SerializedName("remapNumbersToSpeedEnabled")
     private boolean mIsRemapNumbersToSpeedEnabled;
+    @Expose
+    @SerializedName("remapPlayToOkEnabled")
     private boolean mIsRemapPlayToOKEnabled;
+    @Expose
+    @SerializedName("dpadUpDownAction")
     private int mDpadUpDownAction;
+    @Expose
+    @SerializedName("nextPreviousAction")
     private int mNextPreviousAction;
+    @Expose
+    @SerializedName("fastForwardRewindAction")
     private int mFastForwardRewindAction;
+    @Expose
+    @SerializedName("pageUpDownAction")
     private int mPageUpDownAction;
+    @Expose
+    @SerializedName("channelUpDownAction")
     private int mChannelUpDownAction;
+    @Expose
+    @SerializedName("hideShortsFromHomeEnabled")
     private boolean mIsHideShortsFromHomeEnabled;
+    @Expose
+    @SerializedName("hideShortsFromHistoryEnabled")
     private boolean mIsHideShortsFromHistoryEnabled;
+    @Expose
+    @SerializedName("vpnEnabled")
     private boolean mIsVPNEnabled;
+    @Expose
+    @SerializedName("globalClockEnabled")
     private boolean mIsGlobalClockEnabled;
+    @Expose
+    @SerializedName("settingsPassword")
     private String mSettingsPassword;
+    @Expose
+    @SerializedName("masterPassword")
     private String mMasterPassword;
+    @Expose
+    @SerializedName("childModeEnabled")
     private boolean mIsChildModeEnabled;
-    private boolean mIsHistoryEnabled;
+    @Expose
+    @SerializedName("historyState")
     private int mHistoryState;
+    @Expose
+    @SerializedName("versionCode")
     private int mVersionCode;
+    @Expose
+    @SerializedName("selectChannelSectionEnabled")
     private boolean mIsSelectChannelSectionEnabled;
+    @Expose
+    @SerializedName("oldUpdateNotificationsEnabled")
     private boolean mIsOldUpdateNotificationsEnabled;
+    @Expose
+    @SerializedName("rememberSubscriptionsPositionEnabled")
     private boolean mIsRememberSubscriptionsPositionEnabled;
+    @Expose
+    @SerializedName("rememberPinnedPositionEnabled")
     private boolean mIsRememberPinnedPositionEnabled;
+    @Expose
+    @SerializedName("remapDpadLeftToVolumeEnabled")
     private boolean mIsRemapDpadLeftToVolumeEnabled;
+    @Expose
+    @SerializedName("hideWatchedFromNotificationsEnabled")
     private boolean mIsHideWatchedFromNotificationsEnabled;
+    @Expose
+    @SerializedName("changelog")
     private List<String> mChangelog;
+    @Expose
+    @SerializedName("playlistOrder")
     private Map<String, Integer> mPlaylistOrder;
+    @Expose
+    @SerializedName("pendingStreams")
     private List<Video> mPendingStreams;
+    @Expose
+    @SerializedName("fullscreenModeEnabled")
     private boolean mIsFullscreenModeEnabled;
+    @Expose
+    @SerializedName("selectedItems")
     private Map<Integer, Video> mSelectedItems;
+    @Expose
+    @SerializedName("firstUseTooltipEnabled")
     private boolean mIsFirstUseTooltipEnabled;
+    @Expose
+    @SerializedName("deviceSpecificBackupEnabled")
     private boolean mIsDeviceSpecificBackupEnabled;
+    @Expose
+    @SerializedName("gDriveBackupFreqDays")
     private int mGDriveBackupFreqDays;
+    @Expose
+    @SerializedName("localDriveBackupFreqDays")
     private int mLocalDriveBackupFreqDays;
-    private List<Video> mOldPinnedItems;
+    @Expose
+    @SerializedName("remapSToSpeedToggleEnabled")
     private boolean mIsRemapSToSpeedToggleEnabled;
     private final Runnable mPersistStateInt = this::persistStateInt;
 
     private GeneralData(Context context) {
-        mPrefs = AppPrefs.instance(context);
+        mFile = StoragePaths.settingsFile(context, SETTINGS_FILE);
         restoreState();
     }
 
@@ -147,10 +251,6 @@ public class GeneralData {
     public void setBackgroundPlaybackShortcut(int type) {
         mBackgroundShortcut = type;
         persistState();
-    }
-
-    public List<Video> getOldPinnedItems() {
-        return mOldPinnedItems;
     }
 
     public boolean isRememberSubscriptionsPositionEnabled() {
@@ -535,107 +635,93 @@ public class GeneralData {
      * Synchronized because persistStateInt() may run while settings are being changed.
      */
     private synchronized void restoreState() {
-        String data = mPrefs.getProfileData(GENERAL_DATA);
+        loadDefaults();
 
-        String[] split = Helpers.splitData(data);
+        try {
+            JsonStore.readInto(mFile, this);
+        } catch (Exception | LinkageError e) {
+            Log.e(TAG, "restoreState: cannot parse stored data, using defaults: %s", e);
+            loadDefaults();
+        }
 
-        mBackupZipName = Helpers.parseStr(split, 0);
-        //mBootSectionId = Helpers.parseInt(split, 1, MediaGroup.TYPE_HOME);
-        //mIsSettingsSectionEnabled = Helpers.parseBoolean(split, 2, true);
-        mAppExitShortcut = Helpers.parseInt(split, 3, EXIT_DOUBLE_BACK);
-        mIsReturnToLauncherEnabled = Helpers.parseBoolean(split, 4, false);
-        mBackgroundShortcut = Helpers.parseInt(split, 5, BACKGROUND_PLAYBACK_SHORTCUT_HOME_BACK);
-        mOldPinnedItems = Helpers.parseList(split, 6, Video::fromString);
-        mIsHideShortsFromSubscriptionsEnabled = Helpers.parseBoolean(split, 7, false);
-        mFastForwardRewindAction = Helpers.parseInt(split, 8, ACTION_UNDEFINED);
-        //mScreenDimmingTimeoutMs = Helpers.parseInt(split, 9, 1);
-        mIsProxyEnabled = Helpers.parseBoolean(split, 10, false);
-        mIsBridgeCheckEnabled = Helpers.parseBoolean(split, 11, true);
-        mIsOkButtonLongPressDisabled = Helpers.parseBoolean(split, 12, false);
-        mLastPlaylistId = Helpers.parseStr(split, 13);
-        //String selectedSections = Helpers.parseStr(split, 14);
-        mIsHideUpcomingEnabled = Helpers.parseBoolean(split, 15, false);
-        mPageUpDownAction = Helpers.parseInt(split, 16, ACTION_UNDEFINED);
-        //mIsRemapPageUpToLikeEnabled = Helpers.parseBoolean(split, 17, false);
-        mChannelUpDownAction = Helpers.parseInt(split, 18, ACTION_UNDEFINED);
-        //mIsRemapChannelUpToLikeEnabled = Helpers.parseBoolean(split, 19, false);
-        //mIsRemapPageUpToSpeedEnabled = Helpers.parseBoolean(split, 20, false);
-        //mIsRemapChannelUpToSpeedEnabled = Helpers.parseBoolean(split, 21, false);
-        //mIsRemapFastForwardToSpeedEnabled = Helpers.parseBoolean(split, 22, false);
-        //mIsRemapChannelUpToSearchEnabled = Helpers.parseBoolean(split, 23, false);
-        mIsHideShortsFromHomeEnabled = Helpers.parseBoolean(split, 24, false);
-        mIsHideShortsFromHistoryEnabled = Helpers.parseBoolean(split, 25, false);
-        mIsVPNEnabled = Helpers.parseBoolean(split, 27, false);
-        mLastPlaylistTitle = Helpers.parseStr(split, 28);
-        mPlaylistOrder = Helpers.parseMap(split, 29, Helpers::parseStr, Helpers::parseInt);
-        //String pendingStreams = Helpers.parseStr(split, 30);
-        mPendingStreams = Helpers.parseList(split, 30, Video::fromString);
-        mIsGlobalClockEnabled = Helpers.parseBoolean(split, 31, true);
-        //mTimeFormat = Helpers.parseInt(split, 32, -1);
-        mSettingsPassword = Helpers.parseStr(split, 33);
-        mIsChildModeEnabled = Helpers.parseBoolean(split, 34, false);
-        mIsHistoryEnabled = Helpers.parseBoolean(split, 35, true);
-        // ScreensaverMode was here
-        mVersionCode = Helpers.parseInt(split, 39, -1);
-        mIsSelectChannelSectionEnabled = Helpers.parseBoolean(split, 40, true);
-        mMasterPassword = Helpers.parseStr(split, 41);
-        // StackOverflow on old devices?
-        //mIsOldHomeLookEnabled = Helpers.parseBoolean(split, 42, Build.VERSION.SDK_INT <= 19);
-        mIsOldUpdateNotificationsEnabled = Helpers.parseBoolean(split, 43, false);
-        mNextPreviousAction = Helpers.parseInt(split, 45, ACTION_UNDEFINED);
-        mIsRemapPlayToOKEnabled = Helpers.parseBoolean(split, 46, false);
-        mHistoryState = Helpers.parseInt(split, 47, HISTORY_AUTO);
-        mIsRememberSubscriptionsPositionEnabled = Helpers.parseBoolean(split, 48, false);
-        // mSelectedSubscriptionsItem was here
-        mIsRemapNumbersToSpeedEnabled = Helpers.parseBoolean(split, 50, false);
-        mDpadUpDownAction = Helpers.parseInt(split, 51, ACTION_UNDEFINED);
-        //mIsRemapChannelUpToVolumeEnabled = Helpers.parseBoolean(split, 52, false);
-        //mIsRemapDpadUpToVolumeEnabled = Helpers.parseBoolean(split, 53, false);
-        mIsRemapDpadLeftToVolumeEnabled = Helpers.parseBoolean(split, 54, false);
-        //mIsRemapNextToFastForwardEnabled = Helpers.parseBoolean(split, 55, false);
-        mIsHideWatchedFromNotificationsEnabled = Helpers.parseBoolean(split, 56, false);
-        mChangelog = Helpers.parseStrList(split, 57);
-        mPlayerExitShortcut = Helpers.parseInt(split, 58, EXIT_SINGLE_BACK);
-        // StackOverflow on old devices?
-        //mIsOldChannelLookEnabled = Helpers.parseBoolean(split, 59, Build.VERSION.SDK_INT <= 19);
-        mIsFullscreenModeEnabled = Helpers.parseBoolean(split, 60, true);
-        //mIsHideWatchedFromWatchLaterEnabled = Helpers.parseBoolean(split, 61, false);
-        mIsRememberPinnedPositionEnabled = Helpers.parseBoolean(split, 62, false);
-        mSelectedItems = Helpers.parseMap(split, 63, Helpers::parseInt, Video::fromString);
-        mIsFirstUseTooltipEnabled = Helpers.parseBoolean(split, 64, true);
-        mIsDeviceSpecificBackupEnabled = Helpers.parseBoolean(split, 65, false);
-        //mIsAutoBackupEnabled = Helpers.parseBoolean(split, 66, false);
-        //mIsRemapPageDownToSpeedEnabled = Helpers.parseBoolean(split, 67, false);
-        mSearchExitShortcut = Helpers.parseInt(split, 68, EXIT_SINGLE_BACK);
-        mGDriveBackupFreqDays = Helpers.parseInt(split, 69, -1);
-        mLocalDriveBackupFreqDays = Helpers.parseInt(split, 70, 1);
-        //mIsRemapFastForwardToSpeedToggleEnabled = Helpers.parseBoolean(split, 71, false);
-        mIsRemapSToSpeedToggleEnabled = Helpers.parseBoolean(split, 72, true);
+        if (mPlaylistOrder == null) {
+            mPlaylistOrder = new HashMap<>();
+        }
+
+        if (mPendingStreams == null) {
+            mPendingStreams = new ArrayList<>();
+        }
+
+        if (mSelectedItems == null) {
+            mSelectedItems = new HashMap<>();
+        }
+
+        if (mChangelog == null) {
+            mChangelog = new ArrayList<>();
+        }
+    }
+
+    private void loadDefaults() {
+        mAppExitShortcut = EXIT_DOUBLE_BACK;
+        mPlayerExitShortcut = EXIT_SINGLE_BACK;
+        mSearchExitShortcut = EXIT_SINGLE_BACK;
+        mIsReturnToLauncherEnabled = false;
+        mBackgroundShortcut = BACKGROUND_PLAYBACK_SHORTCUT_HOME_BACK;
+        mIsHideShortsFromSubscriptionsEnabled = false;
+        mIsHideUpcomingEnabled = false;
+        mIsProxyEnabled = false;
+        mIsBridgeCheckEnabled = true;
+        mIsOkButtonLongPressDisabled = false;
+        mLastPlaylistId = null;
+        mLastPlaylistTitle = null;
+        mIsRemapNumbersToSpeedEnabled = false;
+        mIsRemapPlayToOKEnabled = false;
+        mDpadUpDownAction = ACTION_UNDEFINED;
+        mNextPreviousAction = ACTION_UNDEFINED;
+        mFastForwardRewindAction = ACTION_UNDEFINED;
+        mPageUpDownAction = ACTION_UNDEFINED;
+        mChannelUpDownAction = ACTION_UNDEFINED;
+        mIsHideShortsFromHomeEnabled = false;
+        mIsHideShortsFromHistoryEnabled = false;
+        mIsVPNEnabled = false;
+        mIsGlobalClockEnabled = true;
+        mSettingsPassword = null;
+        mMasterPassword = null;
+        mIsChildModeEnabled = false;
+        mHistoryState = HISTORY_AUTO;
+        mVersionCode = -1;
+        mIsSelectChannelSectionEnabled = true;
+        mIsOldUpdateNotificationsEnabled = false;
+        mIsRememberSubscriptionsPositionEnabled = false;
+        mIsRememberPinnedPositionEnabled = false;
+        mIsRemapDpadLeftToVolumeEnabled = false;
+        mIsHideWatchedFromNotificationsEnabled = false;
+        mChangelog = new ArrayList<>();
+        mPlaylistOrder = new HashMap<>();
+        mPendingStreams = new ArrayList<>();
+        mIsFullscreenModeEnabled = true;
+        mSelectedItems = new HashMap<>();
+        mIsFirstUseTooltipEnabled = true;
+        mIsDeviceSpecificBackupEnabled = false;
+        mGDriveBackupFreqDays = -1;
+        mLocalDriveBackupFreqDays = 1;
+        mIsRemapSToSpeedToggleEnabled = true;
     }
 
     public void persistNow() {
         Utils.post(mPersistStateInt);
     }
 
+    /** Synchronous write for backup flush. */
+    public void persistNowSync() {
+        persistStateInt();
+    }
+
     private void persistState() {
         Utils.postDelayed(mPersistStateInt, 10_000);
     }
 
-    private void persistStateInt() {
-        // Zero index is skipped. Selected sections were there.
-        mPrefs.setProfileData(GENERAL_DATA, Helpers.mergeData(mBackupZipName, null, null, mAppExitShortcut, mIsReturnToLauncherEnabled,
-                mBackgroundShortcut, mOldPinnedItems, mIsHideShortsFromSubscriptionsEnabled,
-                mFastForwardRewindAction, null, mIsProxyEnabled, mIsBridgeCheckEnabled, mIsOkButtonLongPressDisabled, mLastPlaylistId,
-                null, mIsHideUpcomingEnabled, mPageUpDownAction, null, mChannelUpDownAction, null, null, null, null, null,
-                mIsHideShortsFromHomeEnabled, mIsHideShortsFromHistoryEnabled, null, mIsVPNEnabled, mLastPlaylistTitle,
-                mPlaylistOrder, mPendingStreams, mIsGlobalClockEnabled, null, mSettingsPassword, mIsChildModeEnabled, mIsHistoryEnabled,
-                null, null, null, mVersionCode, mIsSelectChannelSectionEnabled, mMasterPassword,
-                null, mIsOldUpdateNotificationsEnabled, null, mNextPreviousAction, mIsRemapPlayToOKEnabled,
-                mHistoryState, mIsRememberSubscriptionsPositionEnabled, null, mIsRemapNumbersToSpeedEnabled, mDpadUpDownAction,
-                null, null, mIsRemapDpadLeftToVolumeEnabled, null,
-                mIsHideWatchedFromNotificationsEnabled, mChangelog, mPlayerExitShortcut, null, mIsFullscreenModeEnabled, null,
-                mIsRememberPinnedPositionEnabled, mSelectedItems, mIsFirstUseTooltipEnabled, mIsDeviceSpecificBackupEnabled, null,
-                null, mSearchExitShortcut, mGDriveBackupFreqDays, mLocalDriveBackupFreqDays, null,
-                mIsRemapSToSpeedToggleEnabled));
+    private synchronized void persistStateInt() {
+        JsonStore.writeJson(mFile, this);
     }
 }

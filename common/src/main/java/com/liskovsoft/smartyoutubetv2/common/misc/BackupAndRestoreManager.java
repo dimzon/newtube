@@ -13,14 +13,14 @@ import com.liskovsoft.sharedutils.helpers.MessageHelpers;
 import com.liskovsoft.sharedutils.helpers.PermissionHelpers;
 import com.liskovsoft.sharedutils.mylogger.Log;
 import com.liskovsoft.sharedutils.rx.RxHelper;
+import com.liskovsoft.sharedutils.storage.DatabaseRegistry;
+import com.liskovsoft.sharedutils.storage.StoragePaths;
 import com.liskovsoft.smartyoutubetv2.common.R;
 import com.liskovsoft.smartyoutubetv2.common.prefs.GeneralData;
-import com.liskovsoft.smartyoutubetv2.common.prefs.HiddenPrefs;
 import com.liskovsoft.smartyoutubetv2.common.utils.Utils;
 
 import java.io.File;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 
 import io.reactivex.rxjava3.disposables.Disposable;
@@ -28,11 +28,8 @@ import io.reactivex.rxjava3.disposables.Disposable;
 public class BackupAndRestoreManager implements MotherActivity.OnPermissions {
     private static final String TAG = BackupAndRestoreManager.class.getSimpleName();
     private static final String BACKUP_DIR_NAME = "Backup";
+    private static final String USERDATA_DIR_NAME = "userdata";
     private final Context mContext;
-    private static final String SHARED_PREFS_SUBDIR = "shared_prefs";
-    private static final String FILES_SUBDIR = "files";
-    private final File mSharedPrefsDir;
-    private final File mFilesDir;
     private final List<File> mBackupDirs;
     private final BackupAndRestoreHelper mHelper;
     private final boolean mForceApi30;
@@ -52,9 +49,6 @@ public class BackupAndRestoreManager implements MotherActivity.OnPermissions {
         mForceApi30 = forceApi30;
 
         mHelper = new BackupAndRestoreHelper(context);
-
-        mSharedPrefsDir = new File(mContext.getApplicationInfo().dataDir, SHARED_PREFS_SUBDIR);
-        mFilesDir = FileHelpers.getFilesDir(context);
 
         mBackupDirs = new ArrayList<>();
     }
@@ -149,104 +143,75 @@ public class BackupAndRestoreManager implements MotherActivity.OnPermissions {
             return;
         }
 
-        //if (hasAccessOnlyToAppFolders()) {
-        //    File mediaDir = FileHelpers.getExternalMediaDirectory(mContext);
-        //    File dataDir = new File(mediaDir, "data");
-        //    FileHelpers.delete(dataDir);
-        //} else if (currentBackup.isDirectory()) { // plain sdcard storage
-        //    // remove old backup <app_id>/Backup
-        //    FileHelpers.delete(currentBackup);
-        //}
-        //
-        //if (mSharedPrefsDir.isDirectory() && !FileHelpers.isEmpty(mSharedPrefsDir)) {
-        //    File destination = new File(currentBackup, mSharedPrefsDir.getName());
-        //    FileHelpers.copy(mSharedPrefsDir, destination, fileName -> Helpers.endsWithAny(fileName.toString(), Utils.BACKUP_PATTERNS), null);
-        //
-        //    // Don't store unique id
-        //    FileHelpers.delete(new File(destination, HiddenPrefs.SHARED_PREFERENCES_NAME + ".xml"));
-        //}
-        //
-        //if (mFilesDir.isDirectory() && !FileHelpers.isEmpty(mFilesDir)) {
-        //    File destination = new File(currentBackup, mFilesDir.getName());
-        //    FileHelpers.copy(mFilesDir, destination, null, fileName -> Helpers.endsWithAny(fileName.toString(), Utils.BACKUP_DIR_PATTERNS));
-        //}
-
-        backupToDir(currentBackup);
-
         if (hasAccessOnlyToAppFolders()) {
-            mHelper.exportAppMediaFolder();
+            flushPrefsAndCloseDatabases();
+            try {
+                mHelper.exportAppMediaFolder();
+            } finally {
+                DatabaseRegistry.reopenAll();
+            }
         } else {
+            backupToDir(currentBackup);
             RxHelper.disposeActions(mZipAction);
-            mZipAction = RxHelper.runAsync(this::saveDataToZip);
+            mZipAction = RxHelper.runAsync(() -> saveDataToZip(currentBackup));
         }
     }
 
     public void backupToDir(File target) {
-        if (target.isDirectory()) { // plain sdcard storage
-            // remove old backup <app_id>/Backup
-            FileHelpers.delete(target);
-        }
+        flushPrefsAndCloseDatabases();
+        try {
+            if (target.isDirectory()) { // plain sdcard storage
+                // remove old backup <app_id>/Backup
+                FileHelpers.delete(target);
+            }
 
-        if (mSharedPrefsDir.isDirectory() && !FileHelpers.isEmpty(mSharedPrefsDir)) {
-            File destination = new File(target, mSharedPrefsDir.getName());
-            FileHelpers.copy(mSharedPrefsDir, destination,
-                    file -> Helpers.endsWithAny(file.getName(), Utils.BACKUP_PREFS) && !BackupExclusions.isSignInFile(file), null);
-
-            // Don't store unique id
-            FileHelpers.delete(new File(destination, HiddenPrefs.SHARED_PREFERENCES_NAME + ".xml"));
+            // Only files/userdata/ is user data: settings JSON + user databases. Secrets, downloads,
+            // caches and shared_prefs stay out on purpose.
+            File userDataDir = StoragePaths.userDataDir(mContext);
+            if (userDataDir.isDirectory() && !FileHelpers.isEmpty(userDataDir)) {
+                File destination = new File(target, USERDATA_DIR_NAME);
+                FileHelpers.copy(userDataDir, destination);
+            }
+        } finally {
+            DatabaseRegistry.reopenAll();
         }
+    }
 
-        if (mFilesDir.isDirectory() && !FileHelpers.isEmpty(mFilesDir)) {
-            File destination = new File(target, mFilesDir.getName());
-            // NEWTUBE(backup): sign-in tokens stay out of the zip (shared storage)
-            FileHelpers.copy(mFilesDir, destination, file -> !BackupExclusions.isSignInFile(file), dir -> Helpers.equalsAny(dir.getName(), Utils.BACKUP_DIRS));
-        }
+    private void flushPrefsAndCloseDatabases() {
+        Utils.persistDataSync(mContext);
+        DatabaseRegistry.closeAll();
     }
 
     private void restoreData(String backupName) {
         Log.d(TAG, "App just updated. Restoring data...");
 
         File currentBackup = getBackupCheck(backupName);
-        File sharedPrefsBackupDir = new File(currentBackup, SHARED_PREFS_SUBDIR);
-        File filesBackupDir = new File(currentBackup, FILES_SUBDIR);
+        File userDataBackupDir = currentBackup != null
+                ? new File(currentBackup, USERDATA_DIR_NAME) : null;
 
-        if (FileHelpers.isEmpty(sharedPrefsBackupDir)) {
+        if (userDataBackupDir == null || FileHelpers.isEmpty(userDataBackupDir)) {
             Log.d(TAG, "Oops. Backup folder is empty.");
             MessageHelpers.showLongMessage(mContext, "Oops. Backup folder is empty.");
             return;
         }
 
-        if (mSharedPrefsDir.isDirectory()) {
-            // remove old data
-            FileHelpers.delete(mSharedPrefsDir);
+        File userDataDir = StoragePaths.userDataDir(mContext);
+        DatabaseRegistry.closeAll();
+        try {
+            if (userDataDir.isDirectory()) {
+                // remove old data
+                FileHelpers.delete(userDataDir);
+            }
+            FileHelpers.copy(userDataBackupDir, userDataDir);
+        } finally {
+            DatabaseRegistry.reopenAll();
         }
-
-        FileHelpers.copy(sharedPrefsBackupDir, mSharedPrefsDir);
-        FileHelpers.copy(filesBackupDir, mFilesDir);
-        fixFileNames(mSharedPrefsDir);
 
         MessageHelpers.showMessage(mContext, R.string.msg_done);
 
         // NOTE: Don't restart the app, just kill. The reboot will broke the files.
         // To apply settings we need to kill the app
         new Handler(mContext.getMainLooper()).postDelayed(() -> Runtime.getRuntime().exit(0), 1_000);
-    }
-
-    /**
-     * Fix file names from other app versions
-     */
-    private void fixFileNames(File dataDir) {
-        Collection<File> files = FileHelpers.listFileTree(dataDir);
-
-        String suffix = "_preferences.xml";
-        String targetName = mContext.getPackageName() + suffix;
-
-        for (File file : files) {
-            if (file.getName().endsWith(suffix) && !file.getName().endsWith(targetName)) {
-                FileHelpers.copy(file, new File(file.getParentFile(), targetName));
-                FileHelpers.delete(file);
-            }
-        }
     }
 
     private void verifyStoragePermissionsAndReturn() {
@@ -384,22 +349,15 @@ public class BackupAndRestoreManager implements MotherActivity.OnPermissions {
         return AppInfoHelpers.getRealSdkVersion(mContext) > 29 || mForceApi30;
     }
 
-    private void saveDataToZip() {
-        File mediaDir = getExternalStorageDirectory();
-        File dataDir = new File(mediaDir, "data");
-        if (dataDir.exists()) {
-            File zipFile = new File(mediaDir,  "SmartTubeBackup.zip");
-            ZipHelper2.zipDirectory(dataDir, zipFile);
-        }
-    }
-
     private void saveDataToZip(File currentBackup) { // /data/<app_id>/Backup
-        if (!FileHelpers.isEmpty(currentBackup)) {
-            File source = currentBackup.getParentFile();
-            if (source != null) {
-                File zipFile = new File(source.getParentFile(), source.getName() + ".zip");
-                ZipHelper2.zipDirectory(source, zipFile);
-            }
+        File userDataDir = new File(currentBackup, USERDATA_DIR_NAME);
+        if (FileHelpers.isEmpty(userDataDir)) {
+            return;
+        }
+        File source = currentBackup.getParentFile();
+        if (source != null) {
+            File zipFile = new File(source.getParentFile(), source.getName() + ".zip");
+            ZipHelper2.zipDirectory(userDataDir, zipFile);
         }
     }
 

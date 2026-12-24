@@ -1,11 +1,18 @@
 package com.newtube.mobile.casting;
 
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.text.TextUtils;
 
-import com.liskovsoft.mediaserviceinterfaces.data.CastScreen;
+import androidx.annotation.Keep;
 
+import com.google.gson.annotations.Expose;
+import com.google.gson.annotations.SerializedName;
+import com.liskovsoft.mediaserviceinterfaces.data.CastScreen;
+import com.liskovsoft.sharedutils.storage.JsonStore;
+import com.liskovsoft.sharedutils.storage.JsonUtils;
+import com.liskovsoft.sharedutils.storage.StoragePaths;
+
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -16,37 +23,60 @@ import java.util.List;
  * mDNS device name, which is the key CastPickerSheet uses to merge a saved screen back into its
  * live Cast device's row.
  *
- * <p>Storage: a private {@link SharedPreferences} file (the mobile flavor's other one-off stores,
- * e.g. FeedCache/SessionWarmup, use plain app-private files the same way rather than growing the
- * shared AppPrefs surface). Screens serialize as {@code screenId\u0001name} entries joined with
- * {@code \u0002}; both separators are unprintable, so names can't collide with them.</p>
+ * <p>Stored in {@code files/userdata/settings/cast.json} (part of the backup) as a Gson list;
+ * each entry also remembers which receiver app the pairing belongs to.
  */
 public final class CastPrefs {
+    private static final String SETTINGS_FILE = "cast.json";
 
-    private static final String PREFS_NAME = "newtube_cast";
-    private static final String KEY_PAIRED_SCREENS = "paired_screens";
-    private static final String KEY_RECEIVER_APP_PREFIX = "receiver_app:";
-    private static final String FIELD_SEP = "\u0001";
-    private static final String ENTRY_SEP = "\u0002";
+    @Keep
+    private static final class State {
+        @Expose @SerializedName("screens") List<StoredScreen> screens = new ArrayList<>();
+    }
+
+    @Keep
+    private static final class StoredScreen {
+        @Expose @SerializedName("screenId") String screenId;
+        @Expose @SerializedName("name") String name;
+        @Expose @SerializedName("receiverApp") String receiverApp;
+    }
 
     private CastPrefs() {
     }
 
-    private static SharedPreferences prefs(Context context) {
-        return context.getApplicationContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+    private static File settingsFile(Context context) {
+        return StoragePaths.settingsFile(context.getApplicationContext(), SETTINGS_FILE);
+    }
+
+    private static State load(Context context) {
+        String json = JsonStore.read(settingsFile(context));
+        if (json == null) {
+            return new State();
+        }
+        try {
+            State state = JsonUtils.fromJson(json, State.class);
+            if (state == null) {
+                return new State();
+            }
+            if (state.screens == null) {
+                state.screens = new ArrayList<>();
+            }
+            return state;
+        } catch (Exception | LinkageError e) {
+            return new State();
+        }
+    }
+
+    private static void save(Context context, State state) {
+        JsonStore.writeJson(settingsFile(context), state);
     }
 
     /** All persisted screens, in the order they were paired. */
     public static List<CastScreen> getPairedScreens(Context context) {
         List<CastScreen> result = new ArrayList<>();
-        String data = prefs(context).getString(KEY_PAIRED_SCREENS, null);
-        if (TextUtils.isEmpty(data)) {
-            return result;
-        }
-        for (String entry : data.split(ENTRY_SEP, -1)) {
-            String[] fields = entry.split(FIELD_SEP, -1);
-            if (fields.length >= 2 && !TextUtils.isEmpty(fields[0])) {
-                result.add(new CastScreen(fields[0], fields[1]));
+        for (StoredScreen screen : load(context).screens) {
+            if (screen != null && !TextUtils.isEmpty(screen.screenId)) {
+                result.add(new CastScreen(screen.screenId, screen.name != null ? screen.name : ""));
             }
         }
         return result;
@@ -55,66 +85,69 @@ public final class CastPrefs {
     /** Old pairings remain usable without guessing their app from a user-editable TV name. */
     public static List<CastTarget> getPairedTargets(Context context) {
         List<CastTarget> targets = new ArrayList<>();
-        for (CastScreen screen : getPairedScreens(context)) {
+        for (StoredScreen stored : load(context).screens) {
+            if (stored == null || TextUtils.isEmpty(stored.screenId)) {
+                continue;
+            }
             CastTarget.ReceiverApp app;
             try {
-                app = CastTarget.ReceiverApp.valueOf(prefs(context).getString(
-                        KEY_RECEIVER_APP_PREFIX + screen.getScreenId(), "UNKNOWN"));
+                app = stored.receiverApp != null
+                        ? CastTarget.ReceiverApp.valueOf(stored.receiverApp)
+                        : CastTarget.ReceiverApp.UNKNOWN;
             } catch (IllegalArgumentException e) {
                 app = CastTarget.ReceiverApp.UNKNOWN;
             }
+            CastScreen screen = new CastScreen(stored.screenId, stored.name != null ? stored.name : "");
             targets.add(CastTarget.fromPairedScreen(screen, app));
         }
         return targets;
     }
 
     public static void addPairedScreen(Context context, CastScreen screen, CastTarget.ReceiverApp app) {
-        addPairedScreen(context, screen);
-        if (screen != null && !TextUtils.isEmpty(screen.getScreenId())
-                && app != CastTarget.ReceiverApp.UNKNOWN) {
-            prefs(context).edit().putString(KEY_RECEIVER_APP_PREFIX + screen.getScreenId(), app.name()).apply();
+        if (screen == null || TextUtils.isEmpty(screen.getScreenId())) {
+            return;
         }
+        State state = load(context);
+        StoredScreen existing = null;
+        for (int i = state.screens.size() - 1; i >= 0; i--) {
+            StoredScreen candidate = state.screens.get(i);
+            if (candidate == null || screen.getScreenId().equals(candidate.screenId)) {
+                if (candidate != null && existing == null) {
+                    existing = candidate;
+                }
+                state.screens.remove(i);
+            }
+        }
+        StoredScreen updated = new StoredScreen();
+        updated.screenId = screen.getScreenId();
+        updated.name = screen.getName() != null ? screen.getName() : "";
+        if (app != null && app != CastTarget.ReceiverApp.UNKNOWN) {
+            updated.receiverApp = app.name();
+        } else if (existing != null && existing.receiverApp != null) {
+            updated.receiverApp = existing.receiverApp;
+        } else {
+            updated.receiverApp = CastTarget.ReceiverApp.UNKNOWN.name();
+        }
+        state.screens.add(updated);
+        save(context, state);
     }
 
     /** Add (or refresh the name of) a paired screen. */
     public static void addPairedScreen(Context context, CastScreen screen) {
-        if (screen == null || TextUtils.isEmpty(screen.getScreenId())) {
-            return;
-        }
-        List<CastScreen> screens = getPairedScreens(context);
-        List<CastScreen> updated = new ArrayList<>();
-        for (CastScreen existing : screens) {
-            if (!existing.getScreenId().equals(screen.getScreenId())) {
-                updated.add(existing);
-            }
-        }
-        updated.add(screen);
-        save(context, updated);
+        addPairedScreen(context, screen, CastTarget.ReceiverApp.UNKNOWN);
     }
 
     public static void removePairedScreen(Context context, String screenId) {
         if (TextUtils.isEmpty(screenId)) {
             return;
         }
-        List<CastScreen> updated = new ArrayList<>();
-        for (CastScreen existing : getPairedScreens(context)) {
-            if (!screenId.equals(existing.getScreenId())) {
-                updated.add(existing);
+        State state = load(context);
+        for (int i = state.screens.size() - 1; i >= 0; i--) {
+            StoredScreen stored = state.screens.get(i);
+            if (stored == null || screenId.equals(stored.screenId)) {
+                state.screens.remove(i);
             }
         }
-        save(context, updated);
-        prefs(context).edit().remove(KEY_RECEIVER_APP_PREFIX + screenId).apply();
-    }
-
-    private static void save(Context context, List<CastScreen> screens) {
-        StringBuilder sb = new StringBuilder();
-        for (CastScreen screen : screens) {
-            if (sb.length() > 0) {
-                sb.append(ENTRY_SEP);
-            }
-            String name = screen.getName() != null ? screen.getName() : "";
-            sb.append(screen.getScreenId()).append(FIELD_SEP).append(name);
-        }
-        prefs(context).edit().putString(KEY_PAIRED_SCREENS, sb.toString()).apply();
+        save(context, state);
     }
 }
