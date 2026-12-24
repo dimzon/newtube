@@ -65,7 +65,8 @@ abstract class CopyRenamedApks extends DefaultTask {
  * EMBEDDED profile at assets/art-profile/baseline.prof (art/artd: kEmbeddedProfileEntry, used
  * when the APK comes without a .dm file) and compiles it right away. That entry must be a binary
  * profile in ART's own format (v0.1.5) keyed to the final dex, so it is generated here from the
- * merged dex and AGP's merged human-readable profile, and added as an ordinary asset (packaging
+ * final dex (R8 output on release) and the matching human-readable profile (R8-rewritten on
+ * release), and added as an ordinary asset (packaging
  * and signing are untouched). If profgen (cmdline-tools) is missing the task logs and emits
  * nothing; the APK is then exactly what it was before.
  */
@@ -323,7 +324,9 @@ def registerEmbeddedArtProfile(variant) {
     def task = tasks.register("generate${cap}EmbeddedArtProfile", EmbeddedArtProfileTask) {
         dependsOn("merge${cap}ArtProfile")
         if (variant.buildType == 'release') {
-            // R8 produces the final dex (and rewrites the profile for its obfuscated names).
+            // R8 produces the final dex and rewrites the ART profile for its obfuscated
+            // names. profgen must get both the minified dex and the R8-rewritten profile:
+            // the merged profile still names unobfuscated classes/methods.
             dependsOn("minify${cap}WithR8")
         } else {
             dependsOn("mergeDex${cap}")
@@ -335,7 +338,9 @@ def registerEmbeddedArtProfile(variant) {
             it.asFileTree.matching { include 'classes*.dex' }
         })
         humanReadableProfile.from(layout.buildDirectory.file(
-                "intermediates/merged_art_profile/${variant.name}/merge${cap}ArtProfile/baseline-prof.txt"))
+                variant.buildType == 'release'
+                        ? "intermediates/r8_art_profile/${variant.name}/minify${cap}WithR8/baseline-prof.txt"
+                        : "intermediates/merged_art_profile/${variant.name}/merge${cap}ArtProfile/baseline-prof.txt"))
         profgen.set(profgenPath)
         outputDir.set(layout.buildDirectory.dir("generated/embeddedArtProfile/${variant.name}"))
     }

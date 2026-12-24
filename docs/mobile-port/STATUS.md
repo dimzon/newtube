@@ -60,7 +60,11 @@ Measured on the same tree/signing key (`NewTube_1.0.0.apk`):
 | savings | 8,682,568 (8.28 MiB, 57.15%) | 3 fewer | 8,678,980 | 24,741,740 |
 
 Resources are unchanged (`shrinkResources` off). The embedded ART profile task
-still skips locally because the SDK has no `cmdline-tools/latest/bin/profgen`.
+uses the R8 dex and the R8-rewritten `r8_art_profile/.../minifyStmobileReleaseWithR8/baseline-prof.txt`
+for release (manual `profgen` on the R8 dex: 12,146 B from the R8 profile vs 1,156 B
+from the un-mapped merged profile). Locally it still logs and skips because Windows
+ships `cmdline-tools/latest/bin/profgen.bat` rather than the Unix `bin/profgen`
+the task invokes (pre-existing).
 
 Device smoke test on `192.168.1.24:5555` (X3, Android 9; release APK installed over
 the debug build): watch URL route → `MobilePlaybackActivity` + audio track +
