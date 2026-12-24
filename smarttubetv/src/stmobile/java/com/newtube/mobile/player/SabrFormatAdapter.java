@@ -14,18 +14,18 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /** Metadata-only adapter: never changes endpoint parameters, client identity or authorization. */
-final class SabrFormatAdapter {
+public final class SabrFormatAdapter {
     private static final Pattern CODECS = Pattern.compile("codecs=\"([^\"]+)\"");
     private SabrFormatAdapter() {}
 
-    static boolean eligible(MediaItemFormatInfo info) {
+    public static boolean eligible(MediaItemFormatInfo info) {
         return info != null && info.isSabrVodEligible() && !info.isUnplayable()
                 && !info.isBotCheckRequired() && !info.isLive() && !info.isLiveContent()
                 && info.getClientInfo() != null && info.getAdaptiveFormats() != null
                 && info.getServerAbrStreamingUrl() != null && info.getVideoPlaybackUstreamerConfig() != null;
     }
 
-    static SabrStreamInfo adapt(MediaItemFormatInfo info) {
+    public static SabrStreamInfo adapt(MediaItemFormatInfo info) {
         if (!eligible(info)) throw new IllegalArgumentException("SABR requires accepted TV VOD metadata");
         List<SabrStreamInfo.Track> tracks = new ArrayList<>();
         boolean audio = false;

@@ -480,7 +480,7 @@ public class VoiceTranslateController extends BasePlayerController {
                 VotConfig.RESPONSE_LANG,
                 data.isLivelyVoiceEnabled(),
                 data.getOAuthToken(),
-                null);
+                new VotSabrAudioSource(video.videoId, info.langCode));
         mTranslationDisposable = votClient().observeTranslation(request)
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(this::onVotProgress, this::onVotError);
