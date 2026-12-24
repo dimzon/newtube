@@ -140,6 +140,27 @@ public class Media3TrackAdapterAudioTest {
     }
 
     @Test
+    public void preferredAppLanguagePlaysItsDubOverTheOriginal() {
+        adapter.setPreferredAudioLanguage("ru");
+        adapter.onTracksChanged(tracks(Arrays.asList(
+                variant("ru (dubbed)", C.ROLE_FLAG_DUB),
+                variant("en (original)", C.ROLE_FLAG_MAIN),
+                variant("de (dubbed)", C.ROLE_FLAG_DUB))));
+
+        String[] playing = audioOverride();
+        assertEquals("ru (dubbed)", playing[0]);
+        assertEquals("251", playing[1]);
+    }
+
+    @Test
+    public void preferredAppLanguageFallsBackToTheOriginalWhenAbsent() {
+        adapter.setPreferredAudioLanguage("ru");
+        adapter.onTracksChanged(dubbedVideo());
+
+        assertEquals("en (original)", audioOverride()[0]);
+    }
+
+    @Test
     public void aSingleLanguageVideoIsLeftToMedia3() {
         adapter.selectFormat(FormatItem.AUDIO_51_AC3);
         adapter.onTracksChanged(tracks(Arrays.asList(variant(null, C.ROLE_FLAG_MAIN))));

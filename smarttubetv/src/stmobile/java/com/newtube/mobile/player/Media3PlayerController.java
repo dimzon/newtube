@@ -971,7 +971,12 @@ public class Media3PlayerController implements Player.Listener {
     public void setTrackSelector(DefaultTrackSelector trackSelector) {
         mTrackSelector = trackSelector;
         mTrackAdapter = new Media3TrackAdapter(trackSelector);
-        mTrackAdapter.setPreferOriginalAudio(true); // NEWTUBE(mobile): match the legacy default
+        mTrackAdapter.setPreferOriginalAudio(true); // NEWTUBE(mobile): default multi-audio preference
+        java.util.Locale appLocale = com.liskovsoft.sharedutils.locale.LocaleUpdater.getSavedLocale(mContext);
+        if (appLocale == null) {
+            appLocale = mContext.getResources().getConfiguration().getLocales().get(0);
+        }
+        mTrackAdapter.setPreferredAudioLanguage(appLocale != null ? appLocale.getLanguage() : null);
         applyPersistedFormats();
     }
 

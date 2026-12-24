@@ -47,8 +47,15 @@ class Media3TrackAdapter {
     /** What the app asked for, per renderer index. Never the momentary ABR rung. */
     private final FormatItem[] mTargets = new FormatItem[3];
     private Tracks mTracks = Tracks.EMPTY;
-    /** NEWTUBE(mobile): default multi-audio videos to the untranslated ("original") track. */
+    /**
+     * NEWTUBE(mobile): steer multi-audio videos to the app language, falling back to the
+     * untranslated ("original") track when that language is not available.
+     */
     private boolean mPreferOriginalAudio;
+
+    /** When this video has multiple audio languages, the app/device language wins over original. */
+    @Nullable
+    private String mPreferredAudioLanguage;
 
     Media3TrackAdapter(DefaultTrackSelector trackSelector) {
         mTrackSelector = trackSelector;
@@ -56,6 +63,10 @@ class Media3TrackAdapter {
 
     void setPreferOriginalAudio(boolean prefer) {
         mPreferOriginalAudio = prefer;
+    }
+
+    void setPreferredAudioLanguage(@Nullable String language) {
+        mPreferredAudioLanguage = language;
     }
 
     /** New source opened: stale (group-bound) overrides can't apply to the next video. */
@@ -90,8 +101,8 @@ class Media3TrackAdapter {
             }
         }
 
-        // No explicit audio pick anywhere: steer media3's default to the untranslated track
-        // (YouTube auto-dubs put the dubbed language first otherwise).
+        // No explicit audio pick anywhere: steer media3's default by app language (or the
+        // untranslated track when that language is absent) instead of the manifest's first dub.
         if (mPreferOriginalAudio && mTargets[FormatItem.TYPE_AUDIO] == null) {
             applyOriginalAudioDefault();
         }
@@ -283,10 +294,16 @@ class Media3TrackAdapter {
         mTrackSelector.setParameters(builder);
     }
 
-    /** No pick at all: default the audio to YouTube's untranslated ("original") variant. */
+    /**
+     * No pick at all: default to the app language variant when the video ships one (YouTube's
+     * Russian dub on a Russian phone, for example), otherwise YouTube's untranslated ("original")
+     * variant instead of whichever adaptation set the manifest lists first.
+     */
     private void applyOriginalAudioDefault() {
-        TrackLocation best = null;
+        TrackLocation best = null; // preferred language, or original when none matches
         int bestBitrate = -1;
+        TrackLocation original = null;
+        int originalBitrate = -1;
         boolean multipleLanguages = false;
         boolean seenAny = false;
         String firstLanguage = null;
@@ -299,7 +316,8 @@ class Media3TrackAdapter {
                 if (!group.isTrackSupported(i)) {
                     continue;
                 }
-                String language = Media3FormatConverter.pickLanguage(group.getTrackFormat(i));
+                androidx.media3.common.Format format = group.getTrackFormat(i);
+                String language = Media3FormatConverter.pickLanguage(format);
                 if (!seenAny) {
                     // A plain null-check can't track the first language: the original often has
                     // no xtags (language == null), and it must still count as a distinct variant.
@@ -308,22 +326,37 @@ class Media3TrackAdapter {
                 } else if (!TextUtils.equals(firstLanguage, language)) {
                     multipleLanguages = true;
                 }
-                if (isOriginalAudio(group.getTrackFormat(i))) {
-                    int bitrate = group.getTrackFormat(i).bitrate;
+                if (isPreferredAudioLanguage(language)) {
+                    int bitrate = format.bitrate;
                     if (bitrate > bestBitrate) {
                         bestBitrate = bitrate;
                         best = new TrackLocation(group, i);
                     }
                 }
+                if (isOriginalAudio(format)) {
+                    int bitrate = format.bitrate;
+                    if (bitrate > originalBitrate) {
+                        originalBitrate = bitrate;
+                        original = new TrackLocation(group, i);
+                    }
+                }
             }
         }
 
+        if (best == null) {
+            best = original;
+        }
         // Single-language videos: media3's own default is already right; don't pin anything.
         if (best != null && multipleLanguages) {
             mTrackSelector.setParameters(mTrackSelector.buildUponParameters()
                     .setOverrideForType(
                             new TrackSelectionOverride(best.group.getMediaTrackGroup(), best.trackIndex)));
         }
+    }
+
+    private boolean isPreferredAudioLanguage(@Nullable String trackLanguage) {
+        return mPreferredAudioLanguage != null && !mPreferredAudioLanguage.isEmpty()
+                && audioLanguageEquals(mPreferredAudioLanguage, trackLanguage);
     }
 
     /** Preset codec ("vp9"/"avc"...) -> soft media3 mime preference; unknown -> no preference. */
