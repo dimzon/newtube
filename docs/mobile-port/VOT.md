@@ -95,8 +95,9 @@ exact flow, now mirrored in NewTube:
 
 1. `VotOauthService.buildAuthorizeUrl()` opens
    `https://oauth.yandex.ru/authorize?client_id=b5c2bbbcfe6747b5873a93caf436f820&response_type=token`
-   in a WebView with a desktop Chrome UA, JS/DOM storage, third-party cookies and Yandex hosts
-   allowed inside the page. The client id is VTube's registered Yandex OAuth application;
+   in a WebView with a mobile Chrome UA (JS/DOM storage, third-party cookies and Yandex hosts
+   allowed inside the page). VTube forced a desktop UA for TV; on the phone a mobile UA gives
+   the phone layout of Yandex ID. The client id is VTube's registered Yandex OAuth application;
    implicit flow, no client secret.
 2. After the user signs in, Yandex redirects to `https://oauth.yandex.ru/verification_code`;
    the access token arrives in the **fragment** (or query): `#access_token=…&token_type=bearer`.
@@ -110,10 +111,46 @@ exact flow, now mirrored in NewTube:
    own `vot_settings.xml` on the `.22` test device).
 
 Device notes: the in-app WebView opened the Yandex ID sign-in page on `192.168.1.24:5555`
-with header "Вход в Яндекс" and returned to the Settings page on Back. No credentials were
-entered on the test device; token end-to-end translation was exercised using the token already
-present on `.22`. The `/info` endpoint was probed successfully with that token (HTTP 200,
-`id`/`display_name`/`login`/`real_name` present).
+with header "Вход в Яндекс" and returned to the Settings page on Back. With the mobile UA the
+page renders the phone layout (phone field + "Ещё"; the desktop card had the separate QR
+button). No credentials were entered on the test device; token end-to-end translation was
+exercised using the token already present on `.22`. The `/info` endpoint was probed
+successfully with that token (HTTP 200, `id`/`display_name`/`login`/`real_name` present).
+
+## Native Yandex apps (reverse-engineered from the phone, 2026-12-24)
+
+Read-only copies of the installed Yandex apps were pulled from `13809705AB002114`
+(Infinix X6855, Android 16) and inspected with JADX/DEX string/reference scans:
+
+| App | Version | Base APK | DEX |
+|---|---|---|---|
+| `ru.yandex.music` | `2026.09.5 #167gpr` (24026501) | 51.2 MB | 6 |
+| `ru.yandex.yandexmaps` | `31.1.3` (739706910) | 182.4 MB | 17 |
+| `ru.yandex.yandexnavi` | `30.7.3` (739638780) | 186.8 MB | 16 |
+
+All three bundle **Yandex Passport SDK** (`com.yandex.passport.*`, Music build
+`PassportSDK/7.54.1.754014992`): `PassportProcessGlobalComponent`, `AuthSdkActivity` /
+`AuthSdkSlothActivity` / `AuthSdkSlothComposeActivity` (login UI), `Sloth` WebView login,
+`LoginRouterActivity`, `com.yandex.passport.internal.core.sync.SyncProvider`, account
+authenticator and SSO actions (`com.yandex.passport.ACTION_LOGIN_RESULT`,
+`AUTHORIZATION_CODE`, `RESPONSE_TYPE`). They do not paste a raw token:
+
+- **Native login** is Passport's own phone/QR/social/account flow (Compose UI + native
+  crypto; master tokens live in the SDK's encrypted SQLite `tokens/accounts` tables).
+- **WebView login** (passport sloth) loads the same `https://oauth.yandex.ru/authorize` and
+  `https://passport.yandex.ru/auth` hosts, checks them in `WebViewClient.onPageFinished`,
+  and uses the **WebView default mobile UA plus** ` PassportSDK/7.54.1.754014992 <app>/<ver>`.
+  JS/DOM storage and third-party cookies are on; file/content access is off.
+- Passport's OAuth URL code also contains PKCE fields (`code_challenge`,
+  `code_challenge_method`, `code_verifier`, `response_type=code`, `redirect_uri`,
+  `grant_type`) for social/bind flows, and deep links for `passport.yandex.ru` hosts.
+- Maps/Navi include Yandex Browser engine (`quark` assets) but login still goes through the
+  embedded Passport SDK, not the browser's token store.
+
+For NewTube we cannot embed Passport's native login (it needs Yandex app credentials, package
+signatures and master-token crypto), so the portable part is the mobile WebView presentation:
+default-like mobile UA + viewport, same `oauth.yandex.ru/authorize` redirect chain as VTube.
+That is what `VotYandexLoginActivity` now uses.
 
 ## Verification
 

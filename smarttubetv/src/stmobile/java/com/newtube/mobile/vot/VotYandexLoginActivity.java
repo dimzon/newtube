@@ -35,7 +35,7 @@ import java.io.IOException;
  * NEWTUBE(vot): in-app Yandex OAuth sign-in for the optional lively-voice token.
  *
  * <p>Replicates VTube's flow (reverse-engineered from {@code ru.videos.vtube} 32.80.264):
- * load {@link VotOauthService#buildAuthorizeUrl()} in a desktop-UA WebView, let the user sign
+ * load {@link VotOauthService#buildAuthorizeUrl()} in a mobile-UA WebView, let the user sign
  * in on Yandex, intercept the redirect to {@code https://oauth.yandex.ru/verification_code}
  * (token arrives in the fragment/query) and store it locally. The token is then verified
  * against {@code login.yandex.ru/info} in the background for the account display name; a 401
@@ -43,9 +43,14 @@ import java.io.IOException;
  */
 public class VotYandexLoginActivity extends MobileActivity {
     private static final String TAG = VotYandexLoginActivity.class.getSimpleName();
-    private static final String DESKTOP_USER_AGENT =
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
-                    + "Chrome/141.0.0.0 Safari/537.36";
+    /**
+     * Native Yandex apps load Passport WebView with the device's default mobile WebView UA
+     * (plus SDK/app markers); VTube forced a desktop UA for TV. On a phone the mobile page is
+     * the right layout, so use a current Android Chrome mobile UA.
+     */
+    private static final String MOBILE_USER_AGENT =
+            "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) "
+                    + "Chrome/141.0.0.0 Mobile Safari/537.36";
     private static final long PAGE_TIMEOUT_MS = 20_000L;
 
     private final Handler mHandler = new Handler(Looper.getMainLooper());
@@ -97,7 +102,7 @@ public class VotYandexLoginActivity extends MobileActivity {
         settings.setJavaScriptCanOpenWindowsAutomatically(true);
         settings.setUseWideViewPort(true);
         settings.setLoadWithOverviewMode(true);
-        settings.setUserAgentString(DESKTOP_USER_AGENT);
+        settings.setUserAgentString(MOBILE_USER_AGENT);
         settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
         CookieManager cookies = CookieManager.getInstance();
         cookies.setAcceptCookie(true);

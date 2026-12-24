@@ -27,8 +27,8 @@ Verified on `192.168.1.24:5555` (X3, Android 9) with a debug build: translate
 tap → Yandex session/translate → second AudioTrack + green icon + ducking; pause
 / resume / stop and cleanup restore the original track and clear all app audio;
 lively generic failure falls back to standard and plays; mix sheet expands;
-Settings rows, token dialog, in-app Yandex sign-in WebView (Yandex ID page
-loads; Back returns to Settings) and comments panel (English comments shown in
+Settings rows, token dialog, in-app Yandex sign-in WebView (mobile Yandex ID
+page loads; Back returns to Settings) and comments panel (English comments shown in
 Russian) work. A non-anonymous run (Yandex OAuth token, `lively=true`) on fresh
 video `iG9CE55wbtY` completed the full `AUDIO_REQUESTED` flow: 3 SABR chunks
 (~15.9 MB) uploaded and acked, ETA polls, then ready lively-voice MP3 and the
