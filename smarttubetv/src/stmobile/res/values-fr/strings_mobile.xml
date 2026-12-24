@@ -486,4 +486,6 @@
     <string name="vot_token_removed">Jeton Yandex supprimé</string>
     <string name="vot_token_empty">Le jeton est vide</string>
     <string name="vot_volume_percent">%d%%</string>
+    <string name="vot_mix_comments">Traduire les commentaires en russe</string>
+    <string name="vot_mix_comments_desc">Traduit automatiquement les commentaires YouTube étrangers dans le panneau des commentaires (via Google Translate)</string>
 </resources>

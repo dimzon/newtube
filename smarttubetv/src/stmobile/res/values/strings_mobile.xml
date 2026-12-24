@@ -486,4 +486,6 @@
     <string name="vot_token_removed">Yandex token removed</string>
     <string name="vot_token_empty">Token is empty</string>
     <string name="vot_volume_percent">%d%%</string>
+    <string name="vot_mix_comments">Translate comments to Russian</string>
+    <string name="vot_mix_comments_desc">Automatically translate foreign YouTube comments in the comments panel (uses Google Translate)</string>
 </resources>

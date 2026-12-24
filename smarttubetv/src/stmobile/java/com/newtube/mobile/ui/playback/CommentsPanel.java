@@ -42,6 +42,11 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.youtubeapi.service.YouTubeServiceManager;
 import com.liskovsoft.youtubeapi.service.YouTubeSignInService;
 import com.newtube.mobile.ui.common.MobileSnackbar;
+import com.liskovsoft.smartyoutubetv2.common.prefs.VotData;
+import com.liskovsoft.smartyoutubetv2.common.vot.CommentTranslator;
+
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -166,6 +171,11 @@ final class CommentsPanel implements CommentsAdapter.Listener, CommentsPanelLayo
     private final RecyclerView mList;
     private final RecyclerView mReplies;
     private final CommentsAdapter mListAdapter;
+    private final ExecutorService mCommentTranslateExecutor = Executors.newFixedThreadPool(3, r -> {
+        Thread t = new Thread(r, "st-comment-translate-panel");
+        t.setDaemon(true);
+        return t;
+    });
     private final CommentsAdapter mRepliesAdapter;
     private final View mLoadState;
     private final TextView mLoadStateMessage;
@@ -656,6 +666,7 @@ final class CommentsPanel implements CommentsAdapter.Listener, CommentsPanelLayo
     /** The activity is going: nothing here may start again (requests, fades, posted work). */
     void release() {
         mReleased = true;
+        mCommentTranslateExecutor.shutdownNow();
         dismissSortMenu(false);
         dismissCommentMenu();
         closeComposer();
@@ -746,6 +757,7 @@ final class CommentsPanel implements CommentsAdapter.Listener, CommentsPanelLayo
         if (!feed.replies) {
             learnCreator(feed.entries);
         }
+        translateEntriesAsync(feed, feed.entries);
         if (feed == pendingSortFeed()) {
             finishSortSwitch(feed);
             return;
@@ -843,6 +855,7 @@ final class CommentsPanel implements CommentsAdapter.Listener, CommentsPanelLayo
                     // A page of nothing may still carry a token; a few in a row means the end.
                     feed.nextKey = feed.emptyPages >= 3 ? null : nextKey(group, key);
                     feed.entries.addAll(more);
+                    translateEntriesAsync(feed, more);
                     if (isShown(feed)) {
                         adapterFor(feed).append(more, feed.footer());
                         // Still short of the end of the screen: no scroll will come to ask for more.
@@ -861,6 +874,53 @@ final class CommentsPanel implements CommentsAdapter.Listener, CommentsPanelLayo
                         adapterFor(feed).setFooter(CommentsAdapter.FOOTER_RETRY);
                     }
                 });
+    }
+
+    private void translateEntriesAsync(Feed feed, List<CommentsAdapter.Entry> entries) {
+        if (entries.isEmpty() || mActivity == null) {
+            return;
+        }
+        if (!VotData.instance(mActivity).isCommentTranslateEnabled()) {
+            return;
+        }
+        final List<CommentsAdapter.Entry> batch = new ArrayList<>(entries);
+        final int generation = mGeneration;
+        for (final CommentsAdapter.Entry entry : batch) {
+            final CommentItem source = entry != null ? entry.item : null;
+            if (source == null) {
+                continue;
+            }
+            final String message = source.getMessage();
+            if (!CommentTranslator.needsTranslation(message, CommentTranslator.DEFAULT_TARGET_LANGUAGE)) {
+                continue;
+            }
+            mCommentTranslateExecutor.execute(() -> {
+                if (mReleased || generation != mGeneration) {
+                    return;
+                }
+                String translated = CommentTranslator.instance()
+                        .translateText(message);
+                if (translated == null || translated.equals(message)) {
+                    return;
+                }
+                final CommentItem wrapped = CommentTranslator.withTranslatedMessage(source, translated);
+                mList.post(() -> applyTranslatedEntry(feed, entry, wrapped, generation));
+            });
+        }
+    }
+
+    private void applyTranslatedEntry(Feed feed, CommentsAdapter.Entry entry, CommentItem wrapped,
+                                      int generation) {
+        if (mReleased || generation != mGeneration) {
+            return;
+        }
+        if (!feed.entries.contains(entry)) {
+            return;
+        }
+        entry.item = wrapped;
+        if (isShown(feed)) {
+            adapterFor(feed).notifyEntry(entry, null);
+        }
     }
 
     @Override

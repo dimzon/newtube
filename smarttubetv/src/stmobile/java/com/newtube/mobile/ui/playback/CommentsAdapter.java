@@ -84,7 +84,7 @@ final class CommentsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         private static long sNextId = 1;
 
         final long id = sNextId++;
-        final CommentItem item;
+        CommentItem item;
         final boolean isReply;
         boolean liked;
         @Nullable

@@ -440,4 +440,6 @@
     <string name="vot_token_removed">Token de Yandex eliminado</string>
     <string name="vot_token_empty">El token está vacío</string>
     <string name="vot_volume_percent">%d%%</string>
+    <string name="vot_mix_comments">Traducir comentarios al ruso</string>
+    <string name="vot_mix_comments_desc">Traduce automáticamente los comentarios extranjeros de YouTube en el panel de comentarios (usa Google Translate)</string>
 </resources>

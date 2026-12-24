@@ -424,4 +424,6 @@
     <string name="vot_token_removed">تم حذف رمز Yandex</string>
     <string name="vot_token_empty">الرمز فارغ</string>
     <string name="vot_volume_percent">%d%%</string>
+    <string name="vot_mix_comments">ترجمة التعليقات إلى الروسية</string>
+    <string name="vot_mix_comments_desc">ترجمة تعليقات YouTube الأجنبية تلقائيًا في لوحة التعليقات (باستخدام Google Translate)</string>
 </resources>

@@ -381,4 +381,6 @@
     <string name="vot_token_removed">Токен Яндекса удалён</string>
     <string name="vot_token_empty">Токен пуст</string>
     <string name="vot_volume_percent">%d%%</string>
+    <string name="vot_mix_comments">Переводить комментарии на русский</string>
+    <string name="vot_mix_comments_desc">Автоматически переводить иностранные комментарии YouTube в панели комментариев (через Google Translate)</string>
 </resources>

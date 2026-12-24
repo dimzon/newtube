@@ -687,6 +687,10 @@ final class PlayerPages {
                         : context.getString(R.string.vot_token_not_set),
                 page -> VotTokenDialog.show(page.requireActivity(), page::rebuild)));
 
+        rows.add(SettingsRow.toggle(context.getString(R.string.vot_mix_comments),
+                context.getString(R.string.vot_mix_comments_desc),
+                vot::isCommentTranslateEnabled, vot::setCommentTranslateEnabled));
+
         rows.add(SettingsRow.note(context.getString(R.string.mobile_settings_vot_note)));
 
         return new SettingsPages.Page(context.getString(R.string.mobile_settings_voice_translation), rows);

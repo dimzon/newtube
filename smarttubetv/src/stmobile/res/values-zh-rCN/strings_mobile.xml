@@ -378,4 +378,6 @@
     <string name="vot_token_removed">已移除 Yandex 令牌</string>
     <string name="vot_token_empty">令牌为空</string>
     <string name="vot_volume_percent">%d%%</string>
+    <string name="vot_mix_comments">将评论翻译成俄语</string>
+    <string name="vot_mix_comments_desc">在评论面板中自动翻译 YouTube 外语评论（使用 Google 翻译）</string>
 </resources>
