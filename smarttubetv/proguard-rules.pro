@@ -1,35 +1,93 @@
 # Add project specific ProGuard rules here.
 # By default, the flags in this file are appended to flags specified
 # in /usr/local/google/home/cartland/android-sdk/tools/proguard/proguard-android.txt
-# You can edit the include path and order by changing the proguardFiles
-# directive in build.gradle.
+# You can edit the include path and properties by changing the build.gradle file.
 #
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
-
-# Add any project specific keep options here:
-
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# R8 release rules (minifyEnabled true). Keep the comments close to each block:
+# reflection targets in this app cannot be discovered by R8's static analysis.
 
 # Begin Enable minification
 
-#-ignorewarnings
--dontobfuscate
-
+# Keep line numbers for crash reports; keep attributes read by Gson/Retrofit and
+# our JsonPath/RegExp adapters.
 -keepattributes SourceFile,LineNumberTable
--keepattributes Signature
+-keepattributes Signature,InnerClasses,EnclosingMethod
 -keepattributes *Annotation*
-#-keepattributes InnerClasses
 
-#-keep public class com.liskovsoft.youtubeapi.** { *; }
-#-keep class okhttp3.**{*;}
-#-keep interface okhttp3.** { *; }
+# ---------------------------------------------------------------------------
+# JSON / DTO models (Gson, Retrofit converter, custom JsonPath/RegExp adapters)
+# ---------------------------------------------------------------------------
+# Gson/Retrofit consumer rules keep interfaces and TypeTokens, but our model
+# classes have no @SerializedName annotations: preserve their fields, names
+# and constructors by package. New DTOs must live in one of these packages or
+# carry @Keep + @SerializedName (see CLAUDE.md / AGENTS.md).
+-keep class com.liskovsoft.googlecommon.common.models.** { *; }
+-keep class com.liskovsoft.googlecommon.common.constants.data.** { *; }
+-keep class com.liskovsoft.googlecommon.common.api.** { *; }
+-keep class com.liskovsoft.googleapi.drive3.data.** { *; }
+-keep class com.liskovsoft.googleapi.youtubedata3.data.** { *; }
 
+-keep class com.liskovsoft.youtubeapi.**.models.** { *; }
+-keep class com.liskovsoft.youtubeapi.models.** { *; }
+-keep class com.liskovsoft.youtubeapi.**.gen.** { *; }
+-keep class com.liskovsoft.youtubeapi.**.data.** { *; }
+-keep class com.liskovsoft.youtubeapi.**.result.** { *; }
+-keep class com.liskovsoft.youtubeapi.app.potokencloud.** { *; }
+-keep class com.liskovsoft.youtubeapi.app.potokencloud2.** { *; }
+
+# Models outside the package patterns above.
+-keep class com.liskovsoft.youtubeapi.innertube.ytcfg.YtCfgResult { *; }
+-keep class com.liskovsoft.youtubeapi.app.nsigsolver.runtime.SolverOutput { *; }
+-keep class com.liskovsoft.youtubeapi.app.nsigsolver.runtime.ResponseData { *; }
+-keep class com.liskovsoft.youtubeapi.utils.ChannelId { *; }
+
+# JsonPathTypeAdapter / RegExpTypeAdapter read field annotations reflectively.
+# Model packages above are already kept; this protects annotated fields in any
+# future DTO added outside them.
+-keepclassmembers class * {
+    @com.liskovsoft.googlecommon.common.converters.jsonpath.JsonPath <fields>;
+    @com.liskovsoft.googlecommon.common.converters.regexp.RegExp <fields>;
+    @com.liskovsoft.googlecommon.common.converters.FieldNullable <fields>;
+}
+
+# ---------------------------------------------------------------------------
+# Reflection over library internals / platform entry points
+# ---------------------------------------------------------------------------
+# LiveDashManifestParser uses Helpers.getField/setField on Media3 DASH manifest
+# classes (field names are part of the reflection contract with media3 1.10.1).
+-keepclassmembers class androidx.media3.exoplayer.dash.manifest.DashManifest { <fields>; }
+-keepclassmembers class androidx.media3.exoplayer.dash.manifest.Period { <fields>; }
+-keepclassmembers class androidx.media3.exoplayer.dash.manifest.Representation { <fields>; }
+-keepclassmembers class androidx.media3.exoplayer.dash.manifest.Representation$MultiSegmentRepresentation { <fields>; }
+-keepclassmembers class androidx.media3.exoplayer.dash.manifest.SegmentBase { <fields>; }
+-keepclassmembers class androidx.media3.exoplayer.dash.manifest.SegmentBase$MultiSegmentBase { <fields>; }
+-keepclassmembers class androidx.media3.exoplayer.dash.manifest.SegmentBase$SegmentList { <fields>; }
+-keepclassmembers class androidx.media3.exoplayer.dash.manifest.SegmentBase$SegmentTimelineElement { <fields>; }
+
+# HapticSwipeRefreshLayout reads SwipeRefreshLayout private drag state.
+-keepclassmembers class androidx.swiperefreshlayout.widget.SwipeRefreshLayout { <fields>; }
+
+# filepicker-lib FilePickerActivity reads Toolbar title views by field name.
+-keepclassmembers class androidx.appcompat.widget.Toolbar { <fields>; }
+
+# PoTokenWebView* expose JavaScript bridges via WebView.addJavascriptInterface.
+-keepclassmembers class * {
+    @android.webkit.JavascriptInterface <methods>;
+}
+
+# RetrofitOkHttpHelper.brotliStream loads this class by name (debug logging path).
+-keep class org.brotli.dec.BrotliInputStream { *; }
+
+# Utils.restartTheApp resolves the bootstrap activity by class name.
+-keep class com.liskovsoft.smartyoutubetv2.tv.ui.main.SplashActivity { *; }
+
+# R8 enum unboxing drops constant-specific toString() overrides: in the
+# minified build Separator.AMPERSAND.toString() folded to "AMPERSAND", so
+# PARSE_PARAMETER_SEPARATORS became "AMPERSANDSEMICOLON" and every query lookup
+# (IntentExtractor, stream URLs) failed. Keep the enum + its constant bodies.
+-keep class com.liskovsoft.sharedutils.querystringparser.UrlEncodedQueryStringBase$Separator* { *; }
+
+# Legacy project warnings retained from the original TV configuration.
 -dontwarn org.codehaus.mojo.animal_sniffer.IgnoreJRERequirement
 -dontwarn com.jayway.jsonpath.**
 -dontwarn retrofit2.**

@@ -197,7 +197,7 @@ android {
         release {
             // Enable minification
             // shrinkResources true
-            // minifyEnabled true
+            minifyEnabled true
 
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
 
@@ -223,7 +223,8 @@ android {
         benchmark {
             initWith release
             debuggable false
-            // Retain the production no-minification contract while measuring release code.
+            // Benchmark stays unminified so timing runs measure code without R8
+            // shrinking/optimization changing the production baseline under test.
             minifyEnabled false
             matchingFallbacks = ['release']
             buildConfigField "boolean", "BENCHMARK", "true"
@@ -320,8 +321,17 @@ def registerEmbeddedArtProfile(variant) {
     def profgenPath = override != null ? providers.provider { override.toString() }
             : androidComponents.sdkComponents.sdkDirectory.map { it.file('cmdline-tools/latest/bin/profgen').asFile.absolutePath }
     def task = tasks.register("generate${cap}EmbeddedArtProfile", EmbeddedArtProfileTask) {
-        dependsOn("mergeDex${cap}", "merge${cap}ArtProfile")
-        dexFiles.from(layout.buildDirectory.dir("intermediates/dex/${variant.name}/mergeDex${cap}").map {
+        dependsOn("merge${cap}ArtProfile")
+        if (variant.buildType == 'release') {
+            // R8 produces the final dex (and rewrites the profile for its obfuscated names).
+            dependsOn("minify${cap}WithR8")
+        } else {
+            dependsOn("mergeDex${cap}")
+        }
+        dexFiles.from(layout.buildDirectory.dir(
+                variant.buildType == 'release'
+                        ? "intermediates/dex/${variant.name}/minify${cap}WithR8"
+                        : "intermediates/dex/${variant.name}/mergeDex${cap}").map {
             it.asFileTree.matching { include 'classes*.dex' }
         })
         humanReadableProfile.from(layout.buildDirectory.file(

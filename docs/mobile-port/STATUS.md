@@ -36,6 +36,47 @@ second AudioTrack + ducking (~62 s). The earlier transient generic-failure
 answers to anonymous requests were not an auth wall; the standard-voice
 fallback remains anonymous by design. Network-loss tests were deferred.
 
+## R8 release minification (2026-12-24)
+
+Release builds now run R8 (`minifyEnabled true`, `shrinkResources` still off). The
+rules in `smarttubetv/proguard-rules.pro` keep the JSON/DTO model packages whole
+(`youtubeapi.**.models.**`, `.gen.`, `.data.`, `.result.`, `googlecommon.common.models.**`,
+etc.), annotated JsonPath/RegExp fields, Media3 DASH manifest fields read by
+`LiveDashManifestParser`, `SwipeRefreshLayout` drag fields, AppCompat `Toolbar`
+title views, `@JavascriptInterface` methods, the Brotli debug stream class,
+`SplashActivity` and the `UrlEncodedQueryStringBase$Separator` enum (R8 enum
+unboxing had folded its constant-specific `toString()` to the enum names,
+`PARSE_PARAMETER_SEPARATORS` became `"AMPERSANDSEMICOLON"` and every query lookup
+broke, including watch-URL routing and stream URLs). `registerEmbeddedArtProfile`
+now reads the R8 dex output for release. New DTOs/reflection need explicit keep
+rules and annotations: see `AGENTS.md` / `CLAUDE.md`.
+
+Measured on the same tree/signing key (`NewTube_1.0.0.apk`):
+
+| Build | APK bytes | DEX files | DEX compressed bytes | DEX uncompressed bytes |
+|---|---:|---:|---:|---:|
+| pre-R8 baseline | 15,191,718 | 4 | 11,789,771 | 31,093,524 |
+| R8 release | 6,509,150 | 1 | 3,110,791 | 6,351,784 |
+| savings | 8,682,568 (8.28 MiB, 57.15%) | 3 fewer | 8,678,980 | 24,741,740 |
+
+Resources are unchanged (`shrinkResources` off). The embedded ART profile task
+still skips locally because the SDK has no `cmdline-tools/latest/bin/profgen`.
+
+Device smoke test on `192.168.1.24:5555` (X3, Android 9; release APK installed over
+the debug build): watch URL route → `MobilePlaybackActivity` + audio track +
+SABR media chunks on `iCvmsMzlF7o`; live `4t4AQ15yj1M` → `dash-url`, `live=y`,
+live-refresh 200, audio/video chunks and LIVE playback; search intent URL →
+results; large-screen inline watch page via fullscreen toggle, comments panel
+loads and shows comments translated to Russian; Settings → Voice translation
+page, OAuth token dialog and Yandex sign-in WebView (mobile Yandex ID page;
+Back returns); pull-to-refresh reloads the feed; no app crash/exception and no
+active AudioTracks after force-stop + HOME.
+Unit tests: `:common:testDebugUnitTest` 407/407; `:smarttubetv:testStmobileDebugUnitTest`
+900/900 (1 skipped); `:sabr-media3:testDebugUnitTest` 55/56 with the pre-existing
+5 s timing flake `SabrMediaPeriodTest.fragmentedWebmAudioAndVideoUseStockExtractors`
+(`Timed out: no failure`, reproducible on rerun, no sabr-media3 files changed).
+`tools/check_translations.py` green (9 locales).
+
 ## Quality start: vertical 1080p, startup chunks replaced (2026-10-19, branch fix/quality-start, Pixel)
 
 Reports: Auto takes too long to reach full quality; a 1080p default is "not obeyed". Fixed:

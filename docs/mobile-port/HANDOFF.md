@@ -14,8 +14,14 @@ Companion: `STATUS.md` (current state + backlog), root `CLAUDE.md` (hard rules).
 - `tv-legacy` tag + `upstream/master` remote = pre-port history: the vendored
   `exoplayer-amzn-2.10.6` fork, the TV UI, and the ORIGINAL
   `LiveDashManifestParser` (`git show tv-legacy:common/src/main/java/com/liskovsoft/smartyoutubetv2/common/exoplayer/LiveDashManifestParser.java`).
-- `minifyEnabled` is off. Reflection over media3 internals (live parser, via
-  `Helpers.setField/getField`) and pref plumbing depend on that.
+- Release builds run R8 (`minifyEnabled true`, `shrinkResources` off). Model
+  packages and reflection/WebView targets are kept in `smarttubetv/proguard-rules.pro`
+  (Media3 `LiveDashManifestParser` fields, `SwipeRefreshLayout` drag state,
+  Toolbar title views, `@JavascriptInterface`, `UrlEncodedQueryStringBase$Separator`
+  enum constant `toString()`); new JSON/DTOs follow the `@Keep` + `@SerializedName`
+  / `@JsonPath` / `@RegExp` rule in `AGENTS.md` and `CLAUDE.md`. Never re-add
+  `-dontobfuscate`; rebuild `:smarttubetv:assembleStmobileRelease` and smoke-test
+  the APK after touching models, reflection or rules.
 
 ## 2. Mobile player stack (smarttubetv/src/stmobile/.../player/)
 
