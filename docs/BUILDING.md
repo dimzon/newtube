@@ -35,6 +35,8 @@ Without the private signing key, debug builds use a separate `.debug` applicatio
 they install next to a release build. Never uninstall a daily-driver install to work
 around a signature mismatch: you would lose its data.
 
+Release procedure (tag, CI signing, draft release, site update): see [RELEASE.md](RELEASE.md).
+
 ## Where things are
 
 - `smarttubetv/src/stmobile/`: the phone interface (Android Views + Material Components)
