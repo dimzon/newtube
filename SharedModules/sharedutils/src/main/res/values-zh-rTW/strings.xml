@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="log_stored_in_path">日誌已啟用：%s</string>
+    <string name="log_to_file_started">開始記錄日誌：%s</string>
+    <string name="yes_btn">是</string>
+    <string name="no_btn">否</string>
+</resources>

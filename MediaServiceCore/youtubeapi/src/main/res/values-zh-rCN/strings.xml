@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">YouTube API</string>
+    <string name="dump_debug_info">发生错误。请将此文件发送给支持团队：%s</string>
+    <string name="section_trending">热门</string>
+</resources>

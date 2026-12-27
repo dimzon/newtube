@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="log_stored_in_path">Журнал увімкнено: %s</string>
+    <string name="log_to_file_started">Початок журналу: %s</string>
+    <string name="yes_btn">Так</string>
+    <string name="no_btn">Ні</string>
+</resources>

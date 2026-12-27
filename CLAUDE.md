@@ -18,14 +18,19 @@ screen in `ui/settings/`: a new setting is a row there (design and per-row audit
 `docs/settings/`), never a row in the TV `*SettingsPresenter`s, which Settings no longer opens. GTM: `docs/gtm/` is the archived July plan (its copy breaks the current rules); the live launch plan lives outside the repo.
 
 ## Repos & commit order
-- Main: `origin` = github.com/dimzon/newtube, branch `main`.
-- Submodules `MediaServiceCore` and `SharedModules` are **our forks**:
-  `origin` = dimzon/<name> (HTTPS — SSH keys are not set up on this
-  Mac), `upstream` = yuliskov/<name>, branch `master`. Commit INSIDE the
-  submodule first, push `origin master`, then commit the pointer bump in main.
-- Upstream (yuliskov) fixes are merged into the **submodule forks only**; the
-  main repo never merges upstream (TV code is gone). Submodules have repo-local
-  `core.autocrlf=false` — keep it; several upstream build files are CRLF.
+- Single repo: `origin` = github.com/dimzon/newtube, branch `main`. One working tree,
+  one `git add -A` / `git commit` — normal editing of `MediaServiceCore/` and
+  `SharedModules/` works just like `common/` or `smarttubetv/`.
+- **No git submodules anymore**: `MediaServiceCore/` and `SharedModules/` are
+  ordinary directories inside this repository (`settings.gradle` hard-points to
+  `./MediaServiceCore` and `./SharedModules`, never to `../...`). Never re-add them
+  as submodules and never run `git submodule` workflows here. `dimzon/MediaServiceCore`
+  and `dimzon/SharedModules` on GitHub are legacy standalone repos — do not push
+  or merge them into this project.
+- Upstream (yuliskov) changes to `MediaServiceCore`/`SharedModules` can be applied
+  as ordinary file patches into those directories; the main repo never merges
+  upstream (TV code is gone). Several upstream build files are CRLF — keep existing
+  line endings.
 
 ## Build
 ```

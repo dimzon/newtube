@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!-- Traditional Chinese translation -->
+<resources>
+    <!-- AppUpdateChecker -->
+    <!-- 											            ↓ app_name    version_number ↓  -->
+    <string name="app_update_new_version">%2$s 有新版本 %1$s 可以更新！</string>
+    <string name="upgrade">更新</string>
+    <string name="cancel">取消</string>
+    <string name="pref_check_updates_title">檢查更新</string>
+    <string name="pref_min_interval_title">最短更新間隔</string>
+    <string name="pref_min_interval_summary">最多每隔這麼多分鐘檢查一次更新</string>
+    <string name="no_external_storage_error">無法安裝更新。外接儲存裝置不存在。</string>
+    <string name="cant_download_msg">無法下載更新。請稍後再試。</string>
+</resources>

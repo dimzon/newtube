@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dump_debug_info">Адбылася памылка. Калі ласка, адпраўце гэты файл у службу падтрымкі: %s</string>
+    <string name="section_trending">Папулярнае</string>
+</resources>

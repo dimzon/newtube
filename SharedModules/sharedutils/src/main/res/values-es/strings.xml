@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="log_stored_in_path">Registro activado: %s</string>
+    <string name="log_to_file_started">Iniciando el registro: %s</string>
+    <string name="yes_btn">Sí</string>
+    <string name="no_btn">No</string>
+</resources>

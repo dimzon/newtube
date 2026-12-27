@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- AppUpdateChecker -->
+    <string name="app_update_new_version">Доступна нова версія (%1$s) %2$s!</string>
+    <string name="upgrade">Оновити</string>
+    <string name="cancel">Скасувати</string>
+    <string name="pref_check_updates_title">Перевіряти оновлення</string>
+    <string name="pref_min_interval_title">Мінімальний інтервал перевірки</string>
+    <string name="pref_min_interval_summary">Перевіряти оновлення не частіше ніж раз на вказану кількість хвилин</string>
+    <string name="no_external_storage_error">Не вдається встановити оновлення. Зовнішнє сховище недоступне.</string>
+    <string name="cant_download_msg">Не вдалося завантажити оновлення. Спробуйте пізніше.</string>
+</resources>

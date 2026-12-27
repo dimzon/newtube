@@ -1,6 +1,0 @@
-[submodule "SharedModules"]
-	path = SharedModules
-	url = https://github.com/dimzon/SharedModules
-[submodule "MediaServiceCore"]
-	path = MediaServiceCore
-	url = https://github.com/dimzon/MediaServiceCore

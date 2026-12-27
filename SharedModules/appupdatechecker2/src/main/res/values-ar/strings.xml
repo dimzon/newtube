@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_update_new_version">يتوفر إصدار جديد (%1$s) من %2$s!</string>
+    <string name="upgrade">ترقية</string>
+    <string name="cancel">إلغاء</string>
+    <string name="pref_check_updates_title">التحقق من التحديثات</string>
+    <string name="pref_min_interval_title">الحد الأدنى لتكرار التحديث</string>
+    <string name="pref_min_interval_summary">يتحقق من التحديثات كل هذا العدد من الدقائق على الأكثر</string>
+    <string name="no_external_storage_error">تعذّر تثبيت التحديث. التخزين الخارجي غير موجود.</string>
+    <string name="cant_download_msg">تعذّر تنزيل التحديث. يرجى التحقق لاحقًا.</string>
+</resources>

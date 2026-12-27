@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dump_debug_info">Se ha producido un error. Envía este archivo al equipo de soporte: %s</string>
+    <string name="section_trending">Tendencias</string>
+</resources>

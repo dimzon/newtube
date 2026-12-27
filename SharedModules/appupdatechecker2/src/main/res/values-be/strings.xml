@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_update_new_version">Даступная новая версія (%1$s) праграмы %2$s!</string>
+    <string name="upgrade">Абнавіць</string>
+    <string name="cancel">Скасаваць</string>
+    <string name="pref_check_updates_title">Праверыць абнаўленні</string>
+    <string name="pref_min_interval_title">Мінімальная частата праверкі абнаўленняў</string>
+    <string name="pref_min_interval_summary">Мінімальны інтэрвал паміж праверкамі наяўнасці абнаўленняў</string>
+    <string name="no_external_storage_error">Немагчыма ўсталяваць абнаўленне: знешняе сховішча недаступнае.</string>
+    <string name="cant_download_msg">Не ўдалося спампаваць абнаўленне. Паспрабуйце пазней.</string>
+</resources>
