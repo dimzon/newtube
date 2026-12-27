@@ -2,7 +2,6 @@ package com.liskovsoft.sharedutils.okhttp.fakesni;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
@@ -43,14 +42,14 @@ public class FakeSniTest {
     public void decoyChoiceMatchesFrontendBehaviour() {
         assertTrue(FakeSni.needsSpoof("google.com"));
         assertTrue(FakeSni.needsSpoof("www.google.com"));
-        assertFalse(FakeSni.needsSpoof("gstatic.com"));
+        assertTrue(FakeSni.needsSpoof("gstatic.com"));
         assertTrue(FakeSni.needsSpoof("www.youtube.com"));
         assertTrue(FakeSni.needsSpoof("redirector.googlevideo.com"));
         assertTrue(FakeSni.needsSpoof("i.ytimg.com"));
         assertTrue(FakeSni.needsSpoof("github.com"));
         assertTrue(FakeSni.needsSpoof("yt3.ggpht.com"));
 
-        // Google/YouTube hosts use the universally reachable accounts.google.com name.
+        // All Google/YouTube and GitHub hosts use the universally reachable accounts name.
         assertEquals("accounts.google.com", FakeSni.forHost("www.youtube.com"));
         assertEquals("accounts.google.com", FakeSni.forHost("youtubei.googleapis.com"));
         assertEquals("accounts.google.com", FakeSni.forHost("yt3.googleusercontent.com"));
@@ -58,16 +57,14 @@ public class FakeSniTest {
         assertEquals("accounts.google.com", FakeSni.forHost("www.google.com"));
         assertEquals("accounts.google.com", FakeSni.forHost("clients1.google.com"));
         assertEquals("accounts.google.com", FakeSni.forHost("rr5---sn-25glenes.googlevideo.com"));
-
-        // GitHub main uses a random non-Google .io decoy (GitHub serves its own cert).
-        assertTrue(FakeSni.forHost("github.com").endsWith(".io"));
+        assertEquals("accounts.google.com", FakeSni.forHost("gstatic.com"));
+        assertEquals("accounts.google.com", FakeSni.forHost("www.gstatic.com"));
+        assertEquals("accounts.google.com", FakeSni.forHost("github.com"));
         assertEquals("accounts.google.com", FakeSni.forHost("release-assets.githubusercontent.com"));
         assertEquals("accounts.google.com", FakeSni.forHost("objects.githubusercontent.com"));
-        assertNotEquals(FakeSni.forHost("github.com"), FakeSni.forHost("github.com"));
 
         // Non-bypass hosts keep their real SNI untouched.
         assertSame("sponsor.ajay.app", same("sponsor.ajay.app"));
-        assertSame("gstatic.com", same("gstatic.com"));
         assertSame("example.com", same("example.com"));
     }
 

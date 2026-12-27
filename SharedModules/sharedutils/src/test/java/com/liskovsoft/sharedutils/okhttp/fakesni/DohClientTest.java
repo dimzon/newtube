@@ -39,6 +39,17 @@ public class DohClientTest {
     }
 
     @Test
+    public void dohProvidersUseWhitelistedDecoySniAndBootstrapAddresses() {
+        assertEquals("accounts.google.com", DohSocketFactory.sniFor("cloudflare-dns.com"));
+        assertEquals("accounts.google.com", DohSocketFactory.sniFor("dns.google"));
+        assertEquals("yandex.ru", DohSocketFactory.sniFor("common.dot.dns.yandex.net"));
+        assertEquals(3, DohBootstrapDns.PROVIDER_HOSTS.length);
+        assertEquals(6, DohBootstrapDns.addressesFor("cloudflare-dns.com").length);
+        assertEquals(2, DohBootstrapDns.addressesFor("dns.google").length);
+        assertEquals(2, DohBootstrapDns.addressesFor("common.dot.dns.yandex.net").length);
+    }
+
+    @Test
     public void parseAExtractsIpv4AnswersAndCompressedNames() throws Exception {
         byte[] response = dnsResponse(0x1234, 0x8180, new byte[][]{
                 new byte[]{(byte) 93, (byte) 184, (byte) 216, 34},

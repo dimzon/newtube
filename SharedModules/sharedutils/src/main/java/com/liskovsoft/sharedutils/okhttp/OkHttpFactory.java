@@ -41,6 +41,8 @@ public final class OkHttpFactory {
         PROBE,
         /** Cast/Lounge command and streaming clients. */
         LOUNGE,
+        /** Isolated DNS-over-HTTPS bootstrap client (own DNS/TLS/protocols). */
+        DOH,
         /** Reserved for a future isolated test profile. */
         TEST
     }

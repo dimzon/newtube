@@ -101,10 +101,11 @@ the APK after touching serialization, reflection or the rules.
 - **Fake-SNI bypass is ON by default** (`fake_sni_enabled`, Settings → Playback → Advanced →
   Network). It lives in `SharedModules/sharedutils/.../okhttp/fakesni/` (`FakeSni`,
   `FakeSniSocketFactory`, `FakeSniHostnameVerifier`, `DohClient`, `FakeSniDns`,
-  `FakeSniIntegration`). Only Google/YouTube/GitHub hosts get the decoy SNI and DoH; Google/
-  YouTube hosts use the fixed `accounts.google.com` decoy SNI (MTS mobile drops random SNIs to
-  Google edge IPs; `github.com` uses random `.io`; `githubusercontent.com` uses
-  `accounts.google.com`); never
+  `FakeSniIntegration`). Only Google/YouTube/GitHub hosts get the decoy SNI and DoH; all of
+  them use the fixed `accounts.google.com` decoy SNI (allowed by MTS mobile for both the SNI
+  and the 16 KB per-connection freeze; Google/YouTube accept the accounts certificate via the
+  relaxed verifier, GitHub still verifies its own certificate). DoH runs over HTTP/2 POST
+  (`DohBootstrapDns`/`DohSocketFactory`) with Cloudflare + Google + Yandex providers; never
   add auxiliary third-party hosts (SponsorBlock/DeArrow/RYD/`qrserver`/DoH) — they must keep
   real SNI and fail gracefully. That toggle is the app's only network mode: OFF means the stock
   Android path (`Dns.SYSTEM`, system VPN/Private DNS, no app-level proxy/DNS/IPv4 overrides).
