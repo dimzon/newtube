@@ -1,13 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Outlined thumb down (Material "thumb_down", outlined set). NEWTUBE(icons): the watch page's
-     Dislike reads outlined while off and filled (ic_watch_thumb_down) while on - no tint. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24"
     android:tint="@color/mobile_color_on_surface">
-    <path
-        android:fillColor="@android:color/white"
-        android:pathData="M15,3H6c-0.83,0 -1.54,0.5 -1.84,1.22l-3.02,7.05c-0.09,0.23 -0.14,0.47 -0.14,0.73v2c0,1.1 0.9,2 2,2h6.31l-0.95,4.57 -0.03,0.32c0,0.41 0.17,0.79 0.44,1.06L9.83,23l6.59,-6.59c0.36,-0.36 0.58,-0.86 0.58,-1.41V5c0,-1.1 -0.9,-2 -2,-2zM15,15l-4.34,4.34L12,14H3v-2l3,-7h9v10zM19,3h4v12h-4z" />
+    <group
+        android:scaleX="0.90909"
+        android:scaleY="0.90909"
+        android:translateX="1.09091"
+        android:translateY="1.09091">
+            <path
+                android:fillColor="#FFFFFFFF"
+                android:pathData="M15.97 17.85Q16.48 19.8 15.25 21.4Q14.02 23 12 23Q11.38 23 11.1 22.44L7.71 15.55Q7.43 15 6.8 15H4Q1 15 1 12V4Q1 1 4 1L6.99 1L7 1L7.01 1L17.52 1Q19.79 1.04 20.36 3.24L22.66 11.22Q22.66 11.24 22.67 11.25Q23.03 12.66 22.15 13.82Q21.27 14.97 19.8 15H15.27L15.97 17.85ZM14.03 18.34 13.03 14.24Q12.93 13.83 13.15 13.48Q13.36 13.13 13.76 13.03Q13.88 13 14 13H19.8Q20.27 12.99 20.56 12.61Q20.85 12.22 20.73 11.76L18.44 3.78Q18.44 3.76 18.43 3.75Q18.24 3.01 17.48 3L8 3V13.21Q8.96 13.58 9.49 14.65L12.59 20.93Q13.23 20.76 13.67 20.18Q14.3 19.36 14.03 18.36ZM6 3 4 3Q3 3 3 4V12Q3 13 4 13H6V3Z" />
+    </group>
 </vector>

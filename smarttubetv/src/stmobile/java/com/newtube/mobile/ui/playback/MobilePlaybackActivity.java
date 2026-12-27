@@ -4136,7 +4136,8 @@ public class MobilePlaybackActivity extends MobileActivity
 
         // Repeat mode -> playback-mode dialog (long-click path always opens the picker; the plain
         // click just cycles). The dialog includes Shuffle among its radio options too.
-        addMenuRow(content, sheet, R.drawable.ic_player_repeat, R.string.mobile_menu_repeat,
+        // Icon reflects the active PlayerConstants.PLAYBACK_MODE_* (NEWTUBE(icons)).
+        addMenuRow(content, sheet, repeatModeIconRes(), R.string.mobile_menu_repeat,
                 null, true, () -> openPlayerOption(R.id.action_repeat, true));
         // Dedicated Shuffle toggle (SHUFFLE <-> ALL) for quick access.
         addMenuRow(content, sheet, R.drawable.ic_player_shuffle, R.string.mobile_menu_shuffle,
@@ -4501,6 +4502,27 @@ public class MobilePlaybackActivity extends MobileActivity
     private boolean isShuffling() {
         return PlayerData.instance(this).getPlaybackMode() == PlayerConstants.PLAYBACK_MODE_SHUFFLE
                 || QueuePlaybackMode.coversQueueOf(getVideo());
+    }
+
+    /** Icon for the Repeat row reflecting PlayerData's current mode (or queue-scoped shuffle). */
+    private int repeatModeIconRes() {
+        if (isShuffling()) {
+            return R.drawable.ic_player_shuffle;
+        }
+        switch (PlayerData.instance(this).getPlaybackMode()) {
+            case PlayerConstants.PLAYBACK_MODE_ONE:
+                return R.drawable.ic_player_repeat_one;
+            case PlayerConstants.PLAYBACK_MODE_PAUSE:
+            case PlayerConstants.PLAYBACK_MODE_CLOSE:
+                return R.drawable.ic_player_mode_pause;
+            case PlayerConstants.PLAYBACK_MODE_LIST:
+                return R.drawable.ic_player_mode_list;
+            case PlayerConstants.PLAYBACK_MODE_REVERSE_LIST:
+                return R.drawable.ic_player_mode_reverse;
+            case PlayerConstants.PLAYBACK_MODE_ALL:
+            default:
+                return R.drawable.ic_player_repeat;
+        }
     }
 
     private void toggleShuffleMode() {
@@ -8267,8 +8289,12 @@ public class MobilePlaybackActivity extends MobileActivity
             // near-black on the light one), the quiet grey once subscribed.
             mWatchSubscribe.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
                     getColorInt(on ? R.color.mobile_color_subscribed_button : R.color.mobile_color_inverse_surface)));
-            mWatchSubscribe.setTextColor(getColorInt(on
-                    ? R.color.mobile_color_on_surface : R.color.mobile_color_on_inverse_surface));
+            int contentColor = getColorInt(on
+                    ? R.color.mobile_color_on_surface : R.color.mobile_color_on_inverse_surface);
+            mWatchSubscribe.setTextColor(contentColor);
+            // NEWTUBE(icons): person+ icon when subscribing, person+check when subscribed.
+            mWatchSubscribe.setIconResource(on ? R.drawable.ic_player_subscribed : R.drawable.ic_player_subscribe);
+            mWatchSubscribe.setIconTint(android.content.res.ColorStateList.valueOf(contentColor));
         }
     }
 

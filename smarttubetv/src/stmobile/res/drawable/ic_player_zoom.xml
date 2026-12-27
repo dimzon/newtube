@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Material "aspect_ratio" - gear-sheet Zoom / aspect ratio row. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M19,12h-2v3h-3v2h5v-5zM7,9h3L10,7L5,7v5h2L7,9zM21,3L3,3c-1.1,0 -2,0.9 -2,2v14c0,1.1 0.9,2 2,2h18c1.1,0 2,-0.9 2,-2L23,5c0,-1.1 -0.9,-2 -2,-2zM21,19.01L3,19.01L3,4.99h18v14.02z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M9.5 7H14.5Q17 7 17 9.5V14.5Q17 17 14.5 17H9.5Q7 17 7 14.5V9.5Q7 7 9.5 7ZM9.5 9Q9 9 9 9.5V14.5Q9 15 9.5 15H14.5Q15 15 15 14.5V9.5Q15 9 14.5 9ZM16 2H21Q21.41 2 21.71 2.29Q22 2.59 22 3V8Q22 8.41 21.71 8.71Q21.41 9 21 9Q20.59 9 20.29 8.71Q20 8.41 20 8V4H16Q15.59 4 15.29 3.71Q15 3.41 15 3Q15 2.59 15.29 2.29Q15.59 2 16 2ZM2 8V3Q2 2.59 2.29 2.29Q2.59 2 3 2H8Q8.41 2 8.71 2.29Q9 2.59 9 3Q9 3.41 8.71 3.71Q8.41 4 8 4H4V8Q4 8.41 3.71 8.71Q3.41 9 3 9Q2.59 9 2.29 8.71Q2 8.41 2 8ZM22 16V21Q22 21.41 21.71 21.71Q21.41 22 21 22H16Q15.59 22 15.29 21.71Q15 21.41 15 21Q15 20.59 15.29 20.29Q15.59 20 16 20H20V16Q20 15.59 20.29 15.29Q20.59 15 21 15Q21.41 15 21.71 15.29Q22 15.59 22 16ZM8 22H3Q2.59 22 2.29 21.71Q2 21.41 2 21V16Q2 15.59 2.29 15.29Q2.59 15 3 15Q3.41 15 3.71 15.29Q4 15.59 4 16V20H8Q8.41 20 8.71 20.29Q9 20.59 9 21Q9 21.41 8.71 21.71Q8.41 22 8 22Z" />
 </vector>
