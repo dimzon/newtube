@@ -6,6 +6,7 @@ import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -48,10 +49,17 @@ public class RelatedVideoAdapter extends ListAdapter<Video, RelatedVideoAdapter.
         void onRelatedPress(Video video);
     }
 
+    /** Long-press / ⋮ overflow menu (same context menu as a feed card). */
+    public interface OnRelatedLongClickListener {
+        void onRelatedLongClick(Video video);
+    }
+
     private final OnRelatedClickListener mClickListener;
     @androidx.annotation.Nullable
     private final OnRelatedPressListener mPressListener;
     private final long mPressIntentMs;
+    @androidx.annotation.Nullable
+    private final OnRelatedLongClickListener mLongClickListener;
     /**
      * Video id to mark as "Now playing", or null for none. Only the queue list sets this - in the
      * Up-next list the playing video isn't present at all.
@@ -59,16 +67,29 @@ public class RelatedVideoAdapter extends ListAdapter<Video, RelatedVideoAdapter.
     private String mCurrentVideoId;
 
     public RelatedVideoAdapter(OnRelatedClickListener clickListener) {
-        this(clickListener, null, 0);
+        this(clickListener, null, 0, null);
+    }
+
+    /** List + long-press / ⋮ context menu. */
+    public RelatedVideoAdapter(OnRelatedClickListener clickListener,
+            @androidx.annotation.Nullable OnRelatedLongClickListener longClickListener) {
+        this(clickListener, null, 0, longClickListener);
     }
 
     /** {@code pressListener} fires after {@code pressIntentMs} of a still finger; null/0 = off. */
     public RelatedVideoAdapter(OnRelatedClickListener clickListener,
             @androidx.annotation.Nullable OnRelatedPressListener pressListener, long pressIntentMs) {
+        this(clickListener, pressListener, pressIntentMs, null);
+    }
+
+    public RelatedVideoAdapter(OnRelatedClickListener clickListener,
+            @androidx.annotation.Nullable OnRelatedPressListener pressListener, long pressIntentMs,
+            @androidx.annotation.Nullable OnRelatedLongClickListener longClickListener) {
         super(DIFF_CALLBACK);
         mClickListener = clickListener;
         mPressListener = pressIntentMs > 0 ? pressListener : null;
         mPressIntentMs = pressIntentMs;
+        mLongClickListener = longClickListener;
     }
 
     /**
@@ -128,7 +149,7 @@ public class RelatedVideoAdapter extends ListAdapter<Video, RelatedVideoAdapter.
     public RelatedViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(parent.getContext())
                 .inflate(R.layout.item_mobile_related_video, parent, false);
-        return new RelatedViewHolder(view, mClickListener, mPressListener, mPressIntentMs);
+        return new RelatedViewHolder(view, mClickListener, mPressListener, mPressIntentMs, mLongClickListener);
     }
 
     @Override
@@ -151,11 +172,15 @@ public class RelatedVideoAdapter extends ListAdapter<Video, RelatedVideoAdapter.
         private final ProgressBar mWatchProgress;
         private final TextView mTitle;
         private final TextView mSubtitle;
+        private final ImageButton mOverflow;
+        @androidx.annotation.Nullable
+        private final OnRelatedLongClickListener mLongClickListener;
         private Video mVideo;
 
         @SuppressLint("ClickableViewAccessibility") // observes only; the row's click still runs
         RelatedViewHolder(@NonNull View itemView, OnRelatedClickListener clickListener,
-                @androidx.annotation.Nullable OnRelatedPressListener pressListener, long pressIntentMs) {
+                @androidx.annotation.Nullable OnRelatedPressListener pressListener, long pressIntentMs,
+                @androidx.annotation.Nullable OnRelatedLongClickListener longClickListener) {
             super(itemView);
 
             mThumbnail = itemView.findViewById(R.id.related_thumbnail);
@@ -163,12 +188,28 @@ public class RelatedVideoAdapter extends ListAdapter<Video, RelatedVideoAdapter.
             mWatchProgress = itemView.findViewById(R.id.related_watch_progress);
             mTitle = itemView.findViewById(R.id.related_title);
             mSubtitle = itemView.findViewById(R.id.related_subtitle);
+            mOverflow = itemView.findViewById(R.id.related_overflow);
+            mLongClickListener = longClickListener;
 
             itemView.setOnClickListener(v -> {
                 if (mVideo != null && clickListener != null) {
                     clickListener.onRelatedClick(mVideo, mThumbnail);
                 }
             });
+            itemView.setOnLongClickListener(v -> {
+                if (mVideo != null && mLongClickListener != null) {
+                    mLongClickListener.onRelatedLongClick(mVideo);
+                    return true;
+                }
+                return false;
+            });
+            if (mOverflow != null) {
+                mOverflow.setOnClickListener(v -> {
+                    if (mVideo != null && mLongClickListener != null) {
+                        mLongClickListener.onRelatedLongClick(mVideo);
+                    }
+                });
+            }
 
             if (pressListener != null) {
                 PressIntentDetector detector = new PressIntentDetector(
@@ -199,6 +240,16 @@ public class RelatedVideoAdapter extends ListAdapter<Video, RelatedVideoAdapter.
             Context context = itemView.getContext();
 
             mTitle.setText(video.getTitle());
+
+            // ⋮ = same context menu as the row's long-press (VideoMenuPresenter). Hidden when
+            // the host passes no long-click listener.
+            if (mOverflow != null) {
+                mOverflow.setVisibility(mLongClickListener == null ? View.GONE : View.VISIBLE);
+                // NEWTUBE(a11y): one of 30 identical "More options" otherwise.
+                mOverflow.setContentDescription(video.getTitle() != null
+                        ? context.getString(R.string.mobile_more_options_for, video.getTitle())
+                        : context.getString(R.string.mobile_player_more));
+            }
 
             // Single subtitle line = "Channel • views • date" (Video.getSecondTitle()). Previously the
             // channel showed twice - once as its own byline (getAuthor(), which is just the channel token

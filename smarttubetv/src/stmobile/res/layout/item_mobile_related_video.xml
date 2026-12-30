@@ -15,8 +15,9 @@
     android:focusable="true"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingHorizontal="@dimen/mobile_watch_content_padding"
+    android:paddingStart="@dimen/mobile_watch_content_padding"
     android:paddingTop="6dp"
+    android:paddingEnd="6dp"
     android:paddingBottom="10dp">
 
     <!-- MaterialCardView clips thumbnail + badge + progress to rounded corners (YouTube-style). -->
@@ -96,5 +97,20 @@
             tools:text="Channel name • 1.2M views • 2 days ago" />
 
     </LinearLayout>
+
+    <!-- Same ⋮ context menu as a Home card (VideoMenuPresenter): add to queue / play next /
+         remove from queue / not interested / share / open channel... Hidden when the host
+         passes no listener. -->
+    <ImageButton
+        android:id="@+id/related_overflow"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:layout_marginStart="2dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/mobile_player_more"
+        android:padding="10dp"
+        android:src="@drawable/ic_mobile_more_vert"
+        android:visibility="gone"
+        tools:visibility="visible" />
 
 </LinearLayout>

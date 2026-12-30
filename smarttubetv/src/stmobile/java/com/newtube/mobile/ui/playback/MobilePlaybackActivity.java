@@ -1025,7 +1025,8 @@ public class MobilePlaybackActivity extends MobileActivity
         // debug.arc.touch_prefetch_ms (see SwitchExperiments); release builds always pass 0.
         long touchPrefetchMs = com.newtube.mobile.player.SwitchExperiments.touchPrefetchStillMs();
         mRelatedAdapter = new RelatedVideoAdapter(this::onRelatedClicked,
-                touchPrefetchMs > 0 ? this::onRelatedPressed : null, touchPrefetchMs);
+                touchPrefetchMs > 0 ? this::onRelatedPressed : null, touchPrefetchMs,
+                this::onRelatedLongClicked);
         mWatchRelated.setLayoutManager(new LinearLayoutManager(this));
         mWatchRelated.setNestedScrollingEnabled(false);
         mWatchRelated.setHasFixedSize(false);
@@ -1038,7 +1039,7 @@ public class MobilePlaybackActivity extends MobileActivity
         // Queue list: same row layout and same click routing as Up next, but it scrolls INSIDE the
         // card (nested scrolling on + a max height) so a long playlist can't push the rest of the
         // watch page off the bottom. Rows are re-bound on every video change, so no fixed size.
-        mQueueAdapter = new RelatedVideoAdapter(this::onRelatedClicked);
+        mQueueAdapter = new RelatedVideoAdapter(this::onRelatedClicked, this::onRelatedLongClicked);
         mQueueList.setLayoutManager(new LinearLayoutManager(this));
         mQueueList.setHasFixedSize(false);
         mQueueList.setAdapter(mQueueAdapter);
@@ -8437,6 +8438,13 @@ public class MobilePlaybackActivity extends MobileActivity
         if (mPresenter != null && video != null) {
             // Loads + plays the tapped video in this same player (VideoLoaderController.openVideoInt).
             mPresenter.onSuggestionItemClicked(video);
+        }
+    }
+
+    /** Related/queue row long-press or ⋮ → the shared VideoMenuPresenter context menu. */
+    private void onRelatedLongClicked(Video video) {
+        if (mPresenter != null && video != null) {
+            mPresenter.onSuggestionItemLongClicked(video);
         }
     }
 
