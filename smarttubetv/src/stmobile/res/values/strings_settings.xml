@@ -74,6 +74,9 @@
     <string name="mobile_settings_tabs">Tabs</string>
     <string name="mobile_settings_tabs_summary">Choose what shows in the bottom bar and in You</string>
     <string name="mobile_settings_tabs_bottom_bar">Bottom bar</string>
+    <!-- NEWTUBE(nav-slot): the fourth tab that used to be Downloads. -->
+    <string name="mobile_settings_nav_slot">Instead of Downloads</string>
+    <string name="mobile_settings_nav_slot_note">Downloads stays in the You tab.</string>
     <string name="mobile_settings_tabs_you">You</string>
     <string name="mobile_settings_tabs_note">You can also hold a tab or a row in You to move, rename or hide it.</string>
     <string name="mobile_settings_hidden">Hidden videos</string>

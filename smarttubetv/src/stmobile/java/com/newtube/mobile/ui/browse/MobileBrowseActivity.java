@@ -3,11 +3,14 @@ package com.newtube.mobile.ui.browse;
 import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.res.ColorStateList;
 import android.content.res.Configuration;
+import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.SurfaceTexture;
 import android.graphics.drawable.AnimationDrawable;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.DrawableWrapper;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.KeyEvent;
@@ -33,6 +36,9 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import androidx.media3.common.Player;
 import androidx.media3.exoplayer.ExoPlayer;
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.request.target.CustomTarget;
+import com.bumptech.glide.request.transition.Transition;
 import com.google.android.material.badge.BadgeDrawable;
 import com.google.android.material.navigation.NavigationBarView;
 import com.google.android.material.button.MaterialButton;
@@ -136,13 +142,11 @@ public class MobileBrowseActivity extends MobileActivity
             MediaGroup.TYPE_HOME,
             MediaGroup.TYPE_SUBSCRIPTIONS,
             MediaGroup.TYPE_HISTORY,
-            VideoDownloads.SECTION_ID,
     };
     private static final int[] PREFERRED_SECTION_TITLE_RES = {
             R.string.header_home,
             R.string.header_subscriptions,
             R.string.header_history,
-            R.string.header_downloads,
     };
 
     private BrowsePresenter mPresenter;
@@ -158,6 +162,12 @@ public class MobileBrowseActivity extends MobileActivity
     private GridLayoutManager mLayoutManager;
     private VideoCardAdapter mAdapter;
     private NavigationBarView mBottomNav;
+    /** NEWTUBE(nav-slot): the section the user picked for the fourth nav tab (Channels/Playlists). */
+    private int mNavSlotSectionId = -1;
+    /** NEWTUBE(you-avatar): current account's circular avatar for the You tab, once loaded. */
+    @Nullable private Drawable mYouNavAvatar;
+    @Nullable private String mYouNavAvatarUrl;
+    @Nullable private CustomTarget<Drawable> mYouNavAvatarTarget;
     // "You" tab panel (account header + grouped section rows + Settings row; replaces the drawer).
     private View mYouPanel;
     private LinearLayout mYouRows;
@@ -264,6 +274,7 @@ public class MobileBrowseActivity extends MobileActivity
         registerBackHandler(this::handleBack);
 
         bindViews();
+        mNavSlotSectionId = NavSlotPrefs.get(this);
         setupContentGrid();
         setupBottomNav();
         setupYouPanel();
@@ -1075,7 +1086,8 @@ public class MobileBrowseActivity extends MobileActivity
         mYouUpdateRow = null;
         mYouYandexRow = null;
 
-        // Duplicated bottom-nav shortcuts (user request): the You panel lists them too.
+        // Quick shortcuts (user request): Subscriptions and History duplicate the nav tabs;
+        // Downloads lives here now that the fourth nav tab is Channels/Playlists.
         addYouNavShortcutRow(MediaGroup.TYPE_SUBSCRIPTIONS);
         addYouNavShortcutRow(MediaGroup.TYPE_HISTORY);
         addYouNavShortcutRow(VideoDownloads.SECTION_ID);
@@ -1790,9 +1802,10 @@ public class MobileBrowseActivity extends MobileActivity
             }
         }
 
-        // The synthetic You tab always sits last (account + extra sections + settings).
-        menu.add(Menu.NONE, YOU_ITEM_ID, navSections.size(), R.string.mobile_nav_you)
-                .setIcon(R.drawable.ic_nav_you);
+        // The synthetic You tab always sits last (account + extra sections + settings). Signed in,
+        // its icon is the current account's avatar; signed out, the person outline/fill pair.
+        menu.add(Menu.NONE, YOU_ITEM_ID, navSections.size(), R.string.mobile_nav_you);
+        applyYouNavIcon();
 
         // Re-assert the highlight after clear()/add() wiped it, so the current tab stays lit.
         reassertNavHighlight(menu, true);
@@ -1856,6 +1869,10 @@ public class MobileBrowseActivity extends MobileActivity
                 return R.drawable.ic_nav_subscriptions;
             case MediaGroup.TYPE_HISTORY:
                 return R.drawable.ic_nav_history;
+            case MediaGroup.TYPE_CHANNEL_UPLOADS:
+                return R.drawable.ic_nav_channels;
+            case MediaGroup.TYPE_USER_PLAYLISTS:
+                return R.drawable.ic_nav_playlists;
             case VideoDownloads.SECTION_ID:
                 return R.drawable.ic_nav_downloads;
             default:
@@ -1864,11 +1881,11 @@ public class MobileBrowseActivity extends MobileActivity
     }
 
     /**
-     * The bottom nav shows ONLY the {@link #PREFERRED_SECTION_IDS} (in priority
-     * order, when present and enabled) — no backfill from the other delivered
-     * sections; everything else lives in the You panel. BrowsePresenter can deliver
-     * many more sections, and the {@link BottomNavigationView} itself hard-caps at
-     * {@link #MAX_NAV_ITEMS}.
+     * The bottom nav shows the fixed {@link #PREFERRED_SECTION_IDS} plus the user's chosen fourth
+     * slot ({@link NavSlotPrefs}: Channels or Playlists instead of Downloads) — no backfill from
+     * the other delivered sections; everything else lives in the You panel. BrowsePresenter can
+     * deliver many more sections, and the {@link BottomNavigationView} itself hard-caps at
+     * {@link #MAX_NAV_ITEMS} (the synthetic You item takes the last slot).
      */
     private List<BrowseSection> selectNavSections() {
         List<BrowseSection> enabledSections = new ArrayList<>();
@@ -1881,13 +1898,21 @@ public class MobileBrowseActivity extends MobileActivity
 
         List<BrowseSection> chosen = new ArrayList<>();
 
-        for (int i = 0; i < PREFERRED_SECTION_IDS.length && chosen.size() < MAX_NAV_ITEMS; i++) {
+        for (int i = 0; i < PREFERRED_SECTION_IDS.length && chosen.size() < MAX_NAV_ITEMS - 1; i++) {
             BrowseSection match = findPreferredSection(
                     enabledSections, chosen, PREFERRED_SECTION_IDS[i], PREFERRED_SECTION_TITLE_RES[i]);
 
             if (match != null) {
                 chosen.add(match);
             }
+        }
+
+        int slotId = NavSlotPrefs.get(this);
+        int slotTitleRes = slotId == MediaGroup.TYPE_USER_PLAYLISTS
+                ? R.string.header_playlists : R.string.header_channels;
+        BrowseSection slot = findPreferredSection(enabledSections, chosen, slotId, slotTitleRes);
+        if (slot != null && chosen.size() < MAX_NAV_ITEMS - 1) {
+            chosen.add(slot);
         }
 
         return chosen;
@@ -1918,6 +1943,19 @@ public class MobileBrowseActivity extends MobileActivity
     @Override
     protected void onResume() {
         super.onResume();
+
+        // Settings > Tabs may have changed what sits in the fourth nav slot while we were paused.
+        int navSlot = NavSlotPrefs.get(this);
+        if (navSlot != mNavSlotSectionId) {
+            int oldSlot = mNavSlotSectionId;
+            mNavSlotSectionId = navSlot;
+            rebuildNavigation();
+            // The old slot's section left the nav: land on the newly chosen one instead of
+            // showing a page whose tab no longer exists.
+            if (!mYouShowing && oldSlot >= 0 && mCurrentSectionId == oldSlot) {
+                onSectionChosen(navSlot);
+            }
+        }
 
         if (mPresenter != null) {
             mPresenter.onViewResumed();
@@ -1970,11 +2008,14 @@ public class MobileBrowseActivity extends MobileActivity
      * style), the "Sign in" entry otherwise.
      */
     private void updateAccountRow() {
+        Account account = MediaServiceManager.instance().getSelectedAccount();
+        // NEWTUBE(you-avatar): the You tab icon follows the signed-in account's picture too.
+        updateYouNavIcon(account);
+
         if (mYouAccountText == null) {
             return;
         }
 
-        Account account = MediaServiceManager.instance().getSelectedAccount();
         if (account != null) {
             String name = account.getName() != null ? account.getName() : account.getEmail();
             mYouAccountText.setText(name != null ? name : getString(R.string.settings_accounts));
@@ -1986,7 +2027,7 @@ public class MobileBrowseActivity extends MobileActivity
 
             String avatarUrl = account.getAvatarImageUrl();
             if (avatarUrl != null && !avatarUrl.isEmpty()) {
-                com.bumptech.glide.Glide.with(this)
+                Glide.with(this)
                         .load(avatarUrl)
                         .circleCrop()
                         .placeholder(R.drawable.ic_mobile_account)
@@ -1998,6 +2039,130 @@ public class MobileBrowseActivity extends MobileActivity
             mYouAccountText.setText(R.string.dialog_add_account);
             mYouAccountSub.setVisibility(View.GONE);
             mYouAvatar.setImageResource(R.drawable.ic_mobile_account);
+        }
+    }
+
+    /**
+     * NEWTUBE(you-avatar): load the selected account's avatar into the You tab. The drawable is
+     * wrapped so the nav bar's white icon tint cannot flatten it to a silhouette.
+     */
+    private void updateYouNavIcon(@Nullable Account account) {
+        String url = account != null ? account.getAvatarImageUrl() : null;
+        if (url == null || url.isEmpty()) {
+            clearYouNavAvatarTarget();
+            mYouNavAvatarUrl = null;
+            mYouNavAvatar = null;
+            applyYouNavIcon();
+            return;
+        }
+        if (url.equals(mYouNavAvatarUrl) && mYouNavAvatar != null) {
+            applyYouNavIcon();
+            return;
+        }
+
+        clearYouNavAvatarTarget();
+        mYouNavAvatarUrl = url;
+        mYouNavAvatar = null; // show the person icon until the picture arrives
+        applyYouNavIcon();
+
+        int size = Math.max(1, Math.round(24f * getResources().getDisplayMetrics().density));
+        CustomTarget<Drawable> target = new CustomTarget<Drawable>(size, size) {
+            @Override
+            public void onResourceReady(@NonNull Drawable resource,
+                                        @Nullable Transition<? super Drawable> transition) {
+                if (isDestroyed() || isFinishing() || !url.equals(mYouNavAvatarUrl)) {
+                    return;
+                }
+                mYouNavAvatar = new UntintedDrawable(resource);
+                applyYouNavIcon();
+            }
+
+            @Override
+            public void onLoadCleared(@Nullable Drawable placeholder) {
+                if (!isDestroyed() && url.equals(mYouNavAvatarUrl)) {
+                    mYouNavAvatar = null;
+                    applyYouNavIcon();
+                }
+            }
+        };
+        mYouNavAvatarTarget = target;
+        Glide.with(this).load(url).circleCrop().into(target);
+    }
+
+    private void applyYouNavIcon() {
+        if (mBottomNav == null) {
+            return;
+        }
+        android.view.MenuItem item = mBottomNav.getMenu().findItem(YOU_ITEM_ID);
+        if (item == null) {
+            return;
+        }
+        if (mYouNavAvatar != null) {
+            item.setIcon(mYouNavAvatar);
+        } else {
+            item.setIcon(R.drawable.ic_nav_you);
+        }
+    }
+
+    private void clearYouNavAvatarTarget() {
+        if (mYouNavAvatarTarget == null) {
+            return;
+        }
+        CustomTarget<Drawable> target = mYouNavAvatarTarget;
+        mYouNavAvatarTarget = null;
+        if (!isDestroyed() && !isFinishing()) {
+            Glide.with(this).clear(target);
+        }
+    }
+
+    /**
+     * A nav item's icon gets the bar's itemIconTint applied (see NavigationBarItemView.setIcon:
+     * it clones the icon through its ConstantState, wraps it and sets the tint list). This wrapper
+     * ignores that tint - and returns a ConstantState that makes another wrapper - so the avatar
+     * keeps its real colours while the other tabs keep their state-list icons.
+     */
+    private static final class UntintedDrawable extends DrawableWrapper {
+        UntintedDrawable(@NonNull Drawable wrapped) {
+            super(wrapped);
+        }
+
+        @Override
+        public void setTintList(@Nullable ColorStateList tint) {
+            // Keep the avatar's own colours.
+        }
+
+        @Override
+        public void setTint(int tintColor) {
+            // Keep the avatar's own colours.
+        }
+
+        @Override
+        public ConstantState getConstantState() {
+            Drawable wrapped = getDrawable();
+            ConstantState state = wrapped != null ? wrapped.getConstantState() : null;
+            if (state == null) {
+                state = super.getConstantState();
+            }
+            if (state == null) {
+                return null;
+            }
+            final ConstantState inner = state;
+            return new ConstantState() {
+                @Override
+                public Drawable newDrawable() {
+                    return new UntintedDrawable(inner.newDrawable());
+                }
+
+                @Override
+                public Drawable newDrawable(Resources res) {
+                    return new UntintedDrawable(inner.newDrawable(res));
+                }
+
+                @Override
+                public int getChangingConfigurations() {
+                    return inner.getChangingConfigurations();
+                }
+            };
         }
     }
 

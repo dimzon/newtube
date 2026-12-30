@@ -23,6 +23,7 @@ import com.liskovsoft.smartyoutubetv2.common.utils.ClickbaitRemover;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 import com.newtube.mobile.CardMenuMigration;
+import com.newtube.mobile.ui.browse.NavSlotPrefs;
 import com.newtube.mobile.ui.common.AccentPickerDialog;
 import com.newtube.mobile.ui.common.FontMode;
 import com.newtube.mobile.ui.common.OrientationMode;
@@ -271,11 +272,20 @@ final class AppPages {
         SidebarService sidebar = SidebarService.instance(context);
         Map<Integer, Integer> sections = sidebar.getDefaultSections();
 
-        int[] bottomBar = {MediaGroup.TYPE_HOME, MediaGroup.TYPE_SUBSCRIPTIONS, MediaGroup.TYPE_HISTORY, VideoDownloads.SECTION_ID};
-        int[] you = {MediaGroup.TYPE_USER_PLAYLISTS, MediaGroup.TYPE_MY_VIDEOS, MediaGroup.TYPE_CHANNEL_UPLOADS,
-                MediaGroup.TYPE_PLAYBACK_QUEUE, MediaGroup.TYPE_BLOCKED_CHANNELS};
+        int[] bottomBar = {MediaGroup.TYPE_HOME, MediaGroup.TYPE_SUBSCRIPTIONS, MediaGroup.TYPE_HISTORY};
+        int[] you = {VideoDownloads.SECTION_ID, MediaGroup.TYPE_USER_PLAYLISTS, MediaGroup.TYPE_MY_VIDEOS,
+                MediaGroup.TYPE_CHANNEL_UPLOADS, MediaGroup.TYPE_PLAYBACK_QUEUE, MediaGroup.TYPE_BLOCKED_CHANNELS};
 
         rows.add(SettingsRow.header(context.getString(R.string.mobile_settings_tabs_bottom_bar)));
+        rows.add(SettingsRow.<Integer>choice(context.getString(R.string.mobile_settings_nav_slot))
+                .option(context.getString(R.string.header_channels), MediaGroup.TYPE_CHANNEL_UPLOADS)
+                .option(context.getString(R.string.header_playlists), MediaGroup.TYPE_USER_PLAYLISTS)
+                .bind(() -> NavSlotPrefs.get(context), sectionId -> {
+                    NavSlotPrefs.set(context, sectionId);
+                    // A disabled section never reaches the bar; choosing it brings it back.
+                    BrowsePresenter.instance(context).enableSection(sectionId, true);
+                }));
+        rows.add(SettingsRow.note(context.getString(R.string.mobile_settings_nav_slot_note)));
         addSectionToggles(context, rows, sections, bottomBar, true);
         rows.add(SettingsRow.header(context.getString(R.string.mobile_settings_tabs_you)));
         addSectionToggles(context, rows, sections, you, true);

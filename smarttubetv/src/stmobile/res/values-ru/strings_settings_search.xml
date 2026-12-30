@@ -14,6 +14,7 @@
     <string name="mobile_settings_search_kw_interface_size">интерфейс масштаб увеличение шрифт текст размер плотность больше меньше ui</string>
     <string name="mobile_settings_search_kw_font">шрифт гарнитура буквы текст начертание стиль</string>
     <string name="mobile_settings_search_kw_tabs">нижняя панель разделы навигация обзор вкладки</string>
+    <string name="mobile_settings_search_kw_nav_slot">загрузки заменить каналы плейлисты вкладка кнопка</string>
     <string name="mobile_settings_search_kw_hidden">скрыть скрывать скрытые просмотренные фильтр премьеры трансляции прямой эфир</string>
     <string name="mobile_settings_search_kw_video_menu">контекстное меню три точки долгое нажатие удержание опции параметры</string>
     <string name="mobile_settings_search_kw_channels_order">подписки сортировка сортировать каналы порядок</string>
