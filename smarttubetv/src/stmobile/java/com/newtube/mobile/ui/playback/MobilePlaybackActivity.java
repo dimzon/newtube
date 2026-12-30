@@ -171,6 +171,12 @@ import java.util.Map;
 public class MobilePlaybackActivity extends MobileActivity
         implements PlaybackView, PlayerContainerLayout.SwipeListener, LiveChatSheet.Host {
 
+    /** NEWTUBE(orientation): the player keeps its own portrait/landscape fullscreen rotation. */
+    @Override
+    protected boolean applyOrientationSetting() {
+        return false;
+    }
+
     private static final long AUTO_HIDE_MS = 3_500;
     private static final long PROGRESS_UPDATE_MS = 500;
     /** Live-edge jump target: mirrors the shared VideoStateController's ~15s park behind the edge. */
@@ -179,6 +185,8 @@ public class MobilePlaybackActivity extends MobileActivity
     private static final long LIVE_EDGE_THRESHOLD_MS = 20_000;
     /** Trigger related-list paging when the content is scrolled within this many px of the bottom. */
     private static final int SUGGESTIONS_PAGE_THRESHOLD_PX = 800;
+    /** NEWTUBE(player-landscape): share of the width the video column takes in the split watch page. */
+    private static final float SPLIT_VIDEO_WIDTH_FRACTION = 0.60f;
 
     private PlayerContainerLayout mContainer;
     private PinchZoomLayout mVideoArea;
@@ -252,8 +260,9 @@ public class MobilePlaybackActivity extends MobileActivity
     private Media3SubtitleManager mSubtitleManager;
     private Media3DebugInfoManager mDebugInfoManager;
 
-    // Watch page (portrait content column under the video).
+    // Watch page (portrait content column under the video, or the right column in landscape split).
     private View mWatchRoot;
+    private View mWatchArea;
     private NestedScrollView mWatchScroll;
     private View mWatchContent;
     private TextView mWatchTitle;
@@ -362,12 +371,14 @@ public class MobilePlaybackActivity extends MobileActivity
     private final View.OnLayoutChangeListener mWatchRootLayoutListener =
             (view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
                 int width = right - left;
-                // Not in PiP: a portrait layout override (a landscape tablet that left
-                // fullscreen in place) outlives the PiP window, which must stay video-only.
-                if (width > 0 && !this.mIsInPip && !this.mPipEnterPending
-                        && layoutOrientation()
-                        == Configuration.ORIENTATION_PORTRAIT) {
-                    applyPortraitVideoHeight(width);
+                int height = bottom - top;
+                // Not in PiP: the watch page is laid out inside the content's system-bar padding,
+                // so the root's own size is the available space. Keep the inline video box tied to
+                // it (16:9 full-width in portrait, 16:9 left column in landscape split).
+                if (width > 0 && height > 0 && !this.mIsInPip && !this.mPipEnterPending
+                        && !isFullscreen()
+                        && (mWatchArea == null || mWatchArea.getVisibility() == View.VISIBLE)) {
+                    applyInlineVideoSize(width, height);
                 }
             };
 
@@ -454,6 +465,7 @@ public class MobilePlaybackActivity extends MobileActivity
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        initWindowLayoutState(savedInstanceState);
         SystemPipBridge.attach(this);
         sCurrent = new java.lang.ref.WeakReference<>(this);
 
@@ -499,10 +511,9 @@ public class MobilePlaybackActivity extends MobileActivity
         setupControls();
         setupWatchContent();
 
-        int orientation = layoutOrientation();
-        applyWatchLayoutForOrientation(orientation);
-        applySystemBarsForOrientation(orientation);
-        updateFullscreenIcon(orientation);
+        applyWatchLayout();
+        applySystemBars();
+        updateFullscreenIcon();
 
         // NOTE: position matters! Mirrors EmbedPlayerView.initPlayer()/PlaybackFragment.onCreate():
         // create the controller objects and hand the presenter our view BEFORE building the actual
@@ -721,6 +732,7 @@ public class MobilePlaybackActivity extends MobileActivity
         // Watch page content column.
         mWatchRoot = findViewById(R.id.mobile_watch_root);
         mWatchRoot.addOnLayoutChangeListener(mWatchRootLayoutListener);
+        mWatchArea = findViewById(R.id.mobile_watch_area);
         mWatchScroll = findViewById(R.id.mobile_watch_scroll);
         mWatchContent = findViewById(R.id.mobile_watch_content);
         mWatchTitle = findViewById(R.id.mobile_watch_title);
@@ -798,8 +810,8 @@ public class MobilePlaybackActivity extends MobileActivity
             }
         });
 
-        // Pinch on the video = YouTube's zoom-to-fill toggle. Enabled in landscape/fullscreen only
-        // (applyWatchLayoutForOrientation), like the official app.
+        // Pinch on the video = YouTube's zoom-to-fill toggle. Enabled in fullscreen only
+        // (applyWatchLayout), like the official app.
         mVideoArea.setPinchListener(this::onPinchZoom);
 
         // PLAYER LAYOUT POLISH. The controls overlay fills the video box.
@@ -1114,28 +1126,38 @@ public class MobilePlaybackActivity extends MobileActivity
     }
 
     /**
-     * Portrait: 16:9 video box pinned at the top, scrollable watch content filling the rest.
-     * Landscape: hide the content and let the video fill the whole screen (PLAYER POLISH immersive).
+     * NEWTUBE(player-landscape): applies the current window shape / fullscreen state to the watch
+     * column. Three layouts share the same view hierarchy:
+     *
+     *  <ul><li><b>fullscreen</b>: the video fills the screen; the watch page is hidden.</li>
+     *  <li><b>portrait inline</b>: a 16:9 video box on top, the scrollable watch page under it.</li>
+     *  <li><b>landscape split</b>: the root becomes a horizontal row - a 16:9 video box on the left,
+     *  the full watch page (title, actions, channel, description, Up next) in a scrollable column on
+     *  the right. Used when auto fullscreen is off on an always-landscape device (car head unit),
+     *  or after leaving fullscreen manually in landscape.</li></ul>
      */
-    private void applyWatchLayoutForOrientation(int orientation) {
+    private void applyWatchLayout() {
         if (mVideoArea == null) {
             return;
         }
+        mVideoArea.setVisibility(View.VISIBLE);
 
-        LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) mVideoArea.getLayoutParams();
-
-        // Pinch-zoom is a fullscreen gesture (the portrait 16:9 box keeps its two-finger touches
-        // for nothing - matching YouTube, which only zooms in fullscreen).
-        mVideoArea.setPinchEnabled(orientation == Configuration.ORIENTATION_LANDSCAPE);
-
-        if (orientation == Configuration.ORIENTATION_LANDSCAPE) {
-            lp.height = LinearLayout.LayoutParams.MATCH_PARENT;
-            lp.weight = 0;
-            mVideoArea.setLayoutParams(lp);
+        if (isFullscreen()) {
+            setWatchRootHorizontal(false);
+            if (mWatchRoot != null) {
+                mWatchRoot.setBackgroundColor(Color.TRANSPARENT);
+            }
+            // Pinch-zoom is a fullscreen gesture.
+            mVideoArea.setPinchEnabled(true);
+            applyVideoAreaLayout(LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.MATCH_PARENT, 0, Gravity.NO_GRAVITY);
+            if (mWatchArea != null) {
+                mWatchArea.setVisibility(View.GONE);
+            }
             if (mWatchScroll != null) {
                 mWatchScroll.setVisibility(View.GONE);
             }
-            // Fullscreen hides an open comments panel and keeps its place for portrait.
+            // Fullscreen hides an open comments panel and keeps its place for the watch page.
             if (mCommentsPanel != null) {
                 mCommentsPanel.setSuspended(true);
             }
@@ -1144,31 +1166,129 @@ public class MobilePlaybackActivity extends MobileActivity
             if (mTitleView != null) {
                 mTitleView.setVisibility(View.VISIBLE);
             }
+            return;
+        }
+
+        if (mWatchArea != null) {
+            mWatchArea.setVisibility(View.VISIBLE);
+        }
+        if (mWatchScroll != null) {
+            mWatchScroll.setVisibility(View.VISIBLE);
+        }
+        if (mCommentsPanel != null) {
+            mCommentsPanel.setSuspended(false);
+        }
+        // The watch page already carries the complete title next to / below the video; repeating
+        // it in the overlay squeezes the top bar's controls.
+        if (mTitleView != null) {
+            mTitleView.setVisibility(View.GONE);
+        }
+        mVideoArea.setPinchEnabled(false);
+
+        if (isSplitLandscape()) {
+            setWatchRootHorizontal(true);
+            if (mWatchRoot != null) {
+                mWatchRoot.setBackgroundColor(Color.BLACK);
+            }
+            if (mWatchArea != null) {
+                applyWatchAreaLayout(0, LinearLayout.LayoutParams.MATCH_PARENT, 1);
+            }
+            // Until the root is laid out, use the screen shape as a close estimate; the root's
+            // layout listener refines the box to the exact available space.
+            Configuration config = getResources().getConfiguration();
+            float density = getResources().getDisplayMetrics().density;
+            int width = Math.round(config.screenWidthDp * density);
+            int height = Math.round(config.screenHeightDp * density);
+            if (width > 0 && height > 0) {
+                applyInlineVideoSize(width, height);
+            }
+            if (mWatchRoot != null && mWatchRoot.getWidth() > 0 && mWatchRoot.getHeight() > 0) {
+                applyInlineVideoSize(mWatchRoot.getWidth(), mWatchRoot.getHeight());
+            }
         } else {
-            // Configuration width is already updated when display metrics/window views can still
-            // have the previous landscape bounds. The layout listener above then makes this exact
-            // for split-screen, inset and resize changes once the new window has been laid out.
+            setWatchRootHorizontal(false);
+            if (mWatchRoot != null) {
+                mWatchRoot.setBackgroundColor(Color.TRANSPARENT);
+            }
+            if (mWatchArea != null) {
+                applyWatchAreaLayout(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1);
+            }
             Configuration config = getResources().getConfiguration();
             int width = Math.round(config.screenWidthDp
                     * getResources().getDisplayMetrics().density);
             if (width > 0) {
-                lp.height = inlineBoxHeight(width);
-                lp.weight = 0;
-                mVideoArea.setLayoutParams(lp);
+                applyInlineVideoSize(width, 0);
             }
-            if (mWatchScroll != null) {
-                mWatchScroll.setVisibility(View.VISIBLE);
-            }
-            if (mCommentsPanel != null) {
-                mCommentsPanel.setSuspended(false);
-            }
-            // Portrait already presents the complete title immediately below the video. Repeating
-            // it in the overlay squeezes five useful controls into half the top bar and makes the
-            // player look crowded, especially for two-line titles.
-            if (mTitleView != null) {
-                mTitleView.setVisibility(View.GONE);
+            if (mWatchRoot != null && mWatchRoot.getWidth() > 0) {
+                applyInlineVideoSize(mWatchRoot.getWidth(), mWatchRoot.getHeight());
             }
         }
+    }
+
+    private void setWatchRootHorizontal(boolean horizontal) {
+        if (mWatchRoot instanceof LinearLayout) {
+            LinearLayout root = (LinearLayout) mWatchRoot;
+            int orientation = horizontal ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL;
+            if (root.getOrientation() != orientation) {
+                root.setOrientation(orientation);
+            }
+        }
+    }
+
+    /**
+     * Sizes the inline video box from the watch root's actual size: in landscape split a 16:9 box
+     * in the left 60% (shrunk to fit the height if the display is ultra-wide), in portrait a 16:9
+     * box across the full width.
+     */
+    private void applyInlineVideoSize(int width, int height) {
+        if (mVideoArea == null || width <= 0) {
+            return;
+        }
+        if (isSplitLandscape()) {
+            if (height <= 0) {
+                return;
+            }
+            int boxWidth = Math.round(width * SPLIT_VIDEO_WIDTH_FRACTION);
+            int boxHeight = Math.round(boxWidth * 9f / 16f);
+            if (boxHeight > height) {
+                boxHeight = height;
+                boxWidth = Math.round(boxHeight * 16f / 9f);
+            }
+            applyVideoAreaLayout(boxWidth, boxHeight, 0, Gravity.CENTER_VERTICAL);
+        } else {
+            applyPortraitVideoHeight(width);
+        }
+    }
+
+    private void applyVideoAreaLayout(int width, int height, int weight, int gravity) {
+        if (mVideoArea == null || !(mVideoArea.getLayoutParams() instanceof LinearLayout.LayoutParams)) {
+            return;
+        }
+        LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) mVideoArea.getLayoutParams();
+        if (lp.width == width && lp.height == height && lp.weight == weight
+                && lp.gravity == gravity) {
+            return;
+        }
+        lp.width = width;
+        lp.height = height;
+        lp.weight = weight;
+        lp.gravity = gravity;
+        mVideoArea.setLayoutParams(lp);
+    }
+
+    private void applyWatchAreaLayout(int width, int height, int weight) {
+        if (mWatchArea == null
+                || !(mWatchArea.getLayoutParams() instanceof LinearLayout.LayoutParams)) {
+            return;
+        }
+        LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) mWatchArea.getLayoutParams();
+        if (lp.width == width && lp.height == height && lp.weight == weight) {
+            return;
+        }
+        lp.width = width;
+        lp.height = height;
+        lp.weight = weight;
+        mWatchArea.setLayoutParams(lp);
     }
 
     /**
@@ -1493,9 +1613,8 @@ public class MobilePlaybackActivity extends MobileActivity
             // over a black page with no controls.
             logPip("enter-aborted-restored inPip=" + (isInPipModeNow() ? "y" : "n"));
             mPipStateStale = isInPipModeNow();
-            int orientation = layoutOrientation();
-            applyWatchLayoutForOrientation(orientation);
-            applySystemBarsForOrientation(orientation);
+            applyWatchLayout();
+            applySystemBars();
             showControlsInternal(false);
             SystemPipBridge.onPipEnded();
         }
@@ -1509,7 +1628,6 @@ public class MobilePlaybackActivity extends MobileActivity
         }
         // The PiP exit ended in the fullscreen UI, so it was an expand, not a dismiss.
         mPipDismissPending = false;
-        mPipLayoutHold = mIsInPip || mPipEnterPending; // the real window's config is in now
         mRoutedInWhileLeaving = false; // NEWTUBE(link-while-playing): the routed-in open is in front
         // Re-enable the video track BEFORE any texture reattach below, so the first frame comes
         // back promptly (true background audio-only mode dropped the whole video renderer).
@@ -1592,7 +1710,14 @@ public class MobilePlaybackActivity extends MobileActivity
             mPlaybackService.ensureForeground();
         }
 
-        applySystemBarsForOrientation(layoutOrientation());
+        applySystemBars();
+        // A PiP exit can deliver its config before the resources have caught up; applying the
+        // layout once more now that the real window configuration is in keeps it exact. Cheap and
+        // idempotent when nothing changed.
+        if (!mIsInPip && !mPipEnterPending) {
+            applyWatchLayout();
+            updateFullscreenIcon();
+        }
         if (mMorphStartPending) {
             // NEWTUBE(motion): the morph's first step runs after the window's first frame(s), and
             // the line above just painted the backdrop solid again: the page stays clear until
@@ -1861,17 +1986,41 @@ public class MobilePlaybackActivity extends MobileActivity
             return;
         }
 
-        refreshContentInsets();
-        int orientation = layoutOrientation(newConfig.orientation);
-        if (orientation != mSheetsOrientation) {
+        int newWindowOrientation = newConfig.orientation;
+        boolean rotated = mLastWindowOrientation != Configuration.ORIENTATION_UNDEFINED
+                && newWindowOrientation != mLastWindowOrientation;
+        if (rotated) {
+            if (mContainer != null) {
+                mContainer.removeCallbacks(mRotationFallback);
+            }
+            if (newWindowOrientation == Configuration.ORIENTATION_LANDSCAPE) {
+                if (mFullscreenRequestPending || mFullscreen) {
+                    // A manual fullscreen request landing, or already fullscreen (e.g. a vertical
+                    // video's upright fullscreen turned sideways): stay in fullscreen.
+                    mFullscreen = true;
+                } else {
+                    // Auto fullscreen on: landscape is fullscreen as always. Off: split watch page.
+                    mFullscreen = PlayerLayoutPrefs.isAutoFullscreenInLandscapeEnabled(this);
+                }
+            } else if (newWindowOrientation == Configuration.ORIENTATION_PORTRAIT) {
+                // A real turn upright leaves fullscreen (the fullscreen button's forced landscape
+                // is handed back / exits here, as before).
+                mFullscreen = false;
+            }
+            mFullscreenRequestPending = false;
+        }
+        mLastWindowOrientation = newWindowOrientation;
+
+        if (newWindowOrientation != mSheetsOrientation || isFullscreen() != mSheetsFullscreen) {
             // NEWTUBE(sheet-landscape): a sheet is sized and its window's bars set for the shape
             // it opened over - the fullscreen video, or the watch page - and the other one has
             // just taken its place.
             dismissPlayerSheets();
         }
-        applyWatchLayoutForOrientation(orientation);
-        applySystemBarsForOrientation(orientation);
-        updateFullscreenIcon(orientation);
+        refreshContentInsets();
+        applyWatchLayout();
+        applySystemBars();
+        updateFullscreenIcon();
         onFullscreenSwipeConfigured();
         // The standing auto-enter params carry a sourceRectHint captured from the video box; after
         // a rotation that rect is stale (portrait box vs fullscreen), which degrades the
@@ -1881,10 +2030,13 @@ public class MobilePlaybackActivity extends MobileActivity
         }
     }
 
-    /** NEWTUBE(theme): the status bar is over the black video band in both themes. */
+    /**
+     * NEWTUBE(theme): the status bar is over the black video band in portrait/fullscreen, but in
+     * the landscape split watch page the window keeps the app's normal themed bars.
+     */
     @Override
     protected boolean isStatusBarOverDarkContent() {
-        return true;
+        return !isSplitLandscape();
     }
 
     /**
@@ -1930,7 +2082,7 @@ public class MobilePlaybackActivity extends MobileActivity
         }
         updateDownloadPill();
         if (!mIsInPip) {
-            applySystemBarsForOrientation(layoutOrientation());
+            applySystemBars();
         }
         if (mWatchScroll != null && scrollY > 0) {
             mWatchScroll.post(() -> mWatchScroll.scrollTo(0, scrollY));
@@ -1958,9 +2110,9 @@ public class MobilePlaybackActivity extends MobileActivity
         if (mClosing) {
             return;
         }
-        // NEWTUBE(motion): like YouTube - Back leaves fullscreen first, then minimizes.
-        if (!mIsInPip && !mPipEnterPending
-                && layoutOrientation() == Configuration.ORIENTATION_LANDSCAPE) {
+        // NEWTUBE(motion): like YouTube - Back leaves fullscreen first, then minimizes / closes.
+        // In the landscape split watch page (not fullscreen) Back closes the player as usual.
+        if (!mIsInPip && !mPipEnterPending && isFullscreen()) {
             mBackPreview = false;
             toggleFullscreen();
             return;
@@ -2000,7 +2152,7 @@ public class MobilePlaybackActivity extends MobileActivity
     private boolean canMinimizeByBack() {
         return mPlayer != null && mContainer != null && mVideoArea != null && !mIsInPip && !mPipEnterPending
                 && !mScrubbing && mMorphAnimator == null && mMorphFraction == 0f
-                && layoutOrientation() == Configuration.ORIENTATION_PORTRAIT;
+                && isPortraitInline();
     }
 
     private void onBackGestureStarted() {
@@ -2048,7 +2200,7 @@ public class MobilePlaybackActivity extends MobileActivity
     private boolean canAnimateClose() {
         return mContainer != null && mVideoArea != null && !mIsInPip && !mPipEnterPending
                 && mMorphAnimator == null && mMorphFraction == 0f
-                && layoutOrientation() == Configuration.ORIENTATION_PORTRAIT
+                && isPortraitInline()
                 && !isTaskRoot() && getViewManager().hasParentView(this)
                 && !MiniPlayerBridge.isActive();
     }
@@ -2165,21 +2317,22 @@ public class MobilePlaybackActivity extends MobileActivity
     }
 
     /**
-     * The player is the one mobile screen where landscape means TRUE immersive fullscreen, so the
-     * {@code MobileActivity} override (always-standard bars) is re-specialized by orientation.
+     * The player is the one mobile screen that can opt into immersive fullscreen, so the
+     * {@code MobileActivity} override (always-standard bars) is re-specialized by fullscreen state.
      */
     @Override
     protected void applyFullscreenModeIfNeeded() {
-        applySystemBarsForOrientation(layoutOrientation());
+        applySystemBars();
     }
 
     @Override
     protected boolean shouldInsetContentForSystemBars() {
-        return layoutOrientation() != Configuration.ORIENTATION_LANDSCAPE;
+        return !isFullscreen();
     }
 
     /**
-     * Landscape = edge-to-edge immersive fullscreen; portrait = normal with the status bar back.
+     * Fullscreen = edge-to-edge immersive video; otherwise normal chrome with the status bar back
+     * (both portrait inline and the landscape split watch page).
      * Actual rotation is handled by the system (manifest {@code configChanges} keeps the live
      * ExoPlayer instance across rotation); this only follows it.
      */
@@ -2196,7 +2349,7 @@ public class MobilePlaybackActivity extends MobileActivity
             return;
         }
         int left = 0, top = 0, right = 0, bottom = 0;
-        if (isLandscape()) {
+        if (isFullscreen()) {
             WindowInsetsCompat rootInsets = ViewCompat.getRootWindowInsets(mControlsRoot);
             // The camera cutout too: a film wider than 16:9 has no pillarbox to keep the back
             // button and the time label off the punch hole any more (controlsStrip).
@@ -2235,7 +2388,7 @@ public class MobilePlaybackActivity extends MobileActivity
         if (mTimeBar == null) {
             return;
         }
-        boolean inline = !isLandscape();
+        boolean inline = !isFullscreen();
         int side = inline ? 0 : dp(12);
         int lift = inline ? 0 : dp(8);
         setMargins(mTimeBar, left + side, 0, right + side, bottom + lift);
@@ -2261,7 +2414,7 @@ public class MobilePlaybackActivity extends MobileActivity
         }
         Video video = getVideo();
         boolean casting = mCastOverlay != null && mCastOverlay.getVisibility() == View.VISIBLE;
-        boolean line = !isLandscape() && !mIsInPip && !mPipEnterPending && !casting
+        boolean line = !isFullscreen() && !mIsInPip && !mPipEnterPending && !casting
                 && (video == null || !video.isLive);
         if (line != mTimeBar.isLineWhenHidden()) {
             mTimeBar.setLineWhenHidden(line);
@@ -2386,16 +2539,27 @@ public class MobilePlaybackActivity extends MobileActivity
         return Math.min(strip16x9, Math.max(0, Math.round((width - height * videoAspect) / 2f)));
     }
 
-    private void applySystemBarsForOrientation(int orientation) {
-        MobileSheets.setPlayerShown(!mIsStopped && !mIsInPip,
-                orientation == Configuration.ORIENTATION_LANDSCAPE);
-        if (orientation == Configuration.ORIENTATION_LANDSCAPE) {
+    private void applySystemBars() {
+        boolean fullscreen = isFullscreen();
+        MobileSheets.setPlayerShown(!mIsStopped && !mIsInPip, fullscreen);
+        if (fullscreen) {
             applyDisplayCutoutMode(true);
             // Immersive full-bleed video (PLAYER POLISH behaviour).
             applyImmersiveSystemBars();
             if (ThemeMode.isLight(this)) {
                 // NEWTUBE(theme): all video - not the light portrait backdrop's white page band.
                 getWindow().getDecorView().setBackgroundColor(Color.BLACK);
+            }
+        } else if (isSplitLandscape()) {
+            // Landscape split watch page: ordinary app chrome with the system bars visible; the
+            // content is inset by MobileActivity.installContentInsets for them.
+            applyDisplayCutoutMode(false);
+            applyMobileSystemBars();
+            Window window = getWindow();
+            window.getDecorView().setBackgroundColor(
+                    ThemeMode.color(this, R.attr.newtubeColorBackground));
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                window.setStatusBarContrastEnforced(false);
             }
         } else {
             applyDisplayCutoutMode(false);
@@ -2416,7 +2580,7 @@ public class MobilePlaybackActivity extends MobileActivity
                 // NEWTUBE(theme): black only behind the status bar; the navigation-bar band takes
                 // the white page's colour instead of drawing a black strip under it.
                 window.getDecorView().setBackground(new WatchBackdropDrawable(window.getDecorView(),
-                        Color.BLACK, com.newtube.mobile.ui.common.ThemeMode.color(this, R.attr.newtubeColorBackground)));
+                        Color.BLACK, ThemeMode.color(this, R.attr.newtubeColorBackground)));
             } else {
                 window.getDecorView().setBackgroundColor(Color.BLACK);
             }
@@ -2510,13 +2674,8 @@ public class MobilePlaybackActivity extends MobileActivity
         if (mVideoArea == null || width <= 0) {
             return;
         }
-        LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) mVideoArea.getLayoutParams();
-        int height = inlineBoxHeight(width);
-        if (lp.height != height || lp.weight != 0) {
-            lp.height = height;
-            lp.weight = 0;
-            mVideoArea.setLayoutParams(lp);
-        }
+        applyVideoAreaLayout(LinearLayout.LayoutParams.MATCH_PARENT, inlineBoxHeight(width),
+                0, Gravity.NO_GRAVITY);
     }
 
     /**
@@ -2536,10 +2695,6 @@ public class MobilePlaybackActivity extends MobileActivity
             height = Math.min(height, cap);
         }
         return height;
-    }
-
-    private boolean isLandscape() {
-        return layoutOrientation() == Configuration.ORIENTATION_LANDSCAPE;
     }
 
     // ---------------------------------------------------------------------------------
@@ -2589,9 +2744,9 @@ public class MobilePlaybackActivity extends MobileActivity
         }
         if (!entered) {
             // Refused: undo the pre-stripped layout so the watch page comes back.
-            int orientation = layoutOrientation();
-            applyWatchLayoutForOrientation(orientation);
-            applySystemBarsForOrientation(orientation);
+            applyWatchLayout();
+            applySystemBars();
+            updateFullscreenIcon();
             if (mTimeBar != null) {
                 mTimeBar.setVisibility(View.VISIBLE);
             }
@@ -2602,7 +2757,6 @@ public class MobilePlaybackActivity extends MobileActivity
             // mIsInPip is still false and the minimize guards would wave a hand-off through into
             // what is already becoming a pinned task. Treat "accepted" as "in PiP" from here.
             mPipEnterPending = true;
-            mPipLayoutHold = true;
             logPip("enter-accepted");
         }
     }
@@ -2623,7 +2777,7 @@ public class MobilePlaybackActivity extends MobileActivity
         }
         // NEWTUBE(theme): the pinned window is all video - black behind it in both themes (the
         // light theme's portrait backdrop is white below the status band). The exit restores it
-        // through applySystemBarsForOrientation.
+        // through applySystemBars.
         getWindow().getDecorView().setBackgroundColor(Color.BLACK);
         // Defensive surface repair: a task/mini-player hand-off can leave the Activity-owned
         // TextureView detached for a frame. PiP must never snapshot the watch UI with no video
@@ -2643,15 +2797,19 @@ public class MobilePlaybackActivity extends MobileActivity
         if (mWatchScroll != null) {
             mWatchScroll.setVisibility(View.GONE);
         }
+        if (mWatchArea != null) {
+            mWatchArea.setVisibility(View.GONE);
+        }
         if (mCommentsPanel != null) {
             mCommentsPanel.setSuspended(true);
         }
+        // The pinned window is all video even when it was entered from the landscape split
+        // watch page: make the root vertical and the video box fill it across both axes.
+        setWatchRootHorizontal(false);
         if (mVideoArea != null) {
             mVideoArea.setVisibility(View.VISIBLE);
-            LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) mVideoArea.getLayoutParams();
-            lp.height = LinearLayout.LayoutParams.MATCH_PARENT;
-            lp.weight = 0;
-            mVideoArea.setLayoutParams(lp);
+            applyVideoAreaLayout(LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.MATCH_PARENT, 0, Gravity.NO_GRAVITY);
         }
     }
 
@@ -2828,7 +2986,6 @@ public class MobilePlaybackActivity extends MobileActivity
 
         mIsInPip = isInPictureInPictureMode;
         mPipStateStale = false;
-        mPipLayoutHold = true; // entering, or on the way out until onResume
         mPipEnterPending = false;
         logPip("mode-changed inPip=" + (isInPictureInPictureMode ? "y" : "n")
                 + " stopped=" + (mIsStopped ? "y" : "n"));
@@ -2903,14 +3060,24 @@ public class MobilePlaybackActivity extends MobileActivity
             // Restore the normal layout and controls. Explicitly showing them also resets the
             // GONE/alpha state left by PiP; on some task-reparent exits the first PlayerView tap
             // is swallowed by the system transition, otherwise leaving the restored player with
-            // no apparent controls.
-            int orientation = newConfig != null ? layoutOrientation(newConfig.orientation)
-                    : layoutOrientation();
+            // no apparent controls. The fullscreen/split state survives the PiP stint; only a
+            // real turn to portrait during PiP leaves fullscreen (as a rotation does).
+            int orientation = newConfig != null ? newConfig.orientation : windowOrientation();
+            if (mLastWindowOrientation != Configuration.ORIENTATION_UNDEFINED
+                    && orientation != mLastWindowOrientation) {
+                if (orientation == Configuration.ORIENTATION_PORTRAIT) {
+                    mFullscreen = false;
+                    mFullscreenRequestPending = false;
+                }
+                mLastWindowOrientation = orientation;
+            }
             logPip("exit-layout newConfig=" + (newConfig != null ? newConfig.orientation : -1)
-                    + " resources=" + layoutOrientation()
-                    + " chosen=" + orientation);
-            applyWatchLayoutForOrientation(orientation);
-            applySystemBarsForOrientation(orientation);
+                    + " resources=" + windowOrientation()
+                    + " fullscreen=" + (mFullscreen ? "y" : "n"));
+            applyWatchLayout();
+            applySystemBars();
+            updateFullscreenIcon();
+            onFullscreenSwipeConfigured();
             updatePlayPauseIcon();
             if (mTimeBar != null) {
                 mTimeBar.setVisibility(View.VISIBLE);
@@ -3725,54 +3892,60 @@ public class MobilePlaybackActivity extends MobileActivity
     }
 
     private void toggleFullscreen() {
-        int windowOrientation = getResources().getConfiguration().orientation;
-        boolean toLandscape =
-                layoutOrientation() != Configuration.ORIENTATION_LANDSCAPE;
-        int target = toLandscape
-                ? Configuration.ORIENTATION_LANDSCAPE : Configuration.ORIENTATION_PORTRAIT;
+        int window = windowOrientation();
         if (mContainer != null) {
             mContainer.removeCallbacks(mRotationFallback);
         }
-        if (target == windowOrientation) {
-            // The window already has that shape: only a layout override kept the other layout
-            // (fullscreen/inline without a rotation), so dropping it is the whole toggle - and
-            // the request that toggle may have left (a rotation slower than the fallback, a
-            // request split screen held back) goes too, or it would rotate the player back.
+        if (isFullscreen()) {
+            mFullscreenRequestPending = false;
+            if (window == Configuration.ORIENTATION_LANDSCAPE) {
+                // Leaving fullscreen in landscape. With auto fullscreen off (or a window that
+                // cannot rotate, e.g. a tablet / car head unit) stay sideways on the split watch
+                // page. With auto fullscreen on a phone, rotate back to portrait as before.
+                if (!PlayerLayoutPrefs.isAutoFullscreenInLandscapeEnabled(this)
+                        || areOrientationRequestsIgnored()) {
+                    releaseFullscreenRequest();
+                    setFullscreenState(false);
+                    armAutoHide();
+                    return;
+                }
+                setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+                armOrientationHandBack(Configuration.ORIENTATION_PORTRAIT);
+                mRotationFallbackTargetFullscreen = false;
+                mRotationFallbackFrom = window;
+                if (mContainer != null) {
+                    mContainer.postDelayed(mRotationFallback, FULLSCREEN_ROTATION_WAIT_MS);
+                }
+                armAutoHide();
+                return;
+            }
+            // Portrait window fullscreen (vertical video upright, tablet): leave in place.
             releaseFullscreenRequest();
-            setLayoutOverride(Configuration.ORIENTATION_UNDEFINED);
+            setFullscreenState(false);
             armAutoHide();
             return;
         }
-        if (toLandscape && windowOrientation == Configuration.ORIENTATION_PORTRAIT
-                && isVerticalVideo()) {
-            // NEWTUBE(issue #69): a vertical video goes fullscreen upright, filling the screen,
-            // like the official app; rotating it to landscape only pillarboxed it. The same
-            // in-place layout as a tablet's: leaving it is the toggle above, and turning the phone
-            // sideways (auto-rotate on) drops it for the landscape fullscreen.
+
+        // Enter fullscreen.
+        if (window == Configuration.ORIENTATION_LANDSCAPE || isVerticalVideo()
+                || areOrientationRequestsIgnored()) {
+            // Landscape split -> fullscreen in place (no rotation: the video becomes full-bleed
+            // over the same landscape window). Also vertical videos upright (#69) and windows
+            // that ignore orientation requests (tablets/multi-window, #44/#60).
             releaseFullscreenRequest();
-            setLayoutOverride(target);
+            setFullscreenState(true);
             armAutoHide();
             return;
         }
-        if (areOrientationRequestsIgnored()) {
-            // NEWTUBE(tablet): Android 16 ignores orientation requests on large screens (sw >=
-            // 600dp, targetSdk 36+), and every Android ignores them in multi-window. Asking for
-            // PORTRAIT there was a silent no-op, so a landscape tablet could never leave
-            // fullscreen - neither the button nor Back (#44, #60). Fullscreen becomes a layout
-            // of the current window instead.
-            releaseFullscreenRequest();
-            setLayoutOverride(target);
-            armAutoHide();
-            return;
-        }
-        setRequestedOrientation(toLandscape
-                ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-                : ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
-        armOrientationHandBack(target);
+        // Portrait phone: rotate to fullscreen landscape. Remember this was a manual request so
+        // the landscape rotation stays fullscreen even when auto fullscreen is turned off.
+        mFullscreenRequestPending = true;
+        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+        armOrientationHandBack(Configuration.ORIENTATION_LANDSCAPE);
         // Any other policy that drops the request (an OEM's large-screen setting, a freeform
         // window) leaves no rotation behind it: flip the layout in place instead.
-        mRotationFallbackTarget = target;
-        mRotationFallbackFrom = windowOrientation;
+        mRotationFallbackTargetFullscreen = true;
+        mRotationFallbackFrom = window;
         if (mContainer != null) {
             mContainer.postDelayed(mRotationFallback, FULLSCREEN_ROTATION_WAIT_MS);
         }
@@ -3809,16 +3982,15 @@ public class MobilePlaybackActivity extends MobileActivity
     /**
      * NEWTUBE(issue #69): the new video's first frame is up, so its shape is known. A landscape
      * video that an autoplay or a pick from Up next brought into a vertical one's upright
-     * fullscreen goes to landscape fullscreen, as its own button press would have: the request
-     * rotates the window, and that rotation drops the upright layout (layoutOrientation).
+     * fullscreen goes to landscape fullscreen, as its own button press would have.
      */
     private void onVideoShapeKnown() {
         if (!mVideoShapePending) {
             return;
         }
         mVideoShapePending = false;
-        boolean upright = mLayoutOverride == Configuration.ORIENTATION_LANDSCAPE
-                && getResources().getConfiguration().orientation == Configuration.ORIENTATION_PORTRAIT;
+        boolean upright = isFullscreen()
+                && windowOrientation() == Configuration.ORIENTATION_PORTRAIT;
         if (!upright || isVerticalVideo() || mIsInPip || mPipEnterPending || isFinishing()
                 || areOrientationRequestsIgnored()) {
             return;
@@ -3833,6 +4005,7 @@ public class MobilePlaybackActivity extends MobileActivity
         if (BuildConfig.DEBUG) {
             NetPath.log("fullscreen upright-to-landscape aspect=" + aspect);
         }
+        mFullscreenRequestPending = true;
         setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
         armOrientationHandBack(Configuration.ORIENTATION_LANDSCAPE);
     }
@@ -3842,6 +4015,7 @@ public class MobilePlaybackActivity extends MobileActivity
      * is reversed in place before (or instead of) that rotation happening.
      */
     private void releaseFullscreenRequest() {
+        mFullscreenRequestPending = false;
         mOrientationHandBack.disarm();
         updateOrientationHandBackListener();
         if (mIsInPip || mPipEnterPending) {
@@ -3854,73 +4028,90 @@ public class MobilePlaybackActivity extends MobileActivity
         }
     }
 
-    private int mRotationFallbackTarget;
+    /** NEWTUBE(player-landscape): desired fullscreen state when an orientation request is ignored. */
+    private boolean mRotationFallbackTargetFullscreen;
     private int mRotationFallbackFrom;
     private final Runnable mRotationFallback = () -> {
         if (isFinishing() || mIsInPip || mPipEnterPending
-                || getResources().getConfiguration().orientation != mRotationFallbackFrom
-                || layoutOrientation() == mRotationFallbackTarget) {
+                || windowOrientation() != mRotationFallbackFrom
+                || isFullscreen() == mRotationFallbackTargetFullscreen) {
             return;
         }
         if (BuildConfig.DEBUG) {
-            NetPath.log("fullscreen rotation-ignored target=" + mRotationFallbackTarget);
+            NetPath.log("fullscreen rotation-ignored target="
+                    + (mRotationFallbackTargetFullscreen ? "fullscreen" : "inline"));
         }
-        setLayoutOverride(mRotationFallbackTarget);
+        setFullscreenState(mRotationFallbackTargetFullscreen);
     };
 
     /**
-     * NEWTUBE(tablet): the watch layout ("portrait" = inline, "landscape" = fullscreen) normally
-     * IS the window's orientation. Where the window cannot rotate on request, the fullscreen
-     * toggle overrides it: {@link #mLayoutOverride} is the layout shown while the window keeps
-     * the orientation it had when the override was set; a real rotation drops the override.
+     * NEWTUBE(player-landscape): fullscreen is its own state, no longer simply "the window is
+     * landscape". Auto fullscreen in landscape keeps the old behaviour on phones (landscape =
+     * immersive video). Turned off, a landscape window shows the split watch page - video on the
+     * left, title/actions/channel/description and Up next in a scrollable column on the right -
+     * and the fullscreen button toggles fullscreen in place without rotating the window. A manual
+     * fullscreen request from portrait carries across the rotation via
+     * {@link #mFullscreenRequestPending}, even when auto fullscreen is off.
      */
-    private int mLayoutOverride = Configuration.ORIENTATION_UNDEFINED;
-    private int mLayoutOverrideBase = Configuration.ORIENTATION_UNDEFINED;
+    private boolean mFullscreen;
+    private boolean mFullscreenRequestPending;
+    /** Window orientation last seen, to tell a real rotation from a same-shape resize. */
+    private int mLastWindowOrientation = Configuration.ORIENTATION_UNDEFINED;
+
+    private static final String STATE_FULLSCREEN = "newtube.player.fullscreen";
+    private static final String STATE_FULLSCREEN_PENDING = "newtube.player.fullscreen_pending";
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putBoolean(STATE_FULLSCREEN, mFullscreen);
+        outState.putBoolean(STATE_FULLSCREEN_PENDING, mFullscreenRequestPending);
+    }
+
     /**
-     * From a PiP entry until the player resumes after it: the configurations seen meanwhile
-     * describe the PiP window (and, right after the exit callback, may still), not a rotation.
+     * Starting layout state. A fresh open in landscape is fullscreen by default (when the setting
+     * is on); with auto fullscreen off it starts on the split watch page.
      */
-    private boolean mPipLayoutHold;
-
-    private int layoutOrientation() {
-        return layoutOrientation(getResources().getConfiguration().orientation);
+    private void initWindowLayoutState(@Nullable Bundle savedInstanceState) {
+        int window = windowOrientation();
+        mLastWindowOrientation = window;
+        if (savedInstanceState != null && savedInstanceState.containsKey(STATE_FULLSCREEN)) {
+            mFullscreen = savedInstanceState.getBoolean(STATE_FULLSCREEN, false);
+            mFullscreenRequestPending = savedInstanceState.getBoolean(STATE_FULLSCREEN_PENDING, false);
+            return;
+        }
+        mFullscreen = window == Configuration.ORIENTATION_LANDSCAPE
+                && PlayerLayoutPrefs.isAutoFullscreenInLandscapeEnabled(this);
+        mFullscreenRequestPending = false;
     }
 
-    private int layoutOrientation(int windowOrientation) {
-        if (mLayoutOverride != Configuration.ORIENTATION_UNDEFINED) {
-            // A PiP stint (entering, pinned, and until the expanded player resumes) reports the
-            // PiP window's shape, not a rotation: keep the override through it, so a portrait
-            // tablet's in-place fullscreen comes back as fullscreen.
-            if (windowOrientation == mLayoutOverrideBase
-                    || mIsInPip || mPipEnterPending || mPipLayoutHold) {
-                return mLayoutOverride;
-            }
-            if (BuildConfig.DEBUG) {
-                NetPath.log("fullscreen override-dropped window=" + windowOrientation
-                        + " base=" + mLayoutOverrideBase + " override=" + mLayoutOverride);
-            }
-            mLayoutOverride = Configuration.ORIENTATION_UNDEFINED; // the window rotated
-            mLayoutOverrideBase = Configuration.ORIENTATION_UNDEFINED;
-        }
-        return windowOrientation;
+    private int windowOrientation() {
+        return getResources().getConfiguration().orientation;
     }
 
-    private void setLayoutOverride(int orientation) {
-        int window = getResources().getConfiguration().orientation;
-        if (orientation == window) {
-            orientation = Configuration.ORIENTATION_UNDEFINED;
-        }
-        mLayoutOverride = orientation;
-        mLayoutOverrideBase = orientation == Configuration.ORIENTATION_UNDEFINED
-                ? Configuration.ORIENTATION_UNDEFINED : window;
+    private boolean isFullscreen() {
+        return mFullscreen;
+    }
+
+    private boolean isSplitLandscape() {
+        return !mFullscreen && windowOrientation() == Configuration.ORIENTATION_LANDSCAPE;
+    }
+
+    private boolean isPortraitInline() {
+        return !mFullscreen && windowOrientation() == Configuration.ORIENTATION_PORTRAIT;
+    }
+
+    /** Applies a fullscreen/inline change without rotating the window (tablet, split, vertical video). */
+    private void setFullscreenState(boolean fullscreen) {
+        mFullscreen = fullscreen;
+        mFullscreenRequestPending = false;
         if (mIsInPip || mPipEnterPending) {
             return;
         }
-        int layout = layoutOrientation();
         refreshContentInsets();
-        applyWatchLayoutForOrientation(layout);
-        applySystemBarsForOrientation(layout);
-        updateFullscreenIcon(layout);
+        applyWatchLayout();
+        applySystemBars();
+        updateFullscreenIcon();
         onFullscreenSwipeConfigured();
         if (mVideoArea != null) {
             mVideoArea.post(this::updatePipActions);
@@ -4250,8 +4441,9 @@ public class MobilePlaybackActivity extends MobileActivity
      */
     private final List<java.lang.ref.WeakReference<BottomSheetDialog>> mShownSheets = new ArrayList<>();
 
-    /** The layout orientation the last sheet opened in. */
+    /** The layout shape the last sheet opened in. */
     private int mSheetsOrientation = Configuration.ORIENTATION_UNDEFINED;
+    private boolean mSheetsFullscreen;
 
     private void dismissPlayerSheets() {
         for (java.lang.ref.WeakReference<BottomSheetDialog> ref : mShownSheets) {
@@ -4275,9 +4467,11 @@ public class MobilePlaybackActivity extends MobileActivity
     private void showPlayerSheet(BottomSheetDialog dialog) {
         pruneShownSheets();
         mShownSheets.add(new java.lang.ref.WeakReference<>(dialog));
-        mSheetsOrientation = layoutOrientation();
+        mSheetsOrientation = windowOrientation();
+        mSheetsFullscreen = isFullscreen();
         Window window = dialog.getWindow();
-        boolean immersive = mSheetsOrientation == Configuration.ORIENTATION_LANDSCAPE;
+        boolean immersive = mSheetsFullscreen;
+        boolean landscapeShape = mSheetsOrientation == Configuration.ORIENTATION_LANDSCAPE;
         if (immersive && window != null) {
             window.setFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
                     WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
@@ -4288,10 +4482,11 @@ public class MobilePlaybackActivity extends MobileActivity
             // video and the sheet jumped up a moment after its entrance.
             MobileSheets.keepSystemBarsHidden(window);
         }
-        if (immersive) {
-            // NEWTUBE(sheet-landscape): most of these sheets are taller than a phone held sideways.
-            // Uncapped, a sheet that did not fit filled the screen up to its top edge; capped, it
-            // stops short of it, the video stays in sight above, and its list scrolls.
+        if (landscapeShape) {
+            // NEWTUBE(sheet-landscape): most of these sheets are taller than a screen held
+            // sideways. Uncapped, a sheet that did not fit filled the screen up to its top edge;
+            // capped, it stops short of it, the video stays in sight, and its list scrolls. Also
+            // useful in the split landscape watch page, whose window is just as short.
             int cap = landscapeSheetMaxHeight();
             if (cap > 0) {
                 MobileSheets.capHeight(dialog, cap);
@@ -4546,12 +4741,12 @@ public class MobilePlaybackActivity extends MobileActivity
         dialog.showDialog(getString(R.string.mobile_menu_background));
     }
 
-    private void updateFullscreenIcon(int orientation) {
+    private void updateFullscreenIcon() {
         if (mFullscreenButton == null) {
             return;
         }
 
-        mFullscreenButton.setImageResource(orientation == Configuration.ORIENTATION_LANDSCAPE
+        mFullscreenButton.setImageResource(isFullscreen()
                 ? R.drawable.ic_player_fullscreen_exit
                 : R.drawable.ic_player_fullscreen);
     }
@@ -5427,7 +5622,10 @@ public class MobilePlaybackActivity extends MobileActivity
         if (!vertical) {
             return beginSeekSwipe(downRawX + dx);
         }
-        if (!isLandscape()) {
+        if (!isFullscreen()) {
+            if (!isPortraitInline()) {
+                return PlayerContainerLayout.SWIPE_NONE; // split landscape: no vertical gesture on the small box
+            }
             if (direction == PlayerContainerLayout.DOWN) {
                 return canStartDismissDrag() ? SWIPE_MINIMIZE : PlayerContainerLayout.SWIPE_NONE;
             }
@@ -5644,12 +5842,12 @@ public class MobilePlaybackActivity extends MobileActivity
             NetPath.log("gesture fullscreen " + (mFullscreenSwipe == SWIPE_ENTER_FULLSCREEN ? "enter" : "exit")
                     + " detached=" + detached);
         }
-        boolean landscapeNow = isLandscape();
+        boolean fullscreenNow = isFullscreen();
         toggleFullscreen();
         // The rotation's configuration change arrives a few frames later. If none comes (a window
         // whose orientation requests are ignored - large screens on Android 16), rest here.
         mContainer.postDelayed(() -> {
-            if (mFullscreenSwipe != 0 && isLandscape() == landscapeNow) {
+            if (mFullscreenSwipe != 0 && isFullscreen() == fullscreenNow) {
                 settleFullscreenPull();
             }
         }, FULLSCREEN_ROTATION_WAIT_MS);
@@ -5724,7 +5922,7 @@ public class MobilePlaybackActivity extends MobileActivity
 
     private void updateSwipeBrightness() {
         if (mSwipeLevels != null) {
-            mSwipeLevels.setBrightnessActive(isLandscape() && !mIsInPip && !mPipEnterPending);
+            mSwipeLevels.setBrightnessActive(isFullscreen() && !mIsInPip && !mPipEnterPending);
         }
     }
 
@@ -7226,7 +7424,7 @@ public class MobilePlaybackActivity extends MobileActivity
         cancelAutoHide();
 
         int maxHeightPx = 0;
-        if (!isLandscape() && mVideoArea != null) {
+        if (isPortraitInline() && mVideoArea != null) {
             int[] location = new int[2];
             mVideoArea.getLocationInWindow(location);
             int belowVideo = getWindow().getDecorView().getHeight() - (location[1] + mVideoArea.getHeight());

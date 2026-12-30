@@ -34,7 +34,7 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import androidx.media3.common.Player;
 import androidx.media3.exoplayer.ExoPlayer;
 import com.google.android.material.badge.BadgeDrawable;
-import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.android.material.navigation.NavigationBarView;
 import com.google.android.material.button.MaterialButton;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.mediaserviceinterfaces.oauth.Account;
@@ -157,7 +157,7 @@ public class MobileBrowseActivity extends MobileActivity
     private boolean mGridHiddenForSkeleton;
     private GridLayoutManager mLayoutManager;
     private VideoCardAdapter mAdapter;
-    private BottomNavigationView mBottomNav;
+    private NavigationBarView mBottomNav;
     // "You" tab panel (account header + grouped section rows + Settings row; replaces the drawer).
     private View mYouPanel;
     private LinearLayout mYouRows;
@@ -1039,7 +1039,10 @@ public class MobileBrowseActivity extends MobileActivity
 
         boolean subScreen = mSectionFromYou && !mYouShowing
                 && mBottomNav.getMenu().findItem(toMenuItemId(mCurrentSectionId)) == null;
-        mTopBar.show(subScreen, getCurrentSectionTitle());
+        // NEWTUBE(page-title): name the page (the You tab, or the current section) instead of
+        // repeating the app name on every tab.
+        mTopBar.show(subScreen, mYouShowing
+                ? getString(R.string.mobile_nav_you) : getCurrentSectionTitle());
     }
 
     /**
@@ -1345,6 +1348,7 @@ public class MobileBrowseActivity extends MobileActivity
         if (mPresenter != null) {
             mPresenter.onSectionFocused(sectionId);
         }
+        onYouPanelToggled(); // NEWTUBE(page-title): the top bar names the section just chosen
     }
 
     /**
@@ -2222,6 +2226,7 @@ public class MobileBrowseActivity extends MobileActivity
             if (mPresenter != null) {
                 mPresenter.onSectionFocused(section.getId());
             }
+            onYouPanelToggled(); // NEWTUBE(page-title): the top bar names the restored section
 
             if (focusOnContent) {
                 focusOnContent();

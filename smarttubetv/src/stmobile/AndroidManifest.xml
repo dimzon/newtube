@@ -102,11 +102,14 @@
             android:theme="@style/Theme.NewTube"
             tools:replace="android:launchMode,android:configChanges" />
 
+        <!-- NEWTUBE(orientation): orientation/screenSize are NOT handled here: rotating the phone
+             or picking an Orientation setting recreates this screen so Android can inflate the
+             layout-land variant (vertical nav rail on the right, as in YLight). -->
         <activity
             android:name="com.newtube.mobile.ui.browse.MobileBrowseActivity"
             android:exported="false"
             android:launchMode="singleTop"
-            android:configChanges="screenSize|smallestScreenSize|screenLayout|orientation|layoutDirection|keyboardHidden|uiMode"
+            android:configChanges="layoutDirection|keyboardHidden|uiMode"
             android:screenOrientation="unspecified"
             android:theme="@style/Theme.NewTube" />
 

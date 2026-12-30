@@ -74,6 +74,9 @@ public abstract class MobileActivity extends MotherActivity {
         FontMode.apply(this);
         ThemeMode.applyPalette(this);
         super.onCreate(savedInstanceState);
+        if (applyOrientationSetting()) {
+            OrientationMode.apply(this);
+        }
         MobileSnackbar.install(getApplication()); // NEWTUBE(snackbar): tracks the screen in front
         mThemedLook = ThemeMode.currentLook(this);
         mFontMode = FontMode.get();
@@ -246,6 +249,11 @@ public abstract class MobileActivity extends MotherActivity {
         ViewCompat.requestApplyInsets(content);
     }
 
+    /** NEWTUBE(orientation): false for screens that own their rotation (the video player). */
+    protected boolean applyOrientationSetting() {
+        return true;
+    }
+
     /** Override for a screen that intentionally draws behind hidden system bars. */
     protected boolean shouldInsetContentForSystemBars() {
         return true;
@@ -314,6 +322,11 @@ public abstract class MobileActivity extends MotherActivity {
     @Override
     protected void onResume() {
         super.onResume();
+
+        // NEWTUBE(orientation): a mode picked on another screen applies on return as well.
+        if (applyOrientationSetting()) {
+            OrientationMode.apply(this);
+        }
 
         // Mandatory: keeps the ViewManager back-stack/parent lookup correct.
         if (isBackStackScreen()) {

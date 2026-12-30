@@ -214,6 +214,7 @@ public class MobileMainApplication extends MainApplication {
         // 2026-07 leaves an entry on its first launch (ThemeMode.isExistingInstall).
         ThemeMode.init(this, ThemeMode.isExistingInstall(this, migrations));
         FontMode.init(this);
+        com.newtube.mobile.ui.common.OrientationMode.init(this);
 
         if (!migrations.getBoolean("caption_style_white_default", false)) {
             PlayerData playerData = PlayerData.instance(this);

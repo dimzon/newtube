@@ -192,6 +192,8 @@
     <string name="mobile_settings_sleep_timer_summary">Ставит на паузу через %1$s после открытия видео</string>
     <string name="mobile_settings_audio_focus">Пауза при других звуках</string>
     <string name="mobile_settings_audio_focus_summary">Ставит на паузу во время звонков и звуков других приложений. Действует для следующего открытого видео</string>
+    <string name="mobile_settings_auto_fullscreen_landscape">Автополный экран в альбомной ориентации</string>
+    <string name="mobile_settings_auto_fullscreen_landscape_summary">Разворачивает видео на весь экран, когда устройство в альбомной ориентации. Если выключено, видео показывается рядом с описанием и рекомендациями</string>
     <string name="mobile_settings_resume">Возобновление</string>
     <string name="mobile_settings_resume_short">Возобновлять короткие видео</string>
     <string name="mobile_settings_resume_short_summary">Видео короче 6 минут начинаются с начала, если эта опция выключена</string>

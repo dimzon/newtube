@@ -28,6 +28,7 @@ import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 import com.newtube.mobile.player.SabrSourcePreference;
 import com.newtube.mobile.ui.playback.PlayerGesturePrefs;
+import com.newtube.mobile.ui.playback.PlayerLayoutPrefs;
 import com.newtube.mobile.ui.common.MobileSnackbar;
 import com.newtube.mobile.vot.VotTokenDialog;
 
@@ -136,6 +137,13 @@ final class PlayerPages {
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_audio_focus),
                 context.getString(R.string.mobile_settings_audio_focus_summary),
                 tweaks::isAudioFocusEnabled, tweaks::setAudioFocusEnabled));
+
+        // NEWTUBE(player-landscape): landscape = fullscreen by default; off gives the split watch
+        // page (player + recommendations) for always-landscape devices such as car head units.
+        rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_auto_fullscreen_landscape),
+                context.getString(R.string.mobile_settings_auto_fullscreen_landscape_summary),
+                () -> PlayerLayoutPrefs.isAutoFullscreenInLandscapeEnabled(context),
+                on -> PlayerLayoutPrefs.setAutoFullscreenInLandscapeEnabled(context, on)));
 
         rows.add(SettingsRow.header(context.getString(R.string.mobile_settings_resume)));
         rows.add(SettingsRow.toggle(context.getString(R.string.mobile_settings_resume_short),

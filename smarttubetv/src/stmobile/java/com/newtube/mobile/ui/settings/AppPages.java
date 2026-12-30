@@ -25,6 +25,7 @@ import com.liskovsoft.youtubeapi.service.internal.MediaServiceData;
 import com.newtube.mobile.CardMenuMigration;
 import com.newtube.mobile.ui.common.AccentPickerDialog;
 import com.newtube.mobile.ui.common.FontMode;
+import com.newtube.mobile.ui.common.OrientationMode;
 import com.newtube.mobile.ui.common.MobileSnackbar;
 import com.newtube.mobile.ui.common.ThemeMode;
 
@@ -79,6 +80,8 @@ final class AppPages {
         rows.add(startScreen(context));
 
         rows.add(interfaceSize(context, mainUIData));
+
+        rows.add(orientation(context));
 
         // NEWTUBE(font): System / Play / PT Sans Narrow (the bundled families from yLight).
         rows.add(SettingsRow.<Integer>choice(context.getString(R.string.mobile_settings_font))
@@ -158,6 +161,47 @@ final class AppPages {
             }
         }
         return value;
+    }
+
+    /**
+     * Orientation setting, same scheme as YLight (Grammofon): one global mode index stored in
+     * orientation.json and applied to every mobile Activity. The player keeps its own fullscreen
+     * rotation, so the row notes that it affects the app screens.
+     */
+    private static SettingsRow orientation(final Context context) {
+        int[] labels = {
+                R.string.mobile_orientation_auto, R.string.mobile_orientation_portrait,
+                R.string.mobile_orientation_landscape, R.string.mobile_orientation_reverse_portrait,
+                R.string.mobile_orientation_reverse_landscape, R.string.mobile_orientation_sensor,
+                R.string.mobile_orientation_sensor_portrait, R.string.mobile_orientation_sensor_landscape,
+                R.string.mobile_orientation_full_sensor, R.string.mobile_orientation_user,
+                R.string.mobile_orientation_locked,
+        };
+        int[] hints = {
+                R.string.mobile_orientation_auto_hint, R.string.mobile_orientation_portrait_hint,
+                R.string.mobile_orientation_landscape_hint, R.string.mobile_orientation_reverse_portrait_hint,
+                R.string.mobile_orientation_reverse_landscape_hint, R.string.mobile_orientation_sensor_hint,
+                R.string.mobile_orientation_sensor_portrait_hint, R.string.mobile_orientation_sensor_landscape_hint,
+                R.string.mobile_orientation_full_sensor_hint, R.string.mobile_orientation_user_hint,
+                R.string.mobile_orientation_locked_hint,
+        };
+        int[] modes = {
+                OrientationMode.AUTO, OrientationMode.PORTRAIT, OrientationMode.LANDSCAPE,
+                OrientationMode.REVERSE_PORTRAIT, OrientationMode.REVERSE_LANDSCAPE,
+                OrientationMode.SENSOR, OrientationMode.SENSOR_PORTRAIT, OrientationMode.SENSOR_LANDSCAPE,
+                OrientationMode.FULL_SENSOR, OrientationMode.USER, OrientationMode.LOCKED,
+        };
+        SettingsRow.Choice<Integer> choice = SettingsRow.choice(
+                context.getString(R.string.mobile_settings_orientation));
+        for (int i = 0; i < modes.length; i++) {
+            choice.option(context.getString(labels[i]), context.getString(hints[i]), modes[i]);
+        }
+        return choice.bind(OrientationMode::get, mode -> {
+            OrientationMode.set(context, mode);
+            if (context instanceof android.app.Activity) {
+                OrientationMode.apply((android.app.Activity) context);
+            }
+        });
     }
 
     /** The section list keys Live by the upper-case badge string; the phone says "Live". */

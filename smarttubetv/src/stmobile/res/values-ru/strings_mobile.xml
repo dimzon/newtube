@@ -389,4 +389,29 @@
     <string name="vot_yandex_login_browser_error">Не удалось открыть страницу входа Яндекса</string>
     <string name="vot_yandex_signed_in">Вы вошли в Яндекс</string>
     <string name="vot_token_set_account">Вы вошли как %s</string>
+
+    <!-- NEWTUBE(orientation): Настройки → Общие → Ориентация экрана (схема из YLight). -->
+    <string name="mobile_settings_orientation">Ориентация экрана</string>
+    <string name="mobile_orientation_auto">Автоматически (система)</string>
+    <string name="mobile_orientation_portrait">Портретная</string>
+    <string name="mobile_orientation_landscape">Альбомная</string>
+    <string name="mobile_orientation_reverse_portrait">Портретная (обратная)</string>
+    <string name="mobile_orientation_reverse_landscape">Альбомная (обратная)</string>
+    <string name="mobile_orientation_sensor">По датчику</string>
+    <string name="mobile_orientation_sensor_portrait">По датчику (портрет)</string>
+    <string name="mobile_orientation_sensor_landscape">По датчику (ландшафт)</string>
+    <string name="mobile_orientation_full_sensor">Полностью по датчику</string>
+    <string name="mobile_orientation_user">Как в системе</string>
+    <string name="mobile_orientation_locked">Закреплённая</string>
+    <string name="mobile_orientation_auto_hint">Система сама выбирает портрет или альбомную по настройкам устройства и датчикам</string>
+    <string name="mobile_orientation_portrait_hint">Всегда вертикально, без поворота (экраны приложения, кроме плеера)</string>
+    <string name="mobile_orientation_landscape_hint">Всегда горизонтально, без поворота (экраны приложения, кроме плеера)</string>
+    <string name="mobile_orientation_reverse_portrait_hint">Всегда вертикально вверх ногами</string>
+    <string name="mobile_orientation_reverse_landscape_hint">Всегда горизонтально в обратную сторону</string>
+    <string name="mobile_orientation_sensor_hint">Поворачивается за датчиком между портретной и альбомной</string>
+    <string name="mobile_orientation_sensor_portrait_hint">По датчику, но только вертикально</string>
+    <string name="mobile_orientation_sensor_landscape_hint">По датчику, но только горизонтально</string>
+    <string name="mobile_orientation_full_sensor_hint">Поворачивается за датчиком во все четыре стороны, включая обратные</string>
+    <string name="mobile_orientation_user_hint">Системная ориентация с учётом автоповорота пользователя</string>
+    <string name="mobile_orientation_locked_hint">Фиксирует текущую ориентацию экрана</string>
 </resources>
