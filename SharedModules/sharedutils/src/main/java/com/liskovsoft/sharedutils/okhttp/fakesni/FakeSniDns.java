@@ -5,6 +5,7 @@ import androidx.annotation.NonNull;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
+import java.util.ArrayList;
 import java.util.List;
 
 import okhttp3.Dns;
@@ -42,6 +43,15 @@ public final class FakeSniDns implements Dns {
                 // fall through to the upstream resolver
             }
         }
-        return upstream.lookup(hostname);
+        // IPv4 only when the upstream has it: YouTube's IPv6 path has its own
+        // signed-IP/bot-check problems; only a v6-only host keeps its v6 answer.
+        List<InetAddress> resolved = upstream.lookup(hostname);
+        List<InetAddress> ipv4 = new ArrayList<>(resolved.size());
+        for (InetAddress address : resolved) {
+            if (address.getAddress().length == 4) {
+                ipv4.add(address);
+            }
+        }
+        return ipv4.isEmpty() ? resolved : ipv4;
     }
 }

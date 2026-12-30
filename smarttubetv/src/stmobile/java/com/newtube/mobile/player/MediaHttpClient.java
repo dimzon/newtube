@@ -84,6 +84,7 @@ public final class MediaHttpClient {
         // applies the IPv4/IPv6 preference.
         boolean fakeSni = com.liskovsoft.sharedutils.okhttp.fakesni.FakeSniIntegration.isEnabled();
         if (fakeSni) {
+            com.liskovsoft.sharedutils.okhttp.fakesni.FakeSniIntegration.installProxy(builder);
             com.liskovsoft.sharedutils.okhttp.fakesni.FakeSniIntegration.installTls(builder);
         }
         Dns mediaDns = fakeSni

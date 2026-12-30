@@ -4,6 +4,7 @@ import android.os.Build;
 
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences;
 
+import java.net.Proxy;
 import java.security.KeyStore;
 import java.security.cert.X509Certificate;
 
@@ -16,7 +17,8 @@ import okhttp3.OkHttpClient;
 
 /**
  * Installs the Fake-SNI transport (decoy SNI socket factory, hostname verifier,
- * DoH DNS) into an OkHttp builder when the "SNI bypass" mode is enabled.
+ * DoH DNS and the loopback ClientHello rewriter) into an OkHttp builder when the
+ * "SNI bypass" mode is enabled.
  *
  * <p>The mode is on by default and is the app's only network choice: off means the
  * stock Android path (system DNS, system VPN/Private DNS).</p>
@@ -24,6 +26,7 @@ import okhttp3.OkHttpClient;
 public final class FakeSniIntegration {
     private static final FakeSniSocketFactory SOCKET_FACTORY = new FakeSniSocketFactory();
     private static final FakeSniHostnameVerifier HOSTNAME_VERIFIER = new FakeSniHostnameVerifier();
+    private static volatile LocalClientHelloProxy sProxy;
 
     private FakeSniIntegration() {
     }
@@ -45,15 +48,46 @@ public final class FakeSniIntegration {
         builder.hostnameVerifier(HOSTNAME_VERIFIER);
     }
 
-    /** Installs DNS + TLS bypass for a client whose base DNS is the system resolver. */
+    /**
+     * Routes the client through the process-wide loopback HTTP CONNECT proxy,
+     * which splits the first TLS ClientHello record and sends one urgent byte
+     * (Vela Mirel {@code -o1 -r-5+se}). The proxy resolves targets with the
+     * IPv4-preferred Fake-SNI DNS (DoH for bypass hosts, bootstrap addresses
+     * for the DoH resolvers themselves).
+     */
+    public static void installProxy(OkHttpClient.Builder builder) {
+        builder.proxy(localProxy());
+    }
+
+    /** Installs DNS + TLS + proxy bypass for a client whose base DNS is the system resolver. */
     public static void apply(OkHttpClient.Builder builder) {
         apply(builder, Dns.SYSTEM);
     }
 
-    /** Installs DNS + TLS bypass wrapping {@code upstreamDns}. */
+    /** Installs DNS + TLS + proxy bypass wrapping {@code upstreamDns}. */
     public static void apply(OkHttpClient.Builder builder, Dns upstreamDns) {
         builder.dns(wrapDns(upstreamDns));
+        installProxy(builder);
         installTls(builder);
+    }
+
+    /**
+     * Returns the local HTTP proxy, starting its accept loop on first use. The
+     * singleton lives for the process (the Fake-SNI toggle needs a restart).
+     */
+    static Proxy localProxy() {
+        LocalClientHelloProxy proxy = sProxy;
+        if (proxy == null) {
+            synchronized (FakeSniIntegration.class) {
+                proxy = sProxy;
+                if (proxy == null) {
+                    proxy = new LocalClientHelloProxy(new FakeSniDns(Dns.SYSTEM));
+                    proxy.start();
+                    sProxy = proxy;
+                }
+            }
+        }
+        return proxy.asProxy();
     }
 
     private static X509TrustManager trustManager() {

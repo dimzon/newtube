@@ -47,6 +47,11 @@ final class DohBootstrapDns implements Dns {
     @NonNull
     @Override
     public List<InetAddress> lookup(@NonNull String hostname) throws UnknownHostException {
+        if ("127.0.0.1".equals(hostname)) {
+            // Proxy host for the loopback ClientHello rewriter.
+            return Collections.singletonList(
+                    InetAddress.getByAddress(hostname, new byte[]{127, 0, 0, 1}));
+        }
         String[] addresses = ADDRESSES.get(hostname);
         if (addresses == null) {
             throw new UnknownHostException("no DoH bootstrap address for " + hostname);

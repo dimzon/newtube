@@ -101,18 +101,25 @@ the APK after touching serialization, reflection or the rules.
 - **Fake-SNI bypass is ON by default** (`fake_sni_enabled`, Settings → Playback → Advanced →
   Network). It lives in `SharedModules/sharedutils/.../okhttp/fakesni/` (`FakeSni`,
   `FakeSniSocketFactory`, `FakeSniHostnameVerifier`, `DohClient`, `FakeSniDns`,
-  `FakeSniIntegration`). Only Google/YouTube/GitHub hosts get the decoy SNI and DoH; all of
+  `FakeSniIntegration`, `LocalClientHelloProxy`). Only Google/YouTube/GitHub hosts get the
+  decoy SNI and DoH; all of
   them use the fixed `accounts.google.com` decoy SNI (allowed by MTS mobile for both the SNI
   and the 16 KB per-connection freeze; Google/YouTube accept the accounts certificate via the
   relaxed verifier, GitHub still verifies its own certificate). DoH runs over HTTP/2 POST
   (`DohBootstrapDns`/`DohSocketFactory`) with Cloudflare + Google + Yandex providers; never
   add auxiliary third-party hosts (SponsorBlock/DeArrow/RYD/`qrserver`/DoH) — they must keep
-  real SNI and fail gracefully. That toggle is the app's only network mode: OFF means the stock
+  real SNI and fail gracefully. Every Fake-SNI OkHttp client (DoH included) also rides the
+  process-wide loopback HTTP CONNECT proxy `LocalClientHelloProxy`: it splits the first TLS
+  ClientHello record at SNI-end minus 5 bytes into two valid records and sends one TCP urgent
+  byte (Vela Mirel `-o1 -r-5+se`), resolving targets IPv4-preferred (`FakeSniDns`; DoH
+  bootstrap hosts use `DohBootstrapDns` directly to avoid recursion). That toggle is the app's
+  only network mode: OFF means the stock
   Android path (`Dns.SYSTEM`, system VPN/Private DNS, no app-level proxy/DNS/IPv4 overrides).
-  Install/apply it on
+  Call `FakeSniIntegration.installProxy` + `installTls` (or `apply` for DNS+TLS+proxy) on
   every fresh client not derived from the shared one (`MediaHttpClient` MEDIA,
-  `MediaPathRouting.Ipv6Probe` PROBE, `LoungeSenderSession` LOUNGE — `newBuilder(Profile)`
-  alone does not inherit) and keep Glide on `OkHttpGlideUrlLoader` (its stock
+  `LoungeSenderSession` LOUNGE — `newBuilder(Profile)` alone does not inherit; `MediaPathRouting.Ipv6Probe` PROBE
+  is the deliberate IPv6-only diagnostic and keeps `Proxy.NO_PROXY` / `installTls` only) and
+  keep Glide on `OkHttpGlideUrlLoader` (its stock
   `HttpURLConnection` path would bypass the transport); verify `fake-sni enabled=...` in
   NetPath after touching startup/profiles.
 - **Any googlevideo fetch outside the player must copy the player's two habits**

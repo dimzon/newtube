@@ -111,7 +111,7 @@ public class DohClient {
             synchronized (DohClient.class) {
                 client = sBaseClient;
                 if (client == null) {
-                    client = OkHttpFactory.newBuilder(OkHttpFactory.Profile.DOH)
+                    OkHttpClient.Builder builder = OkHttpFactory.newBuilder(OkHttpFactory.Profile.DOH)
                             .connectTimeout(CONNECT_TIMEOUT_MS, TimeUnit.MILLISECONDS)
                             .readTimeout(READ_TIMEOUT_MS, TimeUnit.MILLISECONDS)
                             .writeTimeout(READ_TIMEOUT_MS, TimeUnit.MILLISECONDS)
@@ -123,8 +123,14 @@ public class DohClient {
                             .dns(new DohBootstrapDns())
                             .sslSocketFactory(new DohSocketFactory(), platformTrustManager())
                             .hostnameVerifier(OkHostnameVerifier.INSTANCE)
-                            .retryOnConnectionFailure(true)
-                            .build();
+                            .retryOnConnectionFailure(true);
+                    if (FakeSniIntegration.isEnabled()) {
+                        // DoH rides the same loopback ClientHello rewriter as
+                        // the bypass clients (bootstrap hosts are resolved
+                        // without recursing into DoH by the proxy).
+                        FakeSniIntegration.installProxy(builder);
+                    }
+                    client = builder.build();
                     sBaseClient = client;
                 }
             }

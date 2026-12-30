@@ -311,6 +311,7 @@ final class OkHttpCommons {
         if (fakeSni) {
             // Installed after configureToIgnoreCertificate so its trust manager
             // (platform roots, or the legacy trust-all on API <= 24) wins.
+            FakeSniIntegration.installProxy(okBuilder);
             FakeSniIntegration.installTls(okBuilder);
         }
         fixStreamResetError(okBuilder); // Should I move the line to Retrofit utils?
