@@ -43,6 +43,7 @@ import com.liskovsoft.smartyoutubetv2.tv.BuildConfig;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.BrowseSection;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
+import com.liskovsoft.smartyoutubetv2.common.app.models.errors.CategoryEmptyError;
 import com.liskovsoft.smartyoutubetv2.common.app.models.errors.ErrorFragmentData;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.SearchPresenter;
@@ -230,6 +231,8 @@ public class MobileBrowseActivity extends MobileActivity
      * below the stale items.
      */
     private boolean mAwaitingFreshContent;
+    /** True between a user pull-to-refresh and its outcome (success or error). */
+    private boolean mUserRefreshing;
     /**
      * NEWTUBE(feed-swap): the stale -> fresh swap in flight while the fresh first screen's pictures
      * warm up (see {@link #submitFeed}). While it is pending, grid submissions wait for it - it
@@ -331,6 +334,7 @@ public class MobileBrowseActivity extends MobileActivity
         mContentSwipe.setProgressBackgroundColorSchemeColor(com.newtube.mobile.ui.common.ThemeMode.color(this, R.attr.newtubeColorSurface));
         mContentSwipe.setOnRefreshListener(() -> {
             if (mPresenter != null) {
+                mUserRefreshing = true;
                 mPresenter.refresh(false);
             } else {
                 mContentSwipe.setRefreshing(false);
@@ -1056,24 +1060,23 @@ public class MobileBrowseActivity extends MobileActivity
     }
 
     /**
-     * Rebuild the panel's section list, grouped like the official You page: the user's own
-     * content first (Playlists, My videos, Channels, ...), then the discovery feeds under an
-     * "Explore" label, then Settings behind a divider. Sections shown in the bottom nav (and
-     * Settings/Shorts) are excluded - Settings gets its own trailing row, and NewTube has no
-     * Shorts (see ShortsFilter). Long-press on a section row opens the section-management menu
-     * (the old drawer rows' "..." overflow).
+     * Rebuild the panel's section list: the bottom-nav shortcuts (Subscriptions, History,
+     * Downloads) are duplicated at the top, then the user's own content (Channels, Playlists,
+     * My videos, ...), then the discovery feeds under an "Explore" label, then the utility rows
+     * (Yandex account, update) and Settings behind dividers. Sections shown in the bottom nav
+     * (and Settings/Shorts) are otherwise excluded - NewTube has no Shorts (see ShortsFilter).
+     * Long-press on a section row opens the section-management menu.
      */
     private void rebuildYouRows() {
         mYouRows.removeAllViews();
         mYouUpdateRow = null;
         mYouYandexRow = null;
 
-        addYouYandexRow();
+        // Duplicated bottom-nav shortcuts (user request): the You panel lists them too.
+        addYouNavShortcutRow(MediaGroup.TYPE_SUBSCRIPTIONS);
+        addYouNavShortcutRow(MediaGroup.TYPE_HISTORY);
+        addYouNavShortcutRow(VideoDownloads.SECTION_ID);
         addYouDivider();
-
-        if (AppUpdates.instance(this).hasUpdate()) {
-            addYouUpdateRow();
-        }
 
         List<BrowseSection> navSections = selectNavSections();
         List<BrowseSection> personal = new ArrayList<>();
@@ -1082,6 +1085,7 @@ public class MobileBrowseActivity extends MobileActivity
 
         for (BrowseSection section : mSections) {
             if (!section.isEnabled()
+                    || isYouNavShortcut(section.getId())
                     || navSections.contains(section)
                     || section.getId() == MediaGroup.TYPE_SETTINGS
                     || section.getId() == MediaGroup.TYPE_SHORTS) {
@@ -1114,9 +1118,31 @@ public class MobileBrowseActivity extends MobileActivity
             }
         }
 
+        // Utility rows sit at the bottom, just above Settings.
+        addYouDivider();
+        addYouYandexRow();
+        if (AppUpdates.instance(this).hasUpdate()) {
+            addYouUpdateRow();
+        }
         addYouDivider();
         addYouRow(R.drawable.ic_mobile_settings, getString(R.string.header_settings),
                 this::openSettings);
+    }
+
+    private static boolean isYouNavShortcut(int sectionId) {
+        return sectionId == MediaGroup.TYPE_SUBSCRIPTIONS
+                || sectionId == MediaGroup.TYPE_HISTORY
+                || sectionId == VideoDownloads.SECTION_ID;
+    }
+
+    /** Adds a copy of a bottom-nav section row into the You panel, when that section exists. */
+    private void addYouNavShortcutRow(int sectionId) {
+        for (BrowseSection section : mSections) {
+            if (section.getId() == sectionId && section.isEnabled()) {
+                addYouSectionRow(section);
+                return;
+            }
+        }
     }
 
     private void addYouSectionRow(BrowseSection section) {
@@ -1184,7 +1210,6 @@ public class MobileBrowseActivity extends MobileActivity
         bindYouUpdateRow(row);
         mYouRows.addView(row);
         mYouUpdateRow = row;
-        addYouDivider();
     }
 
     private void bindYouUpdateRow(View row) {
@@ -1996,6 +2021,7 @@ public class MobileBrowseActivity extends MobileActivity
         // Tap-feedback spinner (see onVideoClicked): the destination screen is opening (or the
         // user left) - never keep it spinning under the returning grid.
         mContentSwipe.setRefreshing(false);
+        mUserRefreshing = false;
     }
 
     @Override
@@ -2238,9 +2264,11 @@ public class MobileBrowseActivity extends MobileActivity
                         mCurrentVideos.addAll(mAdapter.getCurrentList());
                         mAwaitingFreshContent = true;
                     }
-                    if (emptyReplace && FeedSwapWarmup.keepScreenOnClear(mAwaitingFreshContent, swapPending)) {
-                        // The presenter's clear-before-load. The grid is painting a FeedCache
-                        // snapshot - keep it on screen; the fresh result replaces it below.
+                    if (emptyReplace && (mUserRefreshing || FeedSwapWarmup.keepScreenOnClear(mAwaitingFreshContent, swapPending))) {
+                        // The presenter's clear-before-load. Pull-to-refresh keeps the stale
+                        // rows on screen (failure then reports via snackbar, not a blank page);
+                        // a FeedCache snapshot is kept for the same reason - the fresh result
+                        // replaces it below.
                         return;
                     }
                     staleSwap = mAwaitingFreshContent;
@@ -2305,6 +2333,7 @@ public class MobileBrowseActivity extends MobileActivity
 
             if (!mCurrentVideos.isEmpty()) {
                 mLastSessionFallback = null;
+                mUserRefreshing = false;
                 setSkeletonVisible(false);
                 com.newtube.mobile.LaunchMilestones.onFeedFreshBound(mCurrentSectionId, mCurrentVideos.size());
                 FeedCache.put(mCurrentSectionId, mCurrentVideos);
@@ -2668,10 +2697,25 @@ public class MobileBrowseActivity extends MobileActivity
             setSkeletonVisible(false);
             mContentSwipe.setRefreshing(false);
 
-            // A failed refresh over a FeedCache repaint: stale content beats a full-screen
-            // error. Keep the grid; pull-to-refresh is the retry. Sign-in gating still takes
-            // the full-screen path - stale rows from another signed-in state would mislead.
+            // A failed refresh over rows already on screen (FeedCache / earlier load): keep the
+            // grid (stale content beats a blank page), but do not swallow the failure - if the
+            // user pulled to refresh, say so and offer a retry. Sign-in gating still takes the
+            // full-screen path - stale rows from another signed-in state would mislead.
+            boolean userRefreshFailed = mUserRefreshing;
+            mUserRefreshing = false;
             if (!hasSignInAction && !mCurrentVideos.isEmpty()) {
+                if (userRefreshFailed) {
+                    MobileSnackbar.show(this,
+                            getString(hasValidatedNetwork()
+                                    ? R.string.mobile_refresh_error : R.string.mobile_empty_no_connection),
+                            getString(R.string.mobile_signin_retry_button),
+                            () -> {
+                                if (mPresenter != null) {
+                                    mUserRefreshing = true;
+                                    mPresenter.refresh(false);
+                                }
+                            });
+                }
                 return;
             }
 
@@ -2695,6 +2739,14 @@ public class MobileBrowseActivity extends MobileActivity
                 mErrorAction.setVisibility(View.VISIBLE);
                 // Null tag = "plain retry" for the click listener; this state has no sign-in action
                 // to carry, and running the section's own onAction here would be the wrong thing.
+                actionData = null;
+            } else if (data instanceof CategoryEmptyError && ((CategoryEmptyError) data).hasError()) {
+                // A real load failure on an empty section (e.g. the request or token refresh
+                // failed) must not masquerade as "Nothing to show here yet": say it failed and
+                // offer a retry.
+                mErrorMessage.setText(R.string.mobile_page_load_error);
+                mErrorAction.setText(R.string.mobile_signin_retry_button);
+                mErrorAction.setVisibility(View.VISIBLE);
                 actionData = null;
             } else {
                 mErrorMessage.setText(R.string.mobile_empty_generic);
@@ -2804,6 +2856,7 @@ public class MobileBrowseActivity extends MobileActivity
             // scroll-end APPEND extends the grid instead of swap-replacing it through the
             // stale-snapshot path, and make sure no loading affordance lingers.
             mAwaitingFreshContent = false;
+            mUserRefreshing = false;
             if (mCurrentVideos.isEmpty() && mLastSessionFallback != null) {
                 // No fetch is coming for a section held back behind the skeleton: its cards it is.
                 mCurrentVideos.addAll(visibleFeedItems(mLastSessionFallback));

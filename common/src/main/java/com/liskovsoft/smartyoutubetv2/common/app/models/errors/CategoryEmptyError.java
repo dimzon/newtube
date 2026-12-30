@@ -23,10 +23,15 @@ public class CategoryEmptyError implements ErrorFragmentData {
         YTSignInPresenter.instance(mContext).start();
     }
 
+    /** True when this is a real load failure rather than a genuinely empty answer. */
+    public boolean hasError() {
+        return mError != null && !Helpers.containsAny(mError.getMessage(), "fromNullable result is null");
+    }
+
     @Override
     public String getMessage() {
         String result = mContext.getString(R.string.msg_cant_load_content);
-        if (mError != null && !Helpers.containsAny(mError.getMessage(), "fromNullable result is null")) {
+        if (hasError()) {
             String className = mError.getClass().getSimpleName();
             result = String.format("%s: %s", className, Utils.getStackTraceAsString(mError));
             //result = mError.getMessage();
